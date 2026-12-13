@@ -32,14 +32,15 @@ Log: `/tmp/deep-space-atlas.log`. The server reads `dist/` on every request, so 
 
 ## Publish (GitHub Pages)
 
-The public site is deployed from this repo by `.github/workflows/deploy.yml`. **Commit and push to `main` to update it**:
+The public site is served by GitHub Pages from the **`gh-pages`** branch, which holds only the built `dist/` files. Pushing `main` does **not** deploy. Deploy with **`npm run deploy`**:
 
 ```bash
-npm run sync            # optional: refresh positions (updates public/data/spacecraft.json)
-git add -A && git commit -m "Update data" && git push
+npm run sync      # monthly: refresh positions from JPL Horizons (rebuilds dist/)
+npm run deploy    # build dist/ and publish it to gh-pages, live in about 1 minute
+git add -A && git commit -m "Update data" && git push    # keep the source on main in step
 ```
 
-On every push to `main`, GitHub Actions runs `npm ci && npm run build` and publishes `dist/` to Pages. It takes about a minute; follow it under the repo's **Actions** tab (or `gh run watch`). `dist/` is not committed. CI builds it, and the local launchd server keeps serving the local `dist/`. You can also redeploy by hand from Actions → *Deploy to GitHub Pages* → *Run workflow*.
+`npm run deploy` runs `vite build` and then `scripts/deploy.mjs`. The script copies `dist/` to a temp directory, adds `.nojekyll`, and force-pushes it as a single commit to `gh-pages`. Pages (Settings → Pages: *Deploy from a branch*, `gh-pages` `/`) then republishes. Check the status with `gh api repos/coochg/xinghe-atlas/pages/builds/latest --jq .status`. `dist/` is not committed on `main`, and the local launchd server keeps serving the local `dist/`.
 
 `public/CNAME` (`xinghespace.cn`) is copied into every build, so the custom domain survives deploys. Vite uses `base: './'` and the app fetches `./data/…`, so the same build works at `https://xinghespace.cn/` and at `https://coochg.github.io/xinghe-atlas/`.
 

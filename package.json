@@ -11,7 +11,8 @@
     "sync": "node scripts/sync.mjs && vite build",
     "sync:offline": "node scripts/sync.mjs --offline && vite build",
     "images": "node scripts/images.mjs && vite build",
-    "serve": "node scripts/serve.mjs"
+    "serve": "node scripts/serve.mjs",
+    "deploy": "vite build && node scripts/deploy.mjs"
   },
   "devDependencies": {
     "vite": "^6.0.0"
