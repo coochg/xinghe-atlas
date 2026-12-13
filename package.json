@@ -1,0 +1,22 @@
+{
+  "name": "deep-space-explorer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "深空探测器图谱 — static 3D site of currently operating deep-space and lunar probes",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host --port 4173",
+    "sync": "node scripts/sync.mjs && vite build",
+    "sync:offline": "node scripts/sync.mjs --offline && vite build",
+    "images": "node scripts/images.mjs && vite build",
+    "serve": "node scripts/serve.mjs"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  }
+}

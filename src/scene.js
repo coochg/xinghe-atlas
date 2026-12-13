@@ -1,0 +1,664 @@
+// Three.js scene: heliocentric solar-system view + Earth–Moon system view.
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { belt, canvasTex, corona, globe, skyDome, stars } from './materials.js';
+
+const AU_SCALE = 30;          // display units per sqrt(AU)
+const KM_SCALE = 0.12;        // display units per sqrt(km) in the Earth–Moon view
+
+// Heliocentric ecliptic (x,y,z) -> three.js (x, z, -y), radial distance compressed by sqrt.
+function mapAU([x, y, z]) {
+  const r = Math.hypot(x, y, z) || 1e-9;
+  const s = (AU_SCALE * Math.sqrt(r)) / r;
+  return new THREE.Vector3(x * s, z * s, -y * s);
+}
+function mapKM([x, y, z]) {
+  const r = Math.hypot(x, y, z) || 1e-9;
+  const s = (KM_SCALE * Math.sqrt(r)) / r;
+  return new THREE.Vector3(x * s, z * s, -y * s);
+}
+const dirOf = ([x, y, z]) => new THREE.Vector3(x, z, -y).normalize();
+
+// JPL approximate Keplerian elements (J2000): a, e, I, L, varpi, Omega
+const ELEMENTS = {
+  mercury: [0.38709927, 0.20563593, 7.00497902, 252.2503235, 77.45779628, 48.33076593],
+  venus: [0.72333566, 0.00677672, 3.39467605, 181.9790995, 131.60246718, 76.67984255],
+  earth: [1.00000261, 0.01671123, -0.00001531, 100.46457166, 102.93768193, 0],
+  mars: [1.52371034, 0.0933941, 1.84969142, -4.55343205, -23.94362959, 49.55953891],
+  jupiter: [5.202887, 0.04838624, 1.30439695, 34.39644051, 14.72847983, 100.47390909],
+  saturn: [9.53667594, 0.05386179, 2.48599187, 49.95424423, 92.59887831, 113.66242448],
+  uranus: [19.18916464, 0.04725744, 0.77263783, 313.23810451, 170.9542763, 74.01692503],
+  neptune: [30.06992276, 0.00859048, 1.77004347, -55.12002969, 44.96476227, 131.78422574],
+  pluto: [39.48211675, 0.2488273, 17.14001206, 238.92903833, 224.06891629, 110.30393684],
+};
+const PLANETS = {
+  mercury: { zh: '水星', r: 0.35, color: 0xb7a89a },
+  venus: { zh: '金星', r: 0.55, color: 0xf3cf8e },
+  earth: { zh: '地球', r: 0.62, color: 0x3d8bff },
+  mars: { zh: '火星', r: 0.46, color: 0xff6a3d },
+  jupiter: { zh: '木星', r: 1.45, color: 0xe3b98a },
+  saturn: { zh: '土星', r: 1.2, color: 0xead19b },
+  uranus: { zh: '天王星', r: 0.9, color: 0x8fe3ea },
+  neptune: { zh: '海王星', r: 0.9, color: 0x4f7dff },
+  pluto: { zh: '冥王星', r: 0.25, color: 0xc9b39b },
+};
+
+function orbitPoints(el, n = 512) {
+  const [a, e, I, , varpi, Om] = el.map((v, i) => (i >= 2 ? (v * Math.PI) / 180 : v));
+  const w = varpi - Om;
+  const cw = Math.cos(w), sw = Math.sin(w), cO = Math.cos(Om), sO = Math.sin(Om), cI = Math.cos(I), sI = Math.sin(I);
+  const pts = [];
+  for (let k = 0; k <= n; k++) {
+    const E = (k / n) * Math.PI * 2;
+    const xp = a * (Math.cos(E) - e), yp = a * Math.sqrt(1 - e * e) * Math.sin(E);
+    pts.push([
+      (cw * cO - sw * sO * cI) * xp + (-sw * cO - cw * sO * cI) * yp,
+      (cw * sO + sw * cO * cI) * xp + (-sw * sO + cw * cO * cI) * yp,
+      sw * sI * xp + cw * sI * yp,
+    ]);
+  }
+  return pts;
+}
+
+// ---------- textures ----------
+const glowTex = canvasTex(256, (g, s) => {
+  const gr = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+  gr.addColorStop(0, 'rgba(255,255,255,1)');
+  gr.addColorStop(0.15, 'rgba(255,255,255,.6)');
+  gr.addColorStop(0.4, 'rgba(255,255,255,.12)');
+  gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, s, s);
+});
+const probeTex = canvasTex(128, (g) => {
+  g.translate(64,64); g.rotate(Math.PI/4);
+  g.fillStyle = '#79f5da'; g.strokeStyle = '#06202c'; g.lineWidth = 10;
+  g.beginPath(); g.roundRect(-34,-34,68,68,10); g.stroke(); g.fill();
+  g.strokeStyle = '#e2fff8'; g.lineWidth = 6; g.stroke();
+});
+const estTex = canvasTex(128, (g) => {
+  g.fillStyle = '#271e16'; g.strokeStyle = '#ffd181'; g.lineWidth = 12;
+  g.beginPath(); g.arc(64,64,46,0,2*Math.PI); g.fill(); g.setLineDash([25,11]); g.stroke();
+  g.fillStyle = '#ffd181'; g.beginPath(); g.arc(64,64,18,0,2*Math.PI); g.fill();
+});
+const ringTex = canvasTex(256, (g, s) => {
+  const c = s / 2;
+  g.strokeStyle = '#fff'; g.lineWidth = 5;
+  for (let i = 0; i < 4; i++) { g.beginPath(); g.arc(c, c, s / 2 - 10, i * Math.PI / 2 + 0.25, i * Math.PI / 2 + Math.PI / 2 - 0.25); g.stroke(); }
+  g.lineWidth = 2; g.beginPath(); g.arc(c, c, s / 2 - 34, 0, Math.PI * 2); g.stroke();
+});
+function fadingLine(points3, color, opacityHead = 1, opacityTail = 0.05, closed = false) {
+  const geo = new THREE.BufferGeometry().setFromPoints(points3);
+  const n = points3.length, cols = new Float32Array(n * 4), c = new THREE.Color(color);
+  for (let i = 0; i < n; i++) {
+    const t = n > 1 ? i / (n - 1) : 1;
+    const a = closed ? opacityHead : opacityTail + (opacityHead - opacityTail) * t * t;
+    cols.set([c.r, c.g, c.b, a], i * 4);
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(cols, 4));
+  return new THREE.Line(geo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+}
+
+export class SpaceScene {
+  constructor(container, labelsEl, data, handlers) {
+    this.data = data;
+    this.handlers = handlers;
+    this.view = 'solar';
+    this.probeObjs = new Map();     // id -> { solar: sprite|null, earth: sprite|null, mission }
+    this.labels = [];
+    this.showLabels = true;
+    this.selected = null;
+    this.hovered = null;
+    this.clock = new THREE.Clock();
+
+    const r = (this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }));
+    r.setPixelRatio(THREE.MathUtils.clamp(window.devicePixelRatio, 1.5, 2));
+    r.setSize(innerWidth, innerHeight);
+
+    container.appendChild(r.domElement);
+    this.labelsEl = labelsEl;
+    this.mapControls = document.querySelectorAll('.topbar,.view-switch,.mbar,.legend,.hud-bottom,.zoom,.map-note');
+    this.scene = new THREE.Scene();
+    this.camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.01, 20000);
+    this.controls = new OrbitControls(this.camera, r.domElement);
+    Object.assign(this.controls, { enableDamping: true, dampingFactor: 0.08, rotateSpeed: 0.55, zoomSpeed: 1.0, panSpeed: 0.8, minDistance: 0.6, maxDistance: 2400, autoRotateSpeed: 0.25, zoomToCursor: true });
+    this.controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+    this.insets = { left: 0, right: 0 }; this.shift = 0; this.frame = 0;
+
+    this.sky = skyDome();
+    this.stars = stars();
+    this.scene.add(this.sky,this.stars);
+    this.solar = new THREE.Group();
+    this.earthSys = new THREE.Group();
+    this.scene.add(this.solar, this.earthSys);
+
+    this.buildSolar();
+    this.buildEarthSystem();
+
+    this.selRing = new THREE.Sprite(new THREE.SpriteMaterial({ map: ringTex, color: 0x74efd4, transparent: true, depthTest: false, sizeAttenuation: false, blending: THREE.AdditiveBlending }));
+    this.selRing.scale.setScalar(0.075); this.selRing.visible = false; this.selRing.renderOrder = 10;
+    this.scene.add(this.selRing);
+
+    this.bindEvents();
+    this.setView('solar', false);
+    this.animate = this.animate.bind(this);
+    r.setAnimationLoop(this.animate);
+  }
+
+  // ---------- builders ----------
+  addLabel(parent, text, cls, onClick, html = false) {
+    const el = document.createElement(onClick && cls === 'cluster' ? 'button' : 'div');
+    el.className = `lbl ${cls}`;
+    if (html) el.innerHTML = text; else el.textContent = text;
+    if (onClick) el.addEventListener('click', (e) => { e.stopPropagation(); onClick(); });
+    const o = new THREE.Object3D();
+    o.element = el;
+    this.labelsEl.appendChild(el);
+    parent.add(o);
+    this.labels.push(o);
+    return o;
+  }
+
+  makeProbeSprite(m, est) {
+    const col = est ? 0xffc26b : 0x57ffda;
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: est ? estTex : probeTex, transparent: true, depthTest: false, sizeAttenuation: false }));
+    s.renderOrder = 5;
+    s.userData = { id: m.id, phase: Math.random() * 6 };
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: col, transparent: true, depthTest: false, sizeAttenuation: false, blending: THREE.AdditiveBlending, opacity: 0.32 }));
+    halo.scale.setScalar(2.4);
+    halo.raycast = () => {};
+    s.add(halo);
+    return s;
+  }
+
+  buildSolar() {
+    const d = this.data, G = this.solar;
+    this.belt = belt(AU_SCALE); G.add(this.belt);
+    // Sun
+    const sun = this.sun = globe('sun', 4.45, new THREE.Vector3(), 0xffaa55);
+    G.add(sun);
+    this.sunGlow = corona();
+    sun.add(this.sunGlow);
+    this.addLabel(sun, '太阳', 'planet sun');
+
+    // ecliptic grid rings
+    for (const au of [5, 10, 30, 50, 100, 150]) {
+      const pts = [];
+      for (let k = 0; k <= 256; k++) { const a = (k / 256) * Math.PI * 2; pts.push(mapAU([Math.cos(a) * au, Math.sin(a) * au, 0])); }
+      const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color: 0x709bc9, dashSize: 1.2, gapSize: 1.6, transparent: true, opacity: au >= 50 ? 0.23 : 0.14 }));
+      line.computeLineDistances();
+      G.add(line);
+      if (au >= 5) { const lb = new THREE.Object3D(); lb.position.copy(mapAU([au, 0, 0])); G.add(lb); this.addLabel(lb, `${au} AU`, 'small ring'); }
+    }
+
+    // planets + fading orbits
+    this.planetMeshes = {}; this.planetLabels = {};
+    for (const [key, p] of Object.entries(PLANETS)) {
+      const b = d.bodies[key];
+      if (!b) continue;
+      const pos = mapAU(b.helio);
+      const mesh = globe(key, p.r * 2.55, pos.clone().negate(), p.color);
+      mesh.position.copy(pos);
+      mesh.rotation.z = 0.25;
+      G.add(mesh);
+      this.planetMeshes[key] = mesh;
+      const atm = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: p.color, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.35 }));
+      atm.scale.setScalar(p.r * 10); mesh.add(atm);
+      if (key === 'saturn') {
+        const ring = new THREE.Mesh(new THREE.RingGeometry(3.7, 6.8, 96), new THREE.MeshBasicMaterial({ color: 0xd9c08e, side: THREE.DoubleSide, transparent: true, opacity: 0.55 }));
+        ring.rotation.x = Math.PI / 2 - 0.47; mesh.add(ring);
+      }
+      this.planetLabels[key] = this.addLabel(mesh, p.zh, 'planet');
+      // orbit with brightness fading behind the planet
+      const pts = orbitPoints(ELEMENTS[key]);
+      let best = 0, bd = Infinity;
+      pts.forEach((q, i) => { const dd = Math.hypot(q[0] - b.helio[0], q[1] - b.helio[1], q[2] - b.helio[2]); if (dd < bd) { bd = dd; best = i; } });
+      const ordered = [...pts.slice(best + 1), ...pts.slice(0, best + 1)].map(mapAU);
+      ordered.push(pos.clone());
+      G.add(fadingLine(ordered, key === 'pluto' ? 0x617ba4 : 0xb4d1ff, 0.68, 0.21));
+    }
+
+    // small-body targets
+    for (const [key, s] of Object.entries(d.small || {})) {
+      const o = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xb0b0b0, transparent: true, sizeAttenuation: false, depthWrite: false }));
+      o.scale.setScalar(0.012); o.position.copy(mapAU(s.helio)); G.add(o);
+      this.addLabel(o, s.name_zh, 'small');
+      if (s.trail?.length) { const t = fadingLine(s.trail.map(mapAU), 0xa6b5ce, 0.18, 0.0); t.userData.trail = true; G.add(t); }
+    }
+
+    // probes; cluster those within ~0.03 AU of a planet on a small ring around it
+    const clusters = {};
+    const missions = d.missions;
+    for (const m of missions) {
+      const h = m.position.helio;
+      let near = null;
+      if (m.system === 'earth' || m.system === 'moon') near = 'earth';
+      else for (const k of Object.keys(PLANETS)) {
+        const b = d.bodies[k].helio;
+        if (Math.hypot(h[0] - b[0], h[1] - b[1], h[2] - b[2]) < 0.03) { near = k; break; }
+      }
+      if (near) (clusters[near] ??= []).push(m);
+      else this.placeSolarProbe(m, mapAU(h));
+    }
+    this.clusterLabels = [];
+    for (const [k, list] of Object.entries(clusters)) {
+      const b = d.bodies[k].helio, pm = this.planetMeshes[k];
+      const ang = (m) => { const h = m.position.helio; return Math.atan2(h[1] - b[1], h[0] - b[0]); };
+      list.sort((a, c) => ang(a) - ang(c));
+      const R = PLANETS[k].r * 3.6 + 1.4 + Math.sqrt(list.length) * 0.46;
+      this._clusterR = R;
+      list.forEach((m, i) => {
+        const a = ang(list[0]) + (i / list.length) * Math.PI * 2;
+        const p = pm.position.clone().add(new THREE.Vector3(Math.cos(a) * R, (i % 2 ? 0.035 : -0.035) * R, -Math.sin(a) * R));
+        this.placeSolarProbe(m, p, k);
+      });
+      const ringPts = [];
+      for (let j = 0; j <= 96; j++) { const a = (j / 96) * Math.PI * 2; ringPts.push(pm.position.clone().add(new THREE.Vector3(Math.cos(a) * R, 0, -Math.sin(a) * R))); }
+      const cl = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(ringPts), new THREE.LineBasicMaterial({ color: 0x74efd4, transparent: true, opacity: 0.18 }));
+      G.add(cl);
+      const anchor = new THREE.Object3D(); anchor.position.copy(pm.position); G.add(anchor);
+      const txt = `<b>${PLANETS[k].zh}</b><span>${list.length}</span>`;
+      const lb = this.addLabel(anchor, txt, 'cluster', () => (k === 'earth' ? this.handlers.onView('earth') : this.flyTo(pm.position, Math.max(R * 3.7, this.fitDist(R * 1.3)))), true);
+      lb.element.title = `${PLANETS[k].zh}附近 ${list.length} 个探测器`;
+      lb.userData.cluster = { pos: pm.position, R }; lb.userData.replaces = this.planetLabels[k];
+      this.clusterLabels.push(lb);
+    }
+  }
+
+  placeSolarProbe(m, pos, cluster = null) {
+    const est = m.position.method !== 'horizons';
+    const s = this.makeProbeSprite(m, est);
+    s.position.copy(pos);
+    s.userData.cluster = cluster;
+    s.userData.clusterR = cluster ? this._clusterR : 0;
+    this.solar.add(s);
+    const lbl = this.addLabel(s, m.name_zh, '', () => this.handlers.onSelect(m.id));
+    lbl.userData.probe = m.id; lbl.userData.view = 'solar'; lbl.userData.cluster = cluster;
+    const rec = this.probeObjs.get(m.id) ?? { mission: m };
+    rec.solar = s; rec.solarLabel = lbl;
+    this.probeObjs.set(m.id, rec);
+    if (!cluster && m.position.trail?.length > 1) {
+      const pts = m.position.trail.map(mapAU); pts.push(pos.clone());
+      // Smooth the coarse daily samples, especially around Parker's perihelion.
+      const path = new THREE.CatmullRomCurve3(pts).getPoints(pts.length * 6);
+      const t = fadingLine(path, 0x73dfd1, 0.36, 0.01);
+      t.userData.trail = true;
+      this.solar.add(t);
+    }
+  }
+
+  buildEarthSystem() {
+    const d = this.data, G = this.earthSys;
+    const sunDir = dirOf(d.bodies.earth.helio.map((x) => -x));
+    const earth = globe('earth', 10, sunDir, 0x61abff);
+    earth.rotation.z = 0.41;
+    G.add(earth); this.emEarth = earth;
+    const atm = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0x4aa0ff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.7 }));
+    atm.scale.setScalar(48); earth.add(atm);
+    this.addLabel(earth, '地球', 'planet');
+    const arrowEnd = new THREE.Object3D(); arrowEnd.position.copy(sunDir.clone().multiplyScalar(175)); G.add(arrowEnd);
+    G.add(fadingLine([new THREE.Vector3(), sunDir.clone().multiplyScalar(175)], 0xffcf6b, 0.6, 0.0));
+    this.addLabel(arrowEnd, '→ 太阳方向', 'dir');
+    // L1 / L2 markers (1.5 million km along the Sun line)
+    for (const [nm, sign, grp] of [['日地 L1', 1, '日地L1'], ['日地 L2', -1, '日地L2']]) {
+      const o = new THREE.Object3D(); o.position.copy(sunDir.clone().multiplyScalar(sign * KM_SCALE * Math.sqrt(1.5e6))); G.add(o);
+      const n = d.missions.filter((m) => m.group === grp).length;
+      const lb = this.addLabel(o, `<b>${nm}</b><span>${n}</span>`, 'cluster', () => this.flyTo(o.position, 75), true);
+      lb.userData.cluster = { pos: o.position, R: 22 };
+    }
+    // distance rings
+    for (const km of [1e5, 384400, 1e6, 1.5e6]) {
+      const R = KM_SCALE * Math.sqrt(km), pts = [];
+      for (let k = 0; k <= 160; k++) { const a = (k / 160) * Math.PI * 2; pts.push(new THREE.Vector3(Math.cos(a) * R, 0, Math.sin(a) * R)); }
+      const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color: 0x709bc9, dashSize: 1, gapSize: 1.4, transparent: true, opacity: 0.3 }));
+      l.computeLineDistances(); G.add(l);
+      const lb = new THREE.Object3D(); lb.position.set(R, 0, 0); G.add(lb);
+      this.addLabel(lb, km >= 1e6 ? `${km / 1e6} 百万公里` : `${Math.round(km / 1e4)} 万公里`, 'small ring');
+    }
+    // Moon + its orbit
+    const moonPos = mapKM(d.bodies.moon.geo);
+    const moon = globe('moon', 2.35, sunDir, 0xd8dfed);
+    moon.position.copy(moonPos); G.add(moon); this.emMoon = moon;
+    const moonLbl = this.addLabel(moon, '月球', 'planet');
+    if (d.moonOrbit?.length) G.add(fadingLine(d.moonOrbit.map(mapKM), 0x9aa8c0, 0.7, 0.05, true));
+
+    // probes
+    const lunar = d.missions.filter((m) => m.system === 'moon').sort((a, b) => (a.position.altitude_km ?? 0) - (b.position.altitude_km ?? 0));
+    lunar.forEach((m, i) => {
+      const rel = m.position.moonRel ?? [0, 0, 1];
+      const onSurface = (m.position.altitude_km ?? 1) <= 1;
+      const R = onSurface ? 2.4 : 2.8 + i * 0.46;
+      this.placeEarthProbe(m, moonPos.clone().add(dirOf(rel).multiplyScalar(R)), 'moon');
+    });
+    const ringPts = []; const RR = 2.8 + lunar.length * 0.46;
+    for (let j = 0; j <= 96; j++) { const a = (j / 96) * Math.PI * 2; ringPts.push(moonPos.clone().add(new THREE.Vector3(Math.cos(a) * RR, 0, Math.sin(a) * RR))); }
+    G.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(ringPts), new THREE.LineBasicMaterial({ color: 0x74efd4, transparent: true, opacity: 0.12 })));
+    const ma = new THREE.Object3D(); ma.position.copy(moonPos); G.add(ma);
+    const mc = this.addLabel(ma, `<b>月球</b><span>${lunar.length}</span>`, 'cluster', () => this.flyTo(moonPos, RR * 3.2), true);
+    mc.userData.cluster = { pos: moonPos, R: RR * 1.3 }; mc.userData.replaces = moonLbl;
+    for (const m of d.missions.filter((x) => x.system === 'earth')) {
+      const p = mapKM(m.position.geo);
+      this.placeEarthProbe(m, p, null);
+      if (m.position.geoTrail?.length > 1) {
+        // rotate into the Sun–Earth rotating frame (ecliptic z axis, ~0.9856°/day) so halo orbits appear as loops around L1/L2
+        const n = m.position.geoTrail.length, step = m.position.geoTrailStepDays ?? 3, w = (2 * Math.PI) / 365.256;
+        const pts = m.position.geoTrail.map(([x, y, z], i) => {
+          const a = w * step * (n - 1 - i), c = Math.cos(a), sn = Math.sin(a);
+          return mapKM([x * c - y * sn, x * sn + y * c, z]);
+        });
+        pts.push(p.clone());
+        const t = fadingLine(pts, 0x6ee5d7, 0.56, 0.012); t.userData.trail = true; G.add(t);
+      }
+    }
+  }
+
+  placeEarthProbe(m, pos, cluster) {
+    const s = this.makeProbeSprite(m, m.position.method !== 'horizons');
+    s.position.copy(pos); s.userData.cluster = cluster;
+    this.earthSys.add(s);
+    const lbl = this.addLabel(s, m.name_zh, '', () => this.handlers.onSelect(m.id));
+    lbl.userData.probe = m.id; lbl.userData.view = 'earth'; lbl.userData.cluster = cluster;
+    const rec = this.probeObjs.get(m.id) ?? { mission: m };
+    rec.earth = s; rec.earthLabel = lbl;
+    this.probeObjs.set(m.id, rec);
+  }
+
+  // ---------- interaction ----------
+  bindEvents() {
+    addEventListener('resize', () => {
+      this.camera.aspect = innerWidth / innerHeight; this.camera.updateProjectionMatrix();
+      this.renderer.setSize(innerWidth, innerHeight);
+    });
+    const el = this.renderer.domElement;
+    el.addEventListener('wheel', () => { this.tween = null; }, { passive: true });
+    let down = null;
+    let touches = 0;
+    el.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { this.pointerPx = [e.clientX, e.clientY]; this.needPick = true; } });
+    el.addEventListener('pointerdown', (e) => { touches++; down = touches === 1 ? [e.clientX, e.clientY, performance.now()] : null; this.tween = null; this.controls.autoRotate = false; this.handlers.onInteract?.(); });
+    const up = (e) => {
+      touches = Math.max(0, touches - 1);
+      if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > (e.pointerType === 'mouse' ? 5 : 10) || performance.now() - down[2] > 600) { down = null; return; }
+      down = null;
+      const hit = this.pick([e.clientX, e.clientY], e.pointerType === 'mouse' ? 16 : 28);
+      if (hit) this.handlers.onSelect(hit);
+    };
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', () => { touches = Math.max(0, touches - 1); down = null; });
+    el.addEventListener('pointerleave', () => { this.pointerPx = null; this.setHover(null); });
+  }
+
+  // Screen-space pick: a visible probe label under the pointer, else the nearest marker within `radius` px.
+  pick(px = this.pointerPx, radius = 16) {
+    if (!px) return null;
+    const [x, y] = px;
+    for (const [id, r] of this.labelRects ?? []) if (x >= r.left - 4 && x <= r.right + 4 && y >= r.top - 4 && y <= r.bottom + 4) return id;
+    let best = null, bd = radius;
+    const v = new THREE.Vector3();
+    for (const rec of this.probeObjs.values()) {
+      const s = this.view === 'solar' ? rec.solar : rec.earth;
+      if (!s) continue;
+      s.getWorldPosition(v).project(this.camera);
+      if (v.z > 1) continue;
+      const d = Math.hypot((v.x + 1) / 2 * innerWidth + s.userData.ox - x, (1 - v.y) / 2 * innerHeight + s.userData.oy - y);
+      if (d < bd) { bd = d; best = rec.mission.id; }
+    }
+    return best;
+  }
+
+  // Keep the scene centred in the area not covered by side panels (desktop).
+  setInsets(left, right) { this.insets = { left, right }; }
+  fitDist(R) {
+    const w = Math.max(200, innerWidth - this.insets.left - this.insets.right), aspect = w / innerHeight;
+    const vf = (this.camera.fov * Math.PI) / 360, hf = Math.atan(Math.tan(vf) * aspect);
+    return R / Math.sin(Math.min(vf, hf));
+  }
+
+  setHover(id) {
+    if (this.hovered === id) return;
+    this.hovered = id;
+    this.renderer.domElement.style.cursor = id ? 'pointer' : '';
+    this.handlers.onHover?.(id, this.pointerPx);
+  }
+
+  setView(view, animate = true) {
+    this.view = view;
+    this.solar.visible = view === 'solar';
+    this.earthSys.visible = view === 'earth';
+
+    // Frame the inner solar system (to the asteroid belt / Jupiter) or the L1–L2 span; portrait screens look more top-down.
+    const portrait = this.camera.aspect < 0.85;
+    if (view === 'solar') this.flyTo(new THREE.Vector3(0, 0, 0), portrait ? this.fitDist(36.2) : Math.min(118, this.fitDist(56)), animate, portrait ? new THREE.Vector3(0.204, 0.813, 0.545) : new THREE.Vector3(0.136, 0.8, 0.585));
+    else this.flyTo(new THREE.Vector3(0, 0, 0), portrait ? this.fitDist(118) : Math.min(430, this.fitDist(185)), animate, new THREE.Vector3(0.25, 0.85, 0.45));
+    this.positionSelRing();
+  }
+  isInView(l) {
+
+    let p = l.parent; while (p && p !== this.solar && p !== this.earthSys) p = p.parent;
+    return (p === this.solar && this.view === 'solar') || (p === this.earthSys && this.view === 'earth');
+  }
+
+  resetView() {
+    for (const l of this.labels) delete l.userData.dir;
+    this.setView(this.view);
+  }
+
+  zoomBy(factor) {
+    const ctl = this.controls;
+    const dist = this.tween?.distance ?? ctl.getDistance();
+    this.flyTo(ctl.target, THREE.MathUtils.clamp(dist * factor, ctl.minDistance, ctl.maxDistance));
+    if (this.tween) this.tween.dur = .32;
+  }
+
+  flyTo(target, dist, animate = true, dir = null) {
+    const c = this.camera, ctl = this.controls;
+    const fromPos = c.position.clone(), fromT = ctl.target.clone();
+    const d = (dir ?? fromPos.clone().sub(fromT)).clone().normalize();
+    if (d.lengthSq() === 0) d.set(0.3, 0.6, 0.7).normalize();
+    const toT = target.clone(), toPos = toT.clone().add(d.multiplyScalar(dist));
+    if (!animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { this.tween = null; c.position.copy(toPos); ctl.target.copy(toT); ctl.update(); return; }
+    this.tween = { t: 0, dur: 1.05, distance: dist, fromPos, fromT, toPos, toT };
+  }
+
+  select(id) {
+    this.selected = id;
+    const rec = id && this.probeObjs.get(id);
+    if (!rec) { this.selRing.visible = false; this.refreshLabelClasses(); return; }
+    const m = rec.mission;
+    const want = (m.system === 'earth' || m.system === 'moon') ? 'earth' : 'solar';
+    if (want !== this.view) this.handlers.onView(want, true);
+    const s = want === 'solar' ? rec.solar : rec.earth;
+    const dist = want === 'earth' ? (m.system === 'moon' ? 14 : 60) : (s.userData.cluster ? s.userData.clusterR * 3.2 : Math.max(18, s.position.length() * 0.35));
+    this.flyTo(s.position, dist);
+    this.positionSelRing();
+    this.refreshLabelClasses();
+  }
+
+  positionSelRing() {
+    const rec = this.selected && this.probeObjs.get(this.selected);
+    const s = rec && (this.view === 'solar' ? rec.solar : rec.earth);
+    this.selRing.visible = !!s;
+    if (s) this.selRing.position.copy(s.position);
+  }
+
+  refreshLabelClasses() {
+    for (const rec of this.probeObjs.values()) for (const l of [rec.solarLabel, rec.earthLabel]) if (l) l.element.classList.toggle('sel', rec.mission.id === this.selected);
+  }
+
+  setLabels(on) { this.showLabels = on; }
+  setTrails(on) { this.scene.traverse((o) => { if (o.userData.trail) o.visible = on; }); }
+  setAutoRotate(on) { this.controls.autoRotate = on; }
+
+  // ---------- loop ----------
+  animate() {
+    const dt = Math.min(this.clock.getDelta(), 0.05), t = this.clock.elapsedTime;
+    if (this.tween) {
+      const tw = this.tween; tw.t += dt / tw.dur;
+      const k = tw.t >= 1 ? 1 : (tw.t < 0.5 ? 4 * tw.t ** 3 : 1 - (-2 * tw.t + 2) ** 3 / 2);
+      this.controls.target.lerpVectors(tw.fromT, tw.toT, k);
+      // slight arc: interpolate in log-distance to make zooms feel natural
+      const fromOff = tw.fromPos.clone().sub(tw.fromT), toOff = tw.toPos.clone().sub(tw.toT);
+      const len = Math.exp(Math.log(fromOff.length() || 1) * (1 - k) + Math.log(toOff.length()) * k);
+      const dir = fromOff.normalize().lerp(toOff.clone().normalize(), k).normalize();
+      this.camera.position.copy(this.controls.target).add(dir.multiplyScalar(len));
+      if (tw.t >= 1) this.tween = null;
+    }
+    this.controls.update();
+    this.belt.material.opacity = .32 * THREE.MathUtils.smoothstep(this.controls.getDistance(), 40, 100);
+    this.sky.position.copy(this.camera.position);
+    this.stars.position.copy(this.camera.position);
+    this.sun.rotation.y += dt * .015;
+    this.sunGlow.scale.setScalar(84 + Math.sin(t * 1.3) * 1.1);
+    if (this.emEarth) this.emEarth.rotation.y += dt * 0.05;
+    for (const m of Object.values(this.planetMeshes)) m.rotation.y += dt * 0.08;
+
+    this.selRing.material.rotation -= dt * 0.8;
+    this.selRing.scale.setScalar((56 + Math.sin(t * 3) * 3) / innerHeight);
+    this.updateProjection(dt);
+    this.camera.updateMatrixWorld();
+    this.sizeMarkers(t);
+    if (this.needPick && !this.tween) { this.needPick = false; this.setHover(this.pick()); }
+    this.renderer.render(this.scene, this.camera);
+    this.layoutLabels();
+    this.frame++;
+  }
+
+  updateProjection(dt) {
+    const want = innerWidth > 820 ? (this.insets.left - this.insets.right) / 2 : 0;
+    this.shift = this.frame === 0 || Math.abs(this.shift - want) < .1 ? want : this.shift + (want - this.shift) * Math.min(1, dt * 8);
+    this.camera.setViewOffset(innerWidth, innerHeight, -this.shift, 0, innerWidth, innerHeight);
+  }
+
+  sizeMarkers(t) {
+    const v = new THREE.Vector3();
+    const px = 2 * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) / innerHeight;
+    const planets = [], markers = [];
+    const solar = this.view === 'solar';
+    const bodies = solar ? Object.values(this.planetMeshes) : [this.emMoon];
+    for (const m of bodies) {
+      v.copy(m.position).project(this.camera);
+      const r = m.userData.radius / (px * this.camera.position.distanceTo(m.position));
+      if (v.z < 1 && r < 42) planets.push({x:v.x*innerWidth/2, y:v.y*innerHeight/2, r:r+1});
+    }
+    for (const [id,rec] of this.probeObjs) {
+      const s = solar ? rec.solar : rec.earth;
+      if (!s) continue;
+      const cluster = s.userData.cluster;
+      const crowded = cluster && this.camera.position.distanceTo(s.position) > (cluster === 'moon' ? 120 : 55);
+      v.copy(s.position).project(this.camera);
+      const x = v.x * innerWidth/2, y = v.y * innerHeight/2;
+      const nearDisc = planets.some(p => Math.hypot(x-p.x,y-p.y) < p.r+16);
+      const size = crowded ? (cluster === 'earth' || cluster === 'moon' ? 5.4 : 9) : nearDisc ? 11 : 15;
+      markers.push({id,s,x,y,ox:0,oy:0,size,r:size*.41,cluster});
+    }
+
+    // Separate coincident glyphs in screen space without changing the 3D
+    // positions. Anchor the planet rings first, then fit passing probes.
+    markers.sort((a,b) => Number(!!b.cluster)-Number(!!a.cluster));
+    const placed = [...planets];
+    for (const m of markers) {
+      if (m.id !== this.selected) {
+        for (let step=0;step<6;step++) {
+          let clear = true;
+          for (const q of placed) {
+            const dx = m.x+m.ox-q.x, dy = m.y+m.oy-q.y, r = m.r+q.r+1;
+            if (Math.abs(dx)>=r || Math.abs(dy)>=r) continue;
+            const d = Math.hypot(dx,dy);
+            if (d >= r-.01) continue;
+            m.ox += d ? dx*(r-d)/d : r;
+            m.oy += d ? dy*(r-d)/d : 0;
+            clear = false;
+          }
+          if (clear) break;
+        }
+      }
+      const limit = Math.max(1, Math.hypot(m.ox,m.oy)/20);
+      m.ox /= limit; m.oy /= limit;
+      placed.push({x:m.x+m.ox, y:m.y+m.oy, r:m.r});
+      const s = m.s, active = m.id === this.selected || m.id === this.hovered;
+      const width = active ? 21 + Math.sin(t*2+s.userData.phase) : m.size;
+      s.scale.setScalar(px * width);
+      s.center.set(.5-m.ox/width,.5-m.oy/width);
+      s.children[0].center.set(.5-m.ox/(width*2.4),.5-m.oy/(width*2.4));
+      s.userData.ox = m.ox; s.userData.oy = -m.oy;
+    }
+  }
+
+  // Keep label text clear of both markers and controls. Try different sides of
+  // each anchor before dropping a lower-priority name. Reuse the last side when
+  // possible to avoid jitter while rotating.
+  layoutLabels() {
+    const camera = this.camera;
+    const focal = innerHeight * camera.projectionMatrix.elements[5] / 2;
+    const replaced = new Set(), candidates = [], placed = [], visible = new Set();
+    const rects = new Map(), v = new THREE.Vector3();
+    const box = (x,y,w,h) => ({left:x-w/2,top:y-h/2,right:x+w/2,bottom:y+h/2});
+    const overlaps = (a,b) => a.left < b.right+4 && a.right > b.left-4 && a.top < b.bottom+4 && a.bottom > b.top-4;
+    for (const el of this.mapControls) {
+      if (el.offsetWidth && getComputedStyle(el).visibility !== 'hidden') placed.push(el.getBoundingClientRect());
+    }
+    for (const l of this.labels) {
+      if (!this.isInView(l)) continue;
+      const {probe:id,cluster,view,replaces} = l.userData;
+      const cls = l.element.classList;
+      v.setFromMatrixPosition(l.matrixWorld);
+      const d = camera.position.distanceTo(v);
+      v.project(camera);
+      if (v.z > 1 || v.z < -1) continue;
+      const x = Math.round((v.x+1)*innerWidth/2 + (l.parent.userData.ox || 0)), y = Math.round((1-v.y)*innerHeight/2 + (l.parent.userData.oy || 0));
+      const priority = id && (id === this.selected || id === this.hovered);
+      const group = !id && cluster;
+      let gap = 10, rank = 0;
+      if (id) {
+        placed.push(box(x,y,cluster ? 5 : 12,cluster ? 5 : 12));
+        const threshold = cluster ? (view === 'earth' ? 65 : 24) : (view === 'earth' ? 600 : 420);
+        if (!priority && (!this.showLabels || d > threshold)) continue;
+        rank = priority ? (id === this.selected ? 1000 : 900) : cluster ? 160 : 180;
+        gap = id === this.selected ? 34 : 12;
+      } else if (group) {
+        if (d < cluster.R*5) continue;
+        if (replaces) replaced.add(replaces);
+        gap = Math.min(85,cluster.R*focal/d)+6;
+        rank = 400;
+      } else if (cls.contains('planet')) {
+        const r = l.parent.userData.radius*focal/d;
+        placed.push(box(x,y,2*r,2*r));
+        gap = r+7;
+        rank = cls.contains('sun') ? 350 : 300;
+      } else {
+        if (!this.showLabels || (innerWidth <= 820 && cls.contains('small') && d > 135 && this.view === 'solar')) continue;
+        rank = cls.contains('dir') ? 250 : cls.contains('ring') ? 20 : 60;
+      }
+      if (x < 0 || x > innerWidth || y < 0 || y > innerHeight) continue;
+      if (!l.element.classList.contains('hidden')) rank += 12;
+      candidates.push({l,id,x,y,gap,rank,group});
+    }
+    candidates.sort((a,b) => b.rank-a.rank);
+    for (const {l,id,x,y,gap,group} of candidates) {
+      if (replaced.has(l)) continue;
+      const el = l.element;
+      const w = el.offsetWidth+1, h = el.offsetHeight+1;
+      const dx = w/2+gap, dy = h/2+gap;
+      const side = x < innerWidth/2+this.shift ? -1 : 1;
+      const up = y < innerHeight/2 ? -1 : 1;
+      const dirs = group ? [[0,up],[side,0],[0,-up],[-side,0]]
+        : id ? [[side,0],[0,up],[0,-up],[-side,0]]
+        : [[0,1],[0,-1],[side,0],[-side,0]];
+      if (l.userData.dir) dirs.unshift(l.userData.dir);
+      for (const dir of dirs) {
+        const r = box(Math.round(x+dir[0]*dx),Math.round(y+dir[1]*dy),w,h);
+        if (r.left < this.insets.left+6 || r.right > innerWidth-this.insets.right-6 ||
+            r.top < 8 || r.bottom > innerHeight-8 || placed.some(q => overlaps(r,q))) continue;
+        l.userData.dir = dir;
+        placed.push(r);
+        visible.add(l);
+        if (id) rects.set(id,r);
+        el.style.transform = `translate(${Math.round(r.left)}px,${Math.round(r.top)}px)`;
+        break;
+      }
+    }
+    for (const l of this.labels) {
+      l.element.classList.toggle('hidden', !visible.has(l));
+      if (!visible.has(l)) delete l.userData.dir;
+    }
+    this.labelRects = rects;
+  }
+}

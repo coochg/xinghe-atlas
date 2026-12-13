@@ -1,0 +1,60 @@
+#!/usr/bin/env node
+// Fetch one freely-licensed image per mission from Wikipedia/Wikimedia Commons.
+// Only images whose Commons licence is Public Domain, CC0, CC BY or CC BY-SA are kept;
+// everything else falls back to the styled placeholder in the UI.
+//   node scripts/images.mjs          -> fetch missing images
+//   node scripts/images.mjs --force  -> re-fetch all
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const UA = 'deep-space-atlas/1.0 (static educational site; image licence check)';
+const FORCE = process.argv.includes('--force');
+const OK_LICENSE = /^(public domain|pd|cc0|cc[- ]by(-sa)?[- ]?\d)/i;
+const OUT_JSON = path.join(ROOT, 'public/data/images.json');
+const IMG_DIR = path.join(ROOT, 'public/img');
+
+const api = async (host, params) => {
+  const u = `https://${host}/w/api.php?` + new URLSearchParams({ format: 'json', origin: '*', ...params });
+  for (let i = 0; i < 4; i++) {
+    const r = await fetch(u, { headers: { 'User-Agent': UA } });
+    const t = await r.text();
+    try { return JSON.parse(t); } catch { await sleep(4000 * (i + 1)); } // rate limited -> back off
+  }
+  throw new Error('Wikimedia API rate limit');
+};
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const strip = (h) => String(h ?? '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+
+const { missions } = JSON.parse(await fs.readFile(path.join(ROOT, 'data/missions.json'), 'utf8'));
+let out = {};
+try { out = JSON.parse(await fs.readFile(OUT_JSON, 'utf8')); } catch {}
+await fs.mkdir(IMG_DIR, { recursive: true });
+
+for (const m of missions) {
+  if (!m.wiki) { console.log(`- ${m.id}: no wiki title, placeholder`); continue; }
+  if (out[m.id] && !FORCE) { console.log(`= ${m.id}: cached`); continue; }
+  try {
+    const pi = await api('en.wikipedia.org', { action: 'query', prop: 'pageimages', piprop: 'name', titles: m.wiki, redirects: 1 });
+    const page = Object.values(pi.query.pages)[0];
+    if (!page.pageimage) { console.log(`- ${m.id}: no page image`); continue; }
+    const file = `File:${page.pageimage}`;
+    const ii = await api('commons.wikimedia.org', { action: 'query', prop: 'imageinfo', iiprop: 'url|extmetadata', iiurlwidth: 900, titles: file });
+    const info = Object.values(ii.query.pages)[0]?.imageinfo?.[0];
+    if (!info) { console.log(`- ${m.id}: image not on Commons (likely non-free), placeholder`); continue; }
+    const md = info.extmetadata ?? {};
+    const lic = strip(md.LicenseShortName?.value);
+    if (!OK_LICENSE.test(lic)) { console.log(`- ${m.id}: licence "${lic}" not accepted, placeholder`); continue; }
+    const url = info.thumburl ?? info.url;
+    const ext = (url.match(/\.(jpe?g|png|webp)(?:$|\?)/i)?.[1] ?? 'jpg').toLowerCase();
+    const buf = Buffer.from(await (await fetch(url, { headers: { 'User-Agent': UA } })).arrayBuffer());
+    const fname = `img/${m.id}.${ext}`;
+    await fs.writeFile(path.join(ROOT, 'public', fname), buf);
+    out[m.id] = { file: fname, license: lic, credit: strip(md.Artist?.value).slice(0, 120) || 'Wikimedia Commons', source: info.descriptionurl };
+    console.log(`+ ${m.id}: ${lic} (${(buf.length / 1024).toFixed(0)} KB)`);
+  } catch (e) { console.log(`! ${m.id}: ${e.message}`); }
+  await sleep(1500);
+}
+await fs.writeFile(OUT_JSON, JSON.stringify(out, null, 1));
+console.log(`\n${Object.keys(out).length} images with free licences → public/data/images.json`);
