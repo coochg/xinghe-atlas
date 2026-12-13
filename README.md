@@ -8,6 +8,8 @@ A static website (Chinese UI) showing currently operating deep-space and lunar p
 
 With ambient motion and WebP assets: [desktop](docs/screenshots/motion-desktop.png), [412 × 915 phone](docs/screenshots/motion-phone.png).
 
+Phone layout fills the visible screen and labels stay steady while the view rotates: [412 × 915 Android](docs/screenshots/fix-phone.png). In a normal browser tab the top safe-area inset is ignored (the URL bar is above the page) and the bottom inset is capped at 34 px on iPhone and 24 px elsewhere, because some Android browsers report insets for space their own toolbars already cover. Installed or fullscreen web apps use the insets as reported. See `fitViewport()` in `src/main.js`.
+
 Compare the previous and current layouts on [390 × 844 phones](docs/screenshots/redesign-phone.png), [412 × 915 phones](docs/screenshots/redesign-phone-412.png), and [desktop](docs/screenshots/redesign-desktop.png).
 
 ## Run

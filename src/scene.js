@@ -6,6 +6,8 @@ import { belt, canvasTex, corona, globe, skyDome, stars, tickTextureFades } from
 const AU_SCALE = 30;
 // Ambient camera drift. Speed is OrbitControls units (2.0 = one turn per 30 s); 0.4 is one turn per ~150 s.
 const AUTO_ROTATE_SPEED = 0.4;
+const LABEL_EVAL_MS = 250;        // declutter at most 4x per second, not every frame
+const LABEL_HIDE_EVALS = 4;       // a shown label must stay blocked this many passes in a row before it fades
 const AUTO_ROTATE_IDLE_MS = 8000;  // resume after this long without interaction          // display units per sqrt(AU)
 const KM_SCALE = 0.12;        // display units per sqrt(km) in the Earth–Moon view
 
@@ -160,7 +162,7 @@ export class SpaceScene {
   // ---------- builders ----------
   addLabel(parent, text, cls, onClick, html = false) {
     const el = document.createElement(onClick && cls === 'cluster' ? 'button' : 'div');
-    el.className = `lbl ${cls}`;
+    el.className = `lbl ${cls} hidden`;
     if (html) el.innerHTML = text; else el.textContent = text;
     if (onClick) el.addEventListener('click', (e) => { e.stopPropagation(); onClick(); });
     const o = new THREE.Object3D();
@@ -377,10 +379,15 @@ export class SpaceScene {
 
   // ---------- interaction ----------
   bindEvents() {
-    addEventListener('resize', () => {
+    const onResize = () => {
+      if (this.size && this.size[0] === innerWidth && this.size[1] === innerHeight) return;
+      this.size = [innerWidth, innerHeight];
       this.camera.aspect = innerWidth / innerHeight; this.camera.updateProjectionMatrix();
       this.renderer.setSize(innerWidth, innerHeight);
-    });
+      this.labelsDue = 0;
+    };
+    addEventListener('resize', onResize);
+    window.visualViewport?.addEventListener('resize', onResize);
     const el = this.renderer.domElement;
     el.addEventListener('wheel', () => { this.tween = null; this.noteInteraction(); }, { passive: true });
     let down = null;
@@ -544,10 +551,10 @@ export class SpaceScene {
     this.selRing.scale.setScalar((56 + Math.sin(tm * 3) * 3) / innerHeight);
     this.updateProjection(dt);
     this.camera.updateMatrixWorld();
-    this.sizeMarkers(tm);
+    this.sizeMarkers(tm, dt);
     if (this.needPick && !this.tween) { this.needPick = false; this.setHover(this.pick()); }
     this.renderer.render(this.scene, this.camera);
-    this.layoutLabels();
+    this.layoutLabels(dt);
     this.frame++;
   }
 
@@ -557,7 +564,7 @@ export class SpaceScene {
     this.camera.setViewOffset(innerWidth, innerHeight, -this.shift, 0, innerWidth, innerHeight);
   }
 
-  sizeMarkers(t) {
+  sizeMarkers(t, dt = 1 / 60) {
     const v = new THREE.Vector3();
     const px = 2 * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) / innerHeight;
     const planets = [], markers = [];
@@ -602,9 +609,16 @@ export class SpaceScene {
       }
       const limit = Math.max(1, Math.hypot(m.ox,m.oy)/20);
       m.ox /= limit; m.oy /= limit;
+      // Ease glyph size and nudge so a marker never pops between sizes or jumps sideways
+      // while the camera turns; it glides there over ~0.2 s instead.
+      const s = m.s, ud = s.userData, k = ud.sz === undefined ? 1 : 1 - Math.exp(-dt * 10);
+      ud.sz = ud.sz === undefined ? m.size : ud.sz + (m.size - ud.sz) * k;
+      ud.sox = ud.sox === undefined ? m.ox : ud.sox + (m.ox - ud.sox) * k;
+      ud.soy = ud.soy === undefined ? m.oy : ud.soy + (m.oy - ud.soy) * k;
+      m.ox = ud.sox; m.oy = ud.soy;
       placed.push({x:m.x+m.ox, y:m.y+m.oy, r:m.r});
-      const s = m.s, active = m.id === this.selected || m.id === this.hovered;
-      const width = active ? 21 + Math.sin(t*2+s.userData.phase) : m.size;
+      const active = m.id === this.selected || m.id === this.hovered;
+      const width = active ? 21 + Math.sin(t*2+s.userData.phase) : ud.sz;
       s.scale.setScalar(px * width);
       s.center.set(.5-m.ox/width,.5-m.oy/width);
       // Soft halo pulse, each probe on its own phase.
@@ -617,83 +631,138 @@ export class SpaceScene {
     }
   }
 
-  // Keep label text clear of both markers and controls. Try different sides of
-  // each anchor before dropping a lower-priority name. Reuse the last side when
-  // possible to avoid jitter while rotating.
-  layoutLabels() {
-    const camera = this.camera;
-    const focal = innerHeight * camera.projectionMatrix.elements[5] / 2;
-    const replaced = new Set(), candidates = [], placed = [], visible = new Set();
-    const rects = new Map(), v = new THREE.Vector3();
+  // Near a screen edge a label may slide up to 24 px back inside rather than lose that side.
+  clampX(left, w) {
+    const lo = this.insets.left + 6, hi = innerWidth - this.insets.right - 6 - w;
+    if (left < lo && lo - left <= 24) return lo;
+    if (left > hi && left - hi <= 24) return hi;
+    return left;
+  }
+
+  // Label layout runs in two rates so names stay calm while the camera turns:
+  //  - every frame, each shown label follows its anchor on the side it was given, eased
+  //    and snapped to whole pixels with a dead band (no ±1 px rounding flicker);
+  //  - at most every LABEL_EVAL_MS, the declutter pass decides which labels show and on
+  //    which side. Shown labels are kept until they really overlap (inner margin) for
+  //    LABEL_HIDE_EVALS passes in a row, then fade out; hidden ones fade in. Priority is
+  //    a fixed rank (selected > clusters > Sun > planets > probes) with incumbents first.
+  layoutLabels(dt = 1 / 60) {
+    const camera = this.camera, W = innerWidth, H = innerHeight;
+    const focal = H * camera.projectionMatrix.elements[5] / 2;
+    const v = new THREE.Vector3();
     const box = (x,y,w,h) => ({left:x-w/2,top:y-h/2,right:x+w/2,bottom:y+h/2});
-    const overlaps = (a,b) => a.left < b.right+4 && a.right > b.left-4 && a.top < b.bottom+4 && a.bottom > b.top-4;
-    for (const el of this.mapControls) {
-      if (el.offsetWidth && getComputedStyle(el).visibility !== 'hidden') placed.push(el.getBoundingClientRect());
-    }
+    const now = performance.now();
+    const key = `${this.view}|${this.selected}|${this.hovered}|${this.showLabels}|${W}x${H}`;
+    const evaluate = now >= (this.labelsDue ?? 0) || key !== this.labelsKey;
+    if (evaluate) { this.labelsDue = now + LABEL_EVAL_MS; this.labelsKey = key; }
+
+    // 1) Project every label anchor (cheap; no DOM reads).
+    const anchors = [];
     for (const l of this.labels) {
-      if (!this.isInView(l)) continue;
-      const {probe:id,cluster,view,replaces} = l.userData;
+      const ud = l.userData;
+      if (!this.isInView(l)) { ud.want = false; continue; }
+      const {probe:id,cluster,replaces} = ud;
       const cls = l.element.classList;
       v.setFromMatrixPosition(l.matrixWorld);
       const d = camera.position.distanceTo(v);
       v.project(camera);
-      if (v.z > 1 || v.z < -1) continue;
-      const x = Math.round((v.x+1)*innerWidth/2 + (l.parent.userData.ox || 0)), y = Math.round((1-v.y)*innerHeight/2 + (l.parent.userData.oy || 0));
+      if (v.z > 1 || v.z < -1) { ud.want = false; continue; }
+      const x = (v.x+1)*W/2 + (l.parent.userData.ox || 0), y = (1-v.y)*H/2 + (l.parent.userData.oy || 0);
+      const on = !!ud.on, slack = on ? 1.1 : 1;            // distance thresholds with hysteresis
       const priority = id && (id === this.selected || id === this.hovered);
       const group = !id && cluster;
-      let gap = 10, rank = 0;
+      let gap = 10, rank = 0, ok = true, block = null;
       if (id) {
-        placed.push(box(x,y,cluster ? 5 : 12,cluster ? 5 : 12));
-        const threshold = cluster ? (view === 'earth' ? 65 : 24) : (view === 'earth' ? 600 : 420);
-        if (!priority && (!this.showLabels || d > threshold)) continue;
+        block = {...box(x,y,cluster ? 5 : 12,cluster ? 5 : 12), dot:true};
+        const threshold = (cluster ? (ud.view === 'earth' ? 65 : 24) : (ud.view === 'earth' ? 600 : 420)) * slack;
+        if (!priority && (!this.showLabels || d > threshold)) ok = false;
         rank = priority ? (id === this.selected ? 1000 : 900) : cluster ? 160 : 180;
         gap = id === this.selected ? 34 : 12;
       } else if (group) {
-        if (d < cluster.R*5) continue;
-        if (replaces) replaced.add(replaces);
+        if (d < cluster.R*5/slack) ok = false;
         gap = Math.min(85,cluster.R*focal/d)+6;
         rank = 400;
       } else if (cls.contains('planet')) {
         const r = l.parent.userData.radius*focal/d;
-        placed.push(box(x,y,2*r,2*r));
+        block = box(x,y,2*r,2*r);
         gap = r+7;
         rank = cls.contains('sun') ? 350 : 300;
       } else {
-        if (!this.showLabels || (innerWidth <= 820 && cls.contains('small') && d > 135 && this.view === 'solar')) continue;
+        if (!this.showLabels || (W <= 820 && cls.contains('small') && d > 135*slack && this.view === 'solar')) ok = false;
         rank = cls.contains('dir') ? 250 : cls.contains('ring') ? 20 : 60;
       }
-      if (x < 0 || x > innerWidth || y < 0 || y > innerHeight) continue;
-      if (!l.element.classList.contains('hidden')) rank += 12;
-      candidates.push({l,id,x,y,gap,rank,group});
+      if (x < 0 || x > W || y < 0 || y > H) ok = false;
+      anchors.push({l,id,x,y,gap,rank,group,ok,block,replaces});
     }
-    candidates.sort((a,b) => b.rank-a.rank);
-    for (const {l,id,x,y,gap,group} of candidates) {
-      if (replaced.has(l)) continue;
-      const el = l.element;
-      const w = el.offsetWidth+1, h = el.offsetHeight+1;
-      const dx = w/2+gap, dy = h/2+gap;
-      const side = x < innerWidth/2+this.shift ? -1 : 1;
-      const up = y < innerHeight/2 ? -1 : 1;
-      const dirs = group ? [[0,up],[side,0],[0,-up],[-side,0]]
-        : id ? [[side,0],[0,up],[0,-up],[-side,0]]
-        : [[0,1],[0,-1],[side,0],[-side,0]];
-      if (l.userData.dir) dirs.unshift(l.userData.dir);
-      for (const dir of dirs) {
-        const r = box(Math.round(x+dir[0]*dx),Math.round(y+dir[1]*dy),w,h);
-        if (r.left < this.insets.left+6 || r.right > innerWidth-this.insets.right-6 ||
-            r.top < 8 || r.bottom > innerHeight-8 || placed.some(q => overlaps(r,q))) continue;
-        l.userData.dir = dir;
-        placed.push(r);
-        visible.add(l);
-        if (id) rects.set(id,r);
-        el.style.transform = `translate(${Math.round(r.left)}px,${Math.round(r.top)}px)`;
-        break;
+
+    // 2) Declutter pass (throttled). All DOM reads happen here, before any writes.
+    if (evaluate) {
+      const placed = [], replaced = new Set();
+      for (const el of this.mapControls) {
+        if (el.offsetWidth && getComputedStyle(el).visibility !== 'hidden') placed.push(el.getBoundingClientRect());
+      }
+      for (const a of anchors) {
+        if (a.block) placed.push(a.block);
+        if (a.ok && a.group && a.replaces) replaced.add(a.replaces);
+        const el = a.l.element;
+        a.l.userData.w = el.offsetWidth+1; a.l.userData.h = el.offsetHeight+1;
+      }
+      // Incumbents may overlap a little (negative margin) before they count as blocked.
+      const hits = (a,b,m) => a.left < b.right+m && a.right > b.left-m && a.top < b.bottom+m && a.bottom > b.top-m;
+      const cands = anchors.filter((a) => a.ok && !replaced.has(a.l))
+        .sort((a,b) => (b.rank + (b.l.userData.on ? 12 : 0)) - (a.rank + (a.l.userData.on ? 12 : 0)));
+      const decided = new Set();
+      for (const a of cands) {
+        const ud = a.l.userData, w = ud.w, h = ud.h, dx = w/2+a.gap, dy = h/2+a.gap;
+        const side = a.x < W/2+this.shift ? -1 : 1, up = a.y < H/2 ? -1 : 1;
+        const dirs = a.group ? [[0,up],[side,0],[0,-up],[-side,0]]
+          : a.id ? [[side,0],[0,up],[0,-up],[-side,0]]
+          : [[0,1],[0,-1],[side,0],[-side,0]];
+        dirs.push([side,up],[-side,up],[side,-up],[-side,-up]);   // diagonals: step aside rather than hide
+        if (ud.dir) dirs.unshift(ud.dir);
+        const fits = (dir, m, keep) => {
+          const r = box(this.clampX(a.x+dir[0]*dx-w/2, w)+w/2, a.y+dir[1]*dy, w, h);
+          return !(r.left < this.insets.left+6 || r.right > W-this.insets.right-6 || r.top < 8 || r.bottom > H-8 ||
+            placed.some((q) => !(keep && q.dot) && hits(r,q,m))) && r;
+        };
+        let got = null, dirUsed = null;
+        // A shown label keeps its side while that side is still (leniently) clear. Probe dots
+        // drifting underneath don't evict it; other labels, discs and controls do.
+        if (ud.on && ud.dir) { got = fits(ud.dir, -3, true); dirUsed = ud.dir; }
+        if (!got) for (const dir of dirs) { const r = fits(dir, 4); if (r) { got = r; dirUsed = dir; break; } }
+        if (!got && ud.on && ud.dir && (ud.miss = (ud.miss || 0) + 1) < LABEL_HIDE_EVALS) {
+          got = box(this.clampX(a.x+ud.dir[0]*dx-w/2, w)+w/2, a.y+ud.dir[1]*dy, w, h); dirUsed = ud.dir;   // grace period
+        } else if (got) ud.miss = 0;
+        if (!got) continue;
+        ud.dir = dirUsed; placed.push(got); decided.add(a.l);
+      }
+      for (const l of this.labels) {
+        const ud = l.userData, on = decided.has(l);
+        if (on && !ud.on) ud.sx = undefined;                 // re-appearing: snap, then fade in
+        if (!on) { ud.miss = 0; if (!ud.on) ud.dir = undefined; }
+        if (on !== !!ud.on) { ud.on = on; l.element.classList.toggle('hidden', !on); }
       }
     }
-    for (const l of this.labels) {
-      l.element.classList.toggle('hidden', !visible.has(l));
-      if (!visible.has(l)) delete l.userData.dir;
+
+    // 3) Per-frame follow for shown labels: eased, whole-pixel, with a dead band.
+    const rects = new Map(), k = 1 - Math.exp(-dt * 22);
+    for (const a of anchors) {
+      const ud = a.l.userData;
+      if (!ud.on || !ud.dir) continue;
+      if (!a.ok && !evaluate && (a.x < -40 || a.x > W+40 || a.y < -40 || a.y > H+40)) continue;
+      const w = ud.w, h = ud.h;
+      const tx = this.clampX(a.x + ud.dir[0]*(w/2+a.gap) - w/2, w), ty = a.y + ud.dir[1]*(h/2+a.gap) - h/2;
+      if (ud.sx === undefined || Math.hypot(tx-ud.sx, ty-ud.sy) > 120) { ud.sx = tx; ud.sy = ty; }
+      else { ud.sx += (tx-ud.sx)*k; ud.sy += (ty-ud.sy)*k; }
+      let px = ud.px ?? Math.round(ud.sx), py = ud.py ?? Math.round(ud.sy);
+      if (Math.abs(ud.sx-px) >= .75) px = Math.round(ud.sx);
+      if (Math.abs(ud.sy-py) >= .75) py = Math.round(ud.sy);
+      if (px !== ud.px || py !== ud.py) { ud.px = px; ud.py = py; a.l.element.style.transform = `translate3d(${px}px,${py}px,0)`; }
+      if (a.id) rects.set(a.id, {left:px, top:py, right:px+w, bottom:py+h});
     }
+    // Labels that left the view entirely are hidden at once (no fade-in pending).
+    for (const l of this.labels) if (l.userData.on && l.userData.want === false) { l.userData.on = false; l.userData.dir = undefined; l.element.classList.add('hidden'); }
+    for (const a of anchors) a.l.userData.want = true;
     this.labelRects = rects;
   }
 }

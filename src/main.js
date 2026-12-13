@@ -21,6 +21,31 @@ onTextureProgress(({ loaded, total }) => {
   el.classList.toggle('done', loaded >= total);
 });
 
+// Fit the app to the visible viewport. With viewport-fit=cover, some Android browsers (seen on
+// Edge / OriginOS) report safe-area insets for space their own URL bar and toolbar already
+// cover, which left an empty band above the header and below the bottom bar. In a normal
+// browser tab the URL bar sits above the page, so the top inset is ignored; the bottom inset
+// is capped at the largest genuine value (iPhone home indicator 34 px, Android gesture bar
+// ~24 px). Installed / fullscreen web apps use the insets as reported.
+const envProbe = document.createElement('div');
+envProbe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)';
+document.body.append(envProbe);
+const appMode = matchMedia('(display-mode: standalone), (display-mode: fullscreen)');
+function fitViewport() {
+  const cs = getComputedStyle(envProbe), top = parseFloat(cs.paddingTop) || 0, bottom = parseFloat(cs.paddingBottom) || 0;
+  const app = appMode.matches || navigator.standalone === true;
+  const cap = /iPhone|iPad|iPod/.test(navigator.userAgent) ? 34 : 24;
+  const r = document.documentElement.style;
+  r.setProperty('--sat', `${app ? top : 0}px`);
+  r.setProperty('--sab', `${app ? bottom : Math.min(bottom, cap)}px`);
+  r.setProperty('--app-h', `${innerHeight}px`);
+}
+fitViewport();
+addEventListener('resize', fitViewport);
+addEventListener('orientationchange', () => setTimeout(fitViewport, 300));
+window.visualViewport?.addEventListener('resize', fitViewport);
+appMode.addEventListener?.('change', fitViewport);
+
 async function boot() {
   data = await (await fetch('./data/spacecraft.json', { cache: 'no-cache' })).json();
   try { images = await (await fetch('./data/images.json', { cache: 'no-cache' })).json(); } catch { images = {}; }
