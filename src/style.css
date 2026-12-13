@@ -68,7 +68,14 @@ h1 { font-size:21px; line-height:1.3; margin:0; letter-spacing:.12em; font-weigh
 .probe-list li.sel { background:#72e8d018; box-shadow:inset 3px 0 var(--accent) }
 .thumb { grid-row:span 2; width:48px; height:48px; border-radius:11px; overflow:hidden; display:grid; place-items:center; background:radial-gradient(ellipse at bottom,#213953,#040a13); color:#96b3d5; position:relative }
 .thumb:after { content:""; position:absolute; inset:0; border-radius:inherit; border:1px solid #ffffff1c }
-.thumb img { width:100%; height:100%; object-fit:cover; min-height:0 }
+.thumb svg { width:24px; height:24px }
+.thumb img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; min-height:0; opacity:0; transition:opacity .4s; background:#081321 }
+.thumb img.ok { opacity:1 }
+/* texture loading pill: bottom centre, fades out once every map is in */
+.tex-progress { position:fixed; z-index:4; left:50%; top:86px; transform:translateX(-50%); display:flex; align-items:center; gap:10px; padding:7px 14px; border-radius:999px; font-size:12px; color:var(--dim); pointer-events:none; transition:opacity .6s, visibility .6s }
+.tex-progress .bar { width:84px; height:3px; border-radius:2px; background:#ffffff1a; overflow:hidden }
+.tex-progress i { display:block; height:100%; width:0; background:var(--accent); transition:width .3s }
+.tex-progress.done { opacity:0; visibility:hidden }
 .nm { font-size:15px; font-weight:550; line-height:1.45; overflow-wrap:anywhere }
 .dist { font:12px var(--mono); color:#b8c9df; text-align:right; white-space:nowrap }
 .meta { font-size:12px; color:var(--dim); letter-spacing:.04em }
@@ -189,6 +196,7 @@ body:has(.detail-panel.open) .legend,body:has(.detail-panel.open) .map-note { di
   .view-switch { top:calc(100% + 7px); border-radius:15px; padding:4px; background:#101b2bd6 }
   .view-switch button { width:114px; height:36px; gap:7px; font-size:14px }
   .view-switch svg { width:18px }
+  .tex-progress { top:calc(var(--top) + 62px) }
   .vignette { background:linear-gradient(#050b18a8,transparent 21%,transparent 72%,#030a18e8) }
   .map-ui { left:var(--edge); right:var(--edge); bottom:calc(var(--bottom) + 70px) }
   .map-ui .legend { bottom:0; left:4px; height:35px; font-size:12px; gap:16px }

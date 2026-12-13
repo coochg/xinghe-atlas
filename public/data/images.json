@@ -1,242 +1,362 @@
 {
  "voyager-1": {
-  "file": "img/voyager-1.png",
   "license": "Public domain",
   "credit": "National Aeronautics and Space Administration (NASA)",
-  "source": "https://commons.wikimedia.org/wiki/File:Voyager_spacecraft_model.png"
+  "source": "https://commons.wikimedia.org/wiki/File:Voyager_spacecraft_model.png",
+  "original": "assets/img-src/voyager-1.png",
+  "thumb": "img/thumb/voyager-1.webp",
+  "md": "img/md/voyager-1.webp",
+  "model": true
  },
  "voyager-2": {
-  "file": "img/voyager-2.png",
   "license": "Public domain",
   "credit": "National Aeronautics and Space Administration (NASA)",
-  "source": "https://commons.wikimedia.org/wiki/File:Voyager_spacecraft_model.png"
+  "source": "https://commons.wikimedia.org/wiki/File:Voyager_spacecraft_model.png",
+  "original": "assets/img-src/voyager-2.png",
+  "thumb": "img/thumb/voyager-2.webp",
+  "md": "img/md/voyager-2.webp",
+  "model": true
  },
  "new-horizons": {
-  "file": "img/new-horizons.png",
   "license": "Public domain",
   "credit": "National Aeronautics and Space Administration (NASA), Applied Physics Laboratory",
-  "source": "https://commons.wikimedia.org/wiki/File:New_Horizons_spacecraft_model_1.png"
+  "source": "https://commons.wikimedia.org/wiki/File:New_Horizons_spacecraft_model_1.png",
+  "original": "assets/img-src/new-horizons.png",
+  "thumb": "img/thumb/new-horizons.webp",
+  "md": "img/md/new-horizons.webp",
+  "model": true
  },
  "juno": {
-  "file": "img/juno.png",
   "license": "Public domain",
   "credit": "National Aeronautics and Space Administration (NASA)",
-  "source": "https://commons.wikimedia.org/wiki/File:Juno_spacecraft_model_1.png"
+  "source": "https://commons.wikimedia.org/wiki/File:Juno_spacecraft_model_1.png",
+  "original": "assets/img-src/juno.png",
+  "thumb": "img/thumb/juno.webp",
+  "md": "img/md/juno.webp",
+  "model": true
  },
  "europa-clipper": {
-  "file": "img/europa-clipper.png",
   "license": "Public domain",
   "credit": "National Aeronautics and Space Administration (NASA) · Jet Propulsion Laboratory",
-  "source": "https://commons.wikimedia.org/wiki/File:Europa_Clipper_spacecraft_model.png"
+  "source": "https://commons.wikimedia.org/wiki/File:Europa_Clipper_spacecraft_model.png",
+  "original": "assets/img-src/europa-clipper.png",
+  "thumb": "img/thumb/europa-clipper.webp",
+  "md": "img/md/europa-clipper.webp",
+  "model": true
  },
  "juice": {
-  "file": "img/juice.png",
   "license": "CC BY-SA 3.0 igo",
   "credit": "ESA",
-  "source": "https://commons.wikimedia.org/wiki/File:Juice_launch_kit_cover_close-up.png"
+  "source": "https://commons.wikimedia.org/wiki/File:Juice_launch_kit_cover_close-up.png",
+  "original": "assets/img-src/juice.png",
+  "thumb": "img/thumb/juice.webp",
+  "md": "img/md/juice.webp",
+  "model": true
  },
  "parker-solar-probe": {
-  "file": "img/parker-solar-probe.jpg",
   "license": "Public domain",
   "credit": "NASA/Johns Hopkins APL/Steve Gribben",
-  "source": "https://commons.wikimedia.org/wiki/File:Parker_Solar_Probe.jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Parker_Solar_Probe.jpg",
+  "original": "assets/img-src/parker-solar-probe.jpg",
+  "thumb": "img/thumb/parker-solar-probe.webp",
+  "md": "img/md/parker-solar-probe.webp",
+  "model": false
  },
  "solar-orbiter": {
-  "file": "img/solar-orbiter.jpg",
   "license": "CC BY-SA 3.0 igo",
   "credit": "European Space Agency",
-  "source": "https://commons.wikimedia.org/wiki/File:Solar_Orbiter_ESA20813950.jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Solar_Orbiter_ESA20813950.jpg",
+  "original": "assets/img-src/solar-orbiter.jpg",
+  "thumb": "img/thumb/solar-orbiter.webp",
+  "md": "img/md/solar-orbiter.webp",
+  "model": false
  },
  "stereo-a": {
-  "file": "img/stereo-a.jpg",
   "license": "Public domain",
   "credit": "NASA/Johns Hopkins University Applied Physics Laboratory",
-  "source": "https://commons.wikimedia.org/wiki/File:Deployment_of_STEREO_spacecraft_panels_(crop).jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Deployment_of_STEREO_spacecraft_panels_(crop).jpg",
+  "original": "assets/img-src/stereo-a.jpg",
+  "thumb": "img/thumb/stereo-a.webp",
+  "md": "img/md/stereo-a.webp",
+  "model": false
  },
  "bepicolombo": {
-  "file": "img/bepicolombo.jpg",
   "license": "CC BY-SA 3.0 igo",
   "credit": "ESA–C. Carreau",
-  "source": "https://commons.wikimedia.org/wiki/File:BepiColombo_stack_cropped.jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:BepiColombo_stack_cropped.jpg",
+  "original": "assets/img-src/bepicolombo.jpg",
+  "thumb": "img/thumb/bepicolombo.webp",
+  "md": "img/md/bepicolombo.webp",
+  "model": false
  },
  "psyche": {
-  "file": "img/psyche.jpg",
   "license": "Public domain",
   "credit": "NASA/JPL-Caltech/Arizona State Univ./Space Systems Loral/Peter Rubin",
-  "source": "https://commons.wikimedia.org/wiki/File:PIA21499_-_Artist%27s_Concept_of_Psyche_Spacecraft_with_Five-Panel_Array.jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:PIA21499_-_Artist%27s_Concept_of_Psyche_Spacecraft_with_Five-Panel_Array.jpg",
+  "original": "assets/img-src/psyche.jpg",
+  "thumb": "img/thumb/psyche.webp",
+  "md": "img/md/psyche.webp",
+  "model": false
  },
  "osiris-apex": {
-  "file": "img/osiris-apex.png",
   "license": "Public domain",
   "credit": "National Aeronautics and Space Administration (NASA) / Goddard Space Flight Center (GSFC) / University of Arizona / Lock",
-  "source": "https://commons.wikimedia.org/wiki/File:OSIRIS-REx_spacecraft_model.png"
+  "source": "https://commons.wikimedia.org/wiki/File:OSIRIS-REx_spacecraft_model.png",
+  "original": "assets/img-src/osiris-apex.png",
+  "thumb": "img/thumb/osiris-apex.webp",
+  "md": "img/md/osiris-apex.webp",
+  "model": true
  },
  "hera": {
-  "file": "img/hera.jpg",
   "license": "CC BY 4.0",
   "credit": "Patrick Michel, Michael Küppers, Adriano Campo Bagatin, Benoit Carry, Sébastien Charnoz, Julia de Leon, Alan Fitzsimmons",
-  "source": "https://commons.wikimedia.org/wiki/File:Hera_spacecraft_design.jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Hera_spacecraft_design.jpg",
+  "original": "assets/img-src/hera.jpg",
+  "thumb": "img/thumb/hera.webp",
+  "md": "img/md/hera.webp",
+  "model": false
  },
  "hayabusa2": {
-  "file": "img/hayabusa2.jpg",
   "license": "CC BY 2.0",
   "credit": "DLR German Aerospace Center",
-  "source": "https://commons.wikimedia.org/wiki/File:Hayabusa2_Ion_thruster.jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Hayabusa2_Ion_thruster.jpg",
+  "original": "assets/img-src/hayabusa2.jpg",
+  "thumb": "img/thumb/hayabusa2.webp",
+  "md": "img/md/hayabusa2.webp",
+  "model": false
  },
  "tianwen-2": {
-  "file": "img/tianwen-2.jpg",
   "license": "CC BY 4.0",
   "credit": "玉衡",
-  "source": "https://commons.wikimedia.org/wiki/File:Tianwen-2_mockup_01.jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Tianwen-2_mockup_01.jpg",
+  "original": "assets/img-src/tianwen-2.jpg",
+  "thumb": "img/thumb/tianwen-2.webp",
+  "md": "img/md/tianwen-2.webp",
+  "model": false
  },
  "mars-express": {
-  "file": "img/mars-express.jpg",
   "license": "Public domain",
   "credit": "NASA/JPL/Corby Waste",
-  "source": "https://commons.wikimedia.org/wiki/File:Mars-express-volcanoes-sm.jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Mars-express-volcanoes-sm.jpg",
+  "original": "assets/img-src/mars-express.jpg",
+  "thumb": "img/thumb/mars-express.webp",
+  "md": "img/md/mars-express.webp",
+  "model": false
  },
  "curiosity": {
-  "file": "img/curiosity.jpg",
   "license": "Public domain",
   "credit": "NASA",
-  "source": "https://commons.wikimedia.org/wiki/File:Curiosity_Self-Portrait_at_%27Big_Sky%27_Drilling_Site.jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Curiosity_Self-Portrait_at_%27Big_Sky%27_Drilling_Site.jpg",
+  "original": "assets/img-src/curiosity.jpg",
+  "thumb": "img/thumb/curiosity.webp",
+  "md": "img/md/curiosity.webp",
+  "model": false
  },
  "perseverance": {
-  "file": "img/perseverance.jpg",
   "license": "Public domain",
   "credit": "NASA/JPL-Caltech",
-  "source": "https://commons.wikimedia.org/wiki/File:Perseverance-Selfie-at-Rochette-Horizontal-V2.gif"
+  "source": "https://commons.wikimedia.org/wiki/File:Perseverance-Selfie-at-Rochette-Horizontal-V2.gif",
+  "original": "assets/img-src/perseverance.jpg",
+  "thumb": "img/thumb/perseverance.webp",
+  "md": "img/md/perseverance.webp",
+  "model": false
  },
  "escapade-gold": {
-  "file": "img/escapade-gold.png",
   "license": "Public domain",
   "credit": "NASA's Scientific Visualization Studio - TRAX International/Kristen Perrin",
-  "source": "https://commons.wikimedia.org/wiki/File:EscaPADE.png"
+  "source": "https://commons.wikimedia.org/wiki/File:EscaPADE.png",
+  "original": "assets/img-src/escapade-gold.png",
+  "thumb": "img/thumb/escapade-gold.webp",
+  "md": "img/md/escapade-gold.webp",
+  "model": true
  },
  "mmx": {
-  "file": "img/mmx.jpg",
   "license": "CC BY 4.0",
   "credit": "This work is licensed under the Government of Japan Standard Terms of Use (Ver.2.0). The Terms of Use are compatible wit",
-  "source": "https://commons.wikimedia.org/wiki/File:MMX-CG02.jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:MMX-CG02.jpg",
+  "original": "assets/img-src/mmx.jpg",
+  "thumb": "img/thumb/mmx.webp",
+  "md": "img/md/mmx.webp",
+  "model": false
  },
  "jwst": {
-  "file": "img/jwst.png",
   "license": "Public domain",
   "credit": "NASA",
-  "source": "https://commons.wikimedia.org/wiki/File:JWST_spacecraft_model_3.png"
+  "source": "https://commons.wikimedia.org/wiki/File:JWST_spacecraft_model_3.png",
+  "original": "assets/img-src/jwst.png",
+  "thumb": "img/thumb/jwst.webp",
+  "md": "img/md/jwst.webp",
+  "model": true
  },
  "euclid": {
-  "file": "img/euclid.jpeg",
   "license": "CC BY-SA 3.0 igo",
   "credit": "European Space Agency",
-  "source": "https://commons.wikimedia.org/wiki/File:Euclid_looking_into_the_Universe_ESA24697255.jpeg"
+  "source": "https://commons.wikimedia.org/wiki/File:Euclid_looking_into_the_Universe_ESA24697255.jpeg",
+  "original": "assets/img-src/euclid.jpeg",
+  "thumb": "img/thumb/euclid.webp",
+  "md": "img/md/euclid.webp",
+  "model": false
  },
  "soho": {
-  "file": "img/soho.jpg",
   "license": "CC BY-SA 3.0 igo",
   "credit": "European Space Agency",
-  "source": "https://commons.wikimedia.org/wiki/File:SOHO_ESA350759.jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:SOHO_ESA350759.jpg",
+  "original": "assets/img-src/soho.jpg",
+  "thumb": "img/thumb/soho.webp",
+  "md": "img/md/soho.webp",
+  "model": false
  },
  "wind": {
-  "file": "img/wind.jpg",
   "license": "Public domain",
   "credit": "Wikimedia Commons",
-  "source": "https://commons.wikimedia.org/wiki/File:Wind_probe.jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Wind_probe.jpg",
+  "original": "assets/img-src/wind.jpg",
+  "thumb": "img/thumb/wind.webp",
+  "md": "img/md/wind.webp",
+  "model": false
  },
  "dscovr": {
-  "file": "img/dscovr.png",
   "license": "Public domain",
   "credit": "NOAA/NASA",
-  "source": "https://commons.wikimedia.org/wiki/File:DSCOVR_spacecraft_model.png"
+  "source": "https://commons.wikimedia.org/wiki/File:DSCOVR_spacecraft_model.png",
+  "original": "assets/img-src/dscovr.png",
+  "thumb": "img/thumb/dscovr.webp",
+  "md": "img/md/dscovr.webp",
+  "model": true
  },
  "imap": {
-  "file": "img/imap.png",
   "license": "Public domain",
   "credit": "NASA/Princeton/Patrick McPike",
-  "source": "https://commons.wikimedia.org/wiki/File:Interstellar_Mapping_and_Acceleration_Probe_rendering.png"
+  "source": "https://commons.wikimedia.org/wiki/File:Interstellar_Mapping_and_Acceleration_Probe_rendering.png",
+  "original": "assets/img-src/imap.png",
+  "thumb": "img/thumb/imap.webp",
+  "md": "img/md/imap.webp",
+  "model": true
  },
  "swfo-l1": {
-  "file": "img/swfo-l1.jpg",
   "license": "Public domain",
   "credit": "NOAA",
-  "source": "https://commons.wikimedia.org/wiki/File:SWFO-L1.jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:SWFO-L1.jpg",
+  "original": "assets/img-src/swfo-l1.jpg",
+  "thumb": "img/thumb/swfo-l1.webp",
+  "md": "img/md/swfo-l1.webp",
+  "model": false
  },
  "lro": {
-  "file": "img/lro.jpg",
   "license": "Public domain",
   "credit": "NASA",
-  "source": "https://commons.wikimedia.org/wiki/File:Lunar_Reconnaissance_Orbiter_001.jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Lunar_Reconnaissance_Orbiter_001.jpg",
+  "original": "assets/img-src/lro.jpg",
+  "thumb": "img/thumb/lro.webp",
+  "md": "img/md/lro.webp",
+  "model": false
  },
  "change-4": {
-  "file": "img/change-4.png",
   "license": "CC BY 2.0",
   "credit": "CSNA/Siyu Zhang/Kevin M. Gill",
-  "source": "https://commons.wikimedia.org/wiki/File:ChangE-4_-_PCAM.png"
+  "source": "https://commons.wikimedia.org/wiki/File:ChangE-4_-_PCAM.png",
+  "original": "assets/img-src/change-4.png",
+  "thumb": "img/thumb/change-4.webp",
+  "md": "img/md/change-4.webp",
+  "model": true
  },
  "queqiao-2": {
-  "file": "img/queqiao-2.jpg",
   "license": "CC BY 4.0",
   "credit": "Zhang Lihua/Dong Fang Hong Satelliten GmbH",
-  "source": "https://commons.wikimedia.org/wiki/File:Polrelais.jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Polrelais.jpg",
+  "original": "assets/img-src/queqiao-2.jpg",
+  "thumb": "img/thumb/queqiao-2.webp",
+  "md": "img/md/queqiao-2.webp",
+  "model": false
  },
  "artemis-p2": {
-  "file": "img/artemis-p2.jpg",
   "license": "Public domain",
   "credit": "NASA/George Shelton",
-  "source": "https://commons.wikimedia.org/wiki/File:Five_Themis_satellites_seen_from_above.jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Five_Themis_satellites_seen_from_above.jpg",
+  "original": "assets/img-src/artemis-p2.jpg",
+  "thumb": "img/thumb/artemis-p2.webp",
+  "md": "img/md/artemis-p2.webp",
+  "model": false
  },
  "roman": {
-  "file": "img/roman.jpg",
   "license": "Public domain",
   "credit": "NASA",
-  "source": "https://commons.wikimedia.org/wiki/File:Nancy_Grace_Roman_Space_Telescope_Illustrations_(Roman_Space_Telescope_Animation1_Still)_(flatter_cropped).jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Nancy_Grace_Roman_Space_Telescope_Illustrations_(Roman_Space_Telescope_Animation1_Still)_(flatter_cropped).jpg",
+  "original": "assets/img-src/roman.jpg",
+  "thumb": "img/thumb/roman.webp",
+  "md": "img/md/roman.webp",
+  "model": false
  },
  "spektr-rg": {
-  "file": "img/spektr-rg.png",
   "license": "CC BY 3.0 de",
   "credit": "DLR German Aerospace Center",
-  "source": "https://commons.wikimedia.org/wiki/File:SPEKTR_RG.png"
+  "source": "https://commons.wikimedia.org/wiki/File:SPEKTR_RG.png",
+  "original": "assets/img-src/spektr-rg.png",
+  "thumb": "img/thumb/spektr-rg.webp",
+  "md": "img/md/spektr-rg.webp",
+  "model": true
  },
  "queqiao-1": {
-  "file": "img/queqiao-1.jpg",
   "license": "CC BY 4.0",
   "credit": "Zhang Lihua/Dong Fang Hong Satelliten GmbH",
-  "source": "https://commons.wikimedia.org/wiki/File:QueqiaoDFH.jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:QueqiaoDFH.jpg",
+  "original": "assets/img-src/queqiao-1.jpg",
+  "thumb": "img/thumb/queqiao-1.webp",
+  "md": "img/md/queqiao-1.webp",
+  "model": false
  },
  "mro": {
-  "file": "img/mro.jpg",
   "license": "Public domain",
   "credit": "NASA/JPL/Corby Waste",
-  "source": "https://commons.wikimedia.org/wiki/File:Mars_Reconnaissance_Orbiter,_front_view,_artist%27s_concept_(PIA07245).jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Mars_Reconnaissance_Orbiter,_front_view,_artist%27s_concept_(PIA07245).jpg",
+  "original": "assets/img-src/mro.jpg",
+  "thumb": "img/thumb/mro.webp",
+  "md": "img/md/mro.webp",
+  "model": false
  },
  "escapade-blue": {
-  "file": "img/escapade-blue.png",
   "license": "Public domain",
   "credit": "NASA's Scientific Visualization Studio - TRAX International/Kristen Perrin",
-  "source": "https://commons.wikimedia.org/wiki/File:EscaPADE.png"
+  "source": "https://commons.wikimedia.org/wiki/File:EscaPADE.png",
+  "original": "assets/img-src/escapade-blue.png",
+  "thumb": "img/thumb/escapade-blue.webp",
+  "md": "img/md/escapade-blue.webp",
+  "model": true
  },
  "ace": {
-  "file": "img/ace.png",
   "license": "Public domain",
   "credit": "NASA",
-  "source": "https://commons.wikimedia.org/wiki/File:ACE_mission_logo.png"
+  "source": "https://commons.wikimedia.org/wiki/File:ACE_mission_logo.png",
+  "original": "assets/img-src/ace.png",
+  "thumb": "img/thumb/ace.webp",
+  "md": "img/md/ace.webp",
+  "model": true
  },
  "artemis-p1": {
-  "file": "img/artemis-p1.jpg",
   "license": "Public domain",
   "credit": "NASA/George Shelton",
-  "source": "https://commons.wikimedia.org/wiki/File:Five_Themis_satellites_seen_from_above.jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Five_Themis_satellites_seen_from_above.jpg",
+  "original": "assets/img-src/artemis-p1.jpg",
+  "thumb": "img/thumb/artemis-p1.webp",
+  "md": "img/md/artemis-p1.webp",
+  "model": false
  },
  "lucy": {
-  "file": "img/lucy.png",
   "license": "Public domain",
   "credit": "NASA’s Goddard Space Flight Center/Conceptual Image Lab/Adriana Gutierrez",
-  "source": "https://commons.wikimedia.org/wiki/File:Lucy-PatroclusMenoetius-art.png"
+  "source": "https://commons.wikimedia.org/wiki/File:Lucy-PatroclusMenoetius-art.png",
+  "original": "assets/img-src/lucy.png",
+  "thumb": "img/thumb/lucy.webp",
+  "md": "img/md/lucy.webp",
+  "model": true
  },
  "carruthers": {
-  "file": "img/carruthers.jpg",
   "license": "Public domain",
   "credit": "NASA's Scientific Visualization Studio - eMITS/Beth Anthony",
-  "source": "https://commons.wikimedia.org/wiki/File:Carruthers_Geocorona_Observatory_Images_(SVS14830_-_24-22101-Carruthers_SpaceVehicleComplete-Edited).jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Carruthers_Geocorona_Observatory_Images_(SVS14830_-_24-22101-Carruthers_SpaceVehicleComplete-Edited).jpg",
+  "original": "assets/img-src/carruthers.jpg",
+  "thumb": "img/thumb/carruthers.webp",
+  "md": "img/md/carruthers.webp",
+  "model": false
  }
 }

@@ -2,18 +2,21 @@
 // Fetch one freely-licensed image per mission from Wikipedia/Wikimedia Commons.
 // Only images whose Commons licence is Public Domain, CC0, CC BY or CC BY-SA are kept;
 // everything else falls back to the styled placeholder in the UI.
+// Originals go to assets/img-src/ (not shipped); scripts/webp.mjs then builds the small WebP
+// variants in public/img/ that the site loads.
 //   node scripts/images.mjs          -> fetch missing images
 //   node scripts/images.mjs --force  -> re-fetch all
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildVariants } from './webp.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const UA = 'deep-space-atlas/1.0 (static educational site; image licence check)';
 const FORCE = process.argv.includes('--force');
 const OK_LICENSE = /^(public domain|pd|cc0|cc[- ]by(-sa)?[- ]?\d)/i;
 const OUT_JSON = path.join(ROOT, 'public/data/images.json');
-const IMG_DIR = path.join(ROOT, 'public/img');
+const IMG_DIR = path.join(ROOT, 'assets/img-src');
 
 const api = async (host, params) => {
   const u = `https://${host}/w/api.php?` + new URLSearchParams({ format: 'json', origin: '*', ...params });
@@ -49,12 +52,13 @@ for (const m of missions) {
     const url = info.thumburl ?? info.url;
     const ext = (url.match(/\.(jpe?g|png|webp)(?:$|\?)/i)?.[1] ?? 'jpg').toLowerCase();
     const buf = Buffer.from(await (await fetch(url, { headers: { 'User-Agent': UA } })).arrayBuffer());
-    const fname = `img/${m.id}.${ext}`;
-    await fs.writeFile(path.join(ROOT, 'public', fname), buf);
-    out[m.id] = { file: fname, license: lic, credit: strip(md.Artist?.value).slice(0, 120) || 'Wikimedia Commons', source: info.descriptionurl };
+    const fname = `assets/img-src/${m.id}.${ext}`;
+    await fs.writeFile(path.join(ROOT, fname), buf);
+    out[m.id] = { original: fname, license: lic, credit: strip(md.Artist?.value).slice(0, 120) || 'Wikimedia Commons', source: info.descriptionurl };
     console.log(`+ ${m.id}: ${lic} (${(buf.length / 1024).toFixed(0)} KB)`);
   } catch (e) { console.log(`! ${m.id}: ${e.message}`); }
   await sleep(1500);
 }
 await fs.writeFile(OUT_JSON, JSON.stringify(out, null, 1));
+buildVariants(FORCE);
 console.log(`\n${Object.keys(out).length} images with free licences → public/data/images.json`);

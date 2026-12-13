@@ -78,7 +78,7 @@
     <div class="hud-bottom glass">
       <label><input type="checkbox" id="tTrails" checked /><svg><use href="#path"/></svg>轨迹</label>
       <label><input type="checkbox" id="tLabels" checked /><svg><use href="#tag"/></svg>标签</label>
-      <label><input type="checkbox" id="tRotate" /><svg><use href="#rotate"/></svg>自动旋转</label>
+      <label><input type="checkbox" id="tRotate" checked /><svg><use href="#rotate"/></svg>自动旋转</label>
     </div>
     <div class="zoom">
       <div class="glass">
@@ -92,6 +92,7 @@
     <button class="mbar-list glass" id="mobileListBtn" aria-expanded="false"><svg><use href="#sat"/></svg>探测器列表 <b></b><svg><use href="#down"/></svg></button>
     <button class="icon-btn glass" id="mMoreBtn" aria-label="显示选项" aria-expanded="false" title="显示选项"><svg><use href="#sliders"/></svg></button>
   </nav>
+  <div class="tex-progress glass" id="texProgress" role="status" aria-live="polite"><span class="bar"><i></i></span><span class="txt">载入星图贴图…</span></div>
   <div class="tooltip" id="tooltip"></div>
   <div class="loader" id="loader"><div class="ring"></div><div>正在载入星历…</div></div>
   <script type="module" src="/src/main.js"></script>

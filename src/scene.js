@@ -1,9 +1,12 @@
 // Three.js scene: heliocentric solar-system view + Earth–Moon system view.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { belt, canvasTex, corona, globe, skyDome, stars } from './materials.js';
+import { belt, canvasTex, corona, globe, skyDome, stars, tickTextureFades } from './materials.js';
 
-const AU_SCALE = 30;          // display units per sqrt(AU)
+const AU_SCALE = 30;
+// Ambient camera drift. Speed is OrbitControls units (2.0 = one turn per 30 s); 0.4 is one turn per ~150 s.
+const AUTO_ROTATE_SPEED = 0.4;
+const AUTO_ROTATE_IDLE_MS = 8000;  // resume after this long without interaction          // display units per sqrt(AU)
 const KM_SCALE = 0.12;        // display units per sqrt(km) in the Earth–Moon view
 
 // Heliocentric ecliptic (x,y,z) -> three.js (x, z, -y), radial distance compressed by sqrt.
@@ -120,8 +123,18 @@ export class SpaceScene {
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.01, 20000);
     this.controls = new OrbitControls(this.camera, r.domElement);
-    Object.assign(this.controls, { enableDamping: true, dampingFactor: 0.08, rotateSpeed: 0.55, zoomSpeed: 1.0, panSpeed: 0.8, minDistance: 0.6, maxDistance: 2400, autoRotateSpeed: 0.25, zoomToCursor: true });
+    Object.assign(this.controls, { enableDamping: true, dampingFactor: 0.08, rotateSpeed: 0.55, zoomSpeed: 1.0, panSpeed: 0.8, minDistance: 0.6, maxDistance: 2400, autoRotateSpeed: AUTO_ROTATE_SPEED, zoomToCursor: true });
     this.controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+    // Ambient motion: the camera slowly orbits by default. Any interaction pauses it at once and
+    // it eases back in after AUTO_ROTATE_IDLE_MS idle. Orbital positions never move: they stay at
+    // the data date. prefers-reduced-motion turns all ambient motion off.
+    const rm = matchMedia('(prefers-reduced-motion: reduce)');
+    this.reduceMotion = rm.matches;
+    this.autoRotateWanted = !this.reduceMotion;
+    this.lastInteraction = -Infinity; this.dragging = false; this.autoK = 0;
+    rm.addEventListener?.('change', (e) => { this.reduceMotion = e.matches; if (e.matches) this.setAutoRotate(false); this.handlers.onAutoRotate?.(this.autoRotateWanted); });
+    this.controls.addEventListener('start', () => { this.dragging = true; this.noteInteraction(); });
+    this.controls.addEventListener('end', () => { this.dragging = false; this.noteInteraction(); });
     this.insets = { left: 0, right: 0 }; this.shift = 0; this.frame = 0;
 
     this.sky = skyDome();
@@ -369,11 +382,11 @@ export class SpaceScene {
       this.renderer.setSize(innerWidth, innerHeight);
     });
     const el = this.renderer.domElement;
-    el.addEventListener('wheel', () => { this.tween = null; }, { passive: true });
+    el.addEventListener('wheel', () => { this.tween = null; this.noteInteraction(); }, { passive: true });
     let down = null;
     let touches = 0;
     el.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { this.pointerPx = [e.clientX, e.clientY]; this.needPick = true; } });
-    el.addEventListener('pointerdown', (e) => { touches++; down = touches === 1 ? [e.clientX, e.clientY, performance.now()] : null; this.tween = null; this.controls.autoRotate = false; this.handlers.onInteract?.(); });
+    el.addEventListener('pointerdown', (e) => { touches++; down = touches === 1 ? [e.clientX, e.clientY, performance.now()] : null; this.tween = null; this.noteInteraction(); this.handlers.onInteract?.(); });
     const up = (e) => {
       touches = Math.max(0, touches - 1);
       if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > (e.pointerType === 'mouse' ? 5 : 10) || performance.now() - down[2] > 600) { down = null; return; }
@@ -449,6 +462,7 @@ export class SpaceScene {
   }
 
   flyTo(target, dist, animate = true, dir = null) {
+    if (animate) this.noteInteraction();  // user-driven move (select, zoom, reset, view switch)
     const c = this.camera, ctl = this.controls;
     const fromPos = c.position.clone(), fromT = ctl.target.clone();
     const d = (dir ?? fromPos.clone().sub(fromT)).clone().normalize();
@@ -485,7 +499,9 @@ export class SpaceScene {
 
   setLabels(on) { this.showLabels = on; }
   setTrails(on) { this.scene.traverse((o) => { if (o.userData.trail) o.visible = on; }); }
-  setAutoRotate(on) { this.controls.autoRotate = on; }
+  setAutoRotate(on) { this.autoRotateWanted = on; if (on) this.lastInteraction = -Infinity; }
+  noteInteraction() { this.lastInteraction = performance.now(); this.autoK = 0; this.controls.autoRotate = false; }
+  get autoRotating() { return this.controls.autoRotate; }
 
   // ---------- loop ----------
   animate() {
@@ -501,20 +517,34 @@ export class SpaceScene {
       this.camera.position.copy(this.controls.target).add(dir.multiplyScalar(len));
       if (tw.t >= 1) this.tween = null;
     }
-    this.controls.update();
+    // Auto-rotate: only when wanted, idle for AUTO_ROTATE_IDLE_MS, not dragging and not mid-flight; eases in.
+    const idle = !this.dragging && !this.tween && performance.now() - this.lastInteraction > AUTO_ROTATE_IDLE_MS;
+    const goal = this.autoRotateWanted && !this.reduceMotion && idle ? 1 : 0;
+    this.autoK = goal ? Math.min(1, this.autoK + dt / 2.5) : 0;
+    this.controls.autoRotate = this.autoK > 0;
+    this.controls.autoRotateSpeed = AUTO_ROTATE_SPEED * this.autoK * this.autoK * (3 - 2 * this.autoK);
+    this.controls.update(dt);
+    tickTextureFades(this.reduceMotion);
+    const still = this.reduceMotion, tm = still ? 0 : t;
+    this.stars.userData.time.value = tm;
     this.belt.material.opacity = .32 * THREE.MathUtils.smoothstep(this.controls.getDistance(), 40, 100);
     this.sky.position.copy(this.camera.position);
     this.stars.position.copy(this.camera.position);
-    this.sun.rotation.y += dt * .015;
-    this.sunGlow.scale.setScalar(84 + Math.sin(t * 1.3) * 1.1);
-    if (this.emEarth) this.emEarth.rotation.y += dt * 0.05;
-    for (const m of Object.values(this.planetMeshes)) m.rotation.y += dt * 0.08;
-
-    this.selRing.material.rotation -= dt * 0.8;
-    this.selRing.scale.setScalar((56 + Math.sin(t * 3) * 3) / innerHeight);
+    // Gentle corona "breathing": two slow incommensurate waves so it never looks like a metronome.
+    const breath = Math.sin(tm * 0.7) * 0.7 + Math.sin(tm * 1.9 + 1) * 0.3;
+    this.sunGlow.scale.setScalar(84 + breath * 3.2);
+    this.sunGlow.material.opacity = 0.9 + breath * 0.1;
+    if (!still) {
+      this.sunGlow.material.rotation += dt * 0.012;
+      this.sun.rotation.y += dt * .015;
+      if (this.emEarth) this.emEarth.rotation.y += dt * 0.05;
+      for (const m of Object.values(this.planetMeshes)) m.rotation.y += dt * 0.08;  // spin only; orbital position is fixed
+      this.selRing.material.rotation -= dt * 0.8;
+    }
+    this.selRing.scale.setScalar((56 + Math.sin(tm * 3) * 3) / innerHeight);
     this.updateProjection(dt);
     this.camera.updateMatrixWorld();
-    this.sizeMarkers(t);
+    this.sizeMarkers(tm);
     if (this.needPick && !this.tween) { this.needPick = false; this.setHover(this.pick()); }
     this.renderer.render(this.scene, this.camera);
     this.layoutLabels();
@@ -577,7 +607,12 @@ export class SpaceScene {
       const width = active ? 21 + Math.sin(t*2+s.userData.phase) : m.size;
       s.scale.setScalar(px * width);
       s.center.set(.5-m.ox/width,.5-m.oy/width);
-      s.children[0].center.set(.5-m.ox/(width*2.4),.5-m.oy/(width*2.4));
+      // Soft halo pulse, each probe on its own phase.
+      const halo = s.children[0], pulse = .5 + .5 * Math.sin(t * 1.6 + s.userData.phase * 3);
+      const hs = 2.4 * (1 + (this.reduceMotion ? 0 : .14 * pulse));
+      halo.scale.setScalar(hs);
+      halo.material.opacity = this.reduceMotion ? .32 : .2 + .2 * pulse;
+      halo.center.set(.5-m.ox/(width*hs),.5-m.oy/(width*hs));
       s.userData.ox = m.ox; s.userData.oy = -m.oy;
     }
   }

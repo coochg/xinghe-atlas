@@ -1,4 +1,5 @@
 import { SpaceScene } from './scene.js';
+import { onTextureProgress, texturesReady } from './materials.js';
 import { AGENCIES, STATUS, agencyColor, fmtDist, fmtDistSub, fmtLight, esc } from './format.js';
 
 const GROUP_ORDER = ['太阳', '水星', '金星', '日地L1', '日地L2', '月球', '火星', '木星系', '小天体', '外太阳系'];
@@ -6,6 +7,19 @@ const $ = (s) => document.querySelector(s);
 const isMobile = () => innerWidth <= 820;
 const state = { q: '', group: null, agency: null, status: null, selected: null };
 let data, images = {}, scene, byId;
+// Planet/sky maps go first: list thumbnails only start loading once they are in (or after 6 s at most).
+let thumbsOn = false;
+Promise.race([texturesReady, new Promise((r) => setTimeout(r, 6000))]).then(() => {
+  thumbsOn = true;
+  document.querySelectorAll('#probeList img[data-src]').forEach((im) => { im.src = im.dataset.src; im.removeAttribute('data-src'); });
+});
+onTextureProgress(({ loaded, total }) => {
+  const el = $('#texProgress');
+  if (!el) return;
+  el.querySelector('i').style.width = `${(100 * loaded) / total}%`;
+  el.querySelector('.txt').textContent = `载入星图贴图 ${loaded}/${total}`;
+  el.classList.toggle('done', loaded >= total);
+});
 
 async function boot() {
   data = await (await fetch('./data/spacecraft.json', { cache: 'no-cache' })).json();
@@ -21,8 +35,10 @@ async function boot() {
     onSelect: (id) => select(id),
     onView: (v, fromSelect) => { if (!fromSelect) select(null); setView(v, fromSelect); },
     onHover: (id, px) => showTooltip(id, px),
-    onInteract: () => { toggleMore(false); $('#tRotate').checked = false; },
+    onInteract: () => toggleMore(false),
+    onAutoRotate: (on) => { $('#tRotate').checked = on; },
   });
+  $('#tRotate').checked = scene.autoRotateWanted;
   updateInsets();
   window.atlas = { scene, data }; // debug / automated checks
   buildFilters();
@@ -80,7 +96,8 @@ function renderList() {
     html += `<li class="group-h">${esc(g)} <span>${items.length}</span></li>`;
     for (const m of items) {
       const img = images[m.id];
-      const thumb = img ? `<img src="./${esc(img.file)}" loading="lazy" alt=""/>` : '<svg><use href="#sat"/></svg>';
+      const src = img ? `./${esc(img.thumb)}` : '';
+      const thumb = '<svg><use href="#sat"/></svg>' + (img ? `<img ${thumbsOn ? 'src' : 'data-src'}="${src}" loading="lazy" decoding="async" width="48" height="48" alt=""/>` : '');
       html += `<li data-id="${m.id}" class="${m.id === state.selected ? 'sel' : ''}" role="button" tabindex="0" title="${esc(m.name_en)} · ${esc(m.target_zh)}">
         <span class="thumb">${thumb}</span>
         <span class="nm">${esc(m.name_zh)}</span>
@@ -111,7 +128,7 @@ function placeholderSVG(m) {
 function renderDetail(m) {
   const p = m.position, img = images[m.id];
   const hero = img
-    ? `<img class="${img.file.endsWith('.png') ? 'model' : ''}" src="./${esc(img.file)}" alt="${esc(m.name_zh)}"/>`
+    ? `<img class="${img.model ? 'model' : ''}" src="./${esc(img.md)}" decoding="async" alt="${esc(m.name_zh)}"/>`
     : placeholderSVG(m);
   const today = data.asOf;
   const tl = (m.timeline ?? []).map((e) => `<li class="${e.date > today ? 'future' : ''}"><time>${esc(e.date)}${e.date > today ? ' · 计划' : ''}</time>${esc(e.zh)}</li>`).join('');
@@ -267,6 +284,9 @@ function showTooltip(id, px) {
 
 function bindUI() {
   $('#search').addEventListener('input', (e) => { state.q = e.target.value.trim(); renderList(); });
+  // Thumbnails fade in over the satellite glyph once decoded; a broken one just leaves the glyph.
+  $('#probeList').addEventListener('load', (e) => { if (e.target.tagName === 'IMG') e.target.classList.add('ok'); }, true);
+  $('#probeList').addEventListener('error', (e) => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
   $('#probeList').addEventListener('click', (e) => { const li = e.target.closest('li[data-id]'); if (li) select(li.dataset.id); });
   $('#probeList').addEventListener('mouseover', (e) => { if (isMobile()) return; const li = e.target.closest('li[data-id]'); scene.hovered = li ? li.dataset.id : null; });
   $('#probeList').addEventListener('mouseleave', () => { scene.hovered = null; });

@@ -1,12 +1,50 @@
-// Locally bundled Solar System Scope maps, CC BY 4.0. See the map guide.
+// Locally bundled Solar System Scope maps (CC BY 4.0), shipped as WebP. See the map guide.
+// Every map is requested up front, before anything else on the page (list thumbnails wait
+// for `texturesReady`). Until a map arrives the shaders draw a flat base colour, then the
+// map fades in. A planet is never drawn black.
 import * as THREE from 'three';
 
-const maps = new Map();
+const TEXTURES = ['sun', 'earth_daymap', 'earth_clouds', 'mercury', 'venus_atmosphere', 'mars', 'jupiter',
+  'saturn', 'uranus', 'neptune', 'moon', 'stars_milky_way'];
+const progress = { loaded: 0, total: TEXTURES.length, failed: 0 };
+const listeners = new Set();
+const emit = () => listeners.forEach((fn) => fn({ ...progress }));
+/** Subscribe to texture load progress ({loaded,total,failed}); called immediately with the current state. */
+export function onTextureProgress(fn) { listeners.add(fn); fn({ ...progress }); return () => listeners.delete(fn); }
+let markReady;
+/** Resolves once every map has loaded or failed (never rejects). */
+export const texturesReady = new Promise((r) => { markReady = r; });
+
+const maps = new Map();     // name -> { tex, fade:{value} }
+const fading = new Set();
 const loader = new THREE.TextureLoader();
 function texture(name) {
-  if (!maps.has(name)) maps.set(name, loader.load(`./textures/${name}.jpg`));
+  if (!maps.has(name)) {
+    const entry = { fade: { value: 0 }, tex: null };
+    const done = () => { progress.loaded++; emit(); if (progress.loaded === progress.total) markReady(); };
+    entry.tex = loader.load(`./textures/${name}.webp`, () => { entry.start = performance.now(); fading.add(entry); done(); },
+      undefined, () => { progress.failed++; done(); });
+    maps.set(name, entry);
+  }
   return maps.get(name);
 }
+TEXTURES.forEach(texture);
+
+/** Advance texture fade-ins; call once per frame. `instant` skips the fade (reduced motion). */
+export function tickTextureFades(instant = false) {
+  const now = performance.now();
+  for (const e of fading) {
+    e.fade.value = instant ? 1 : Math.min(1, (now - e.start) / 900);
+    if (e.fade.value >= 1) fading.delete(e);
+  }
+}
+
+// Flat base colours (display space) shown before a map arrives, roughly each map's mean.
+const BASE = {
+  sun: 0xf2a33c, mercury: 0x8c8178, venus: 0xd8b878, earth: 0x2f6fb4, mars: 0xb4583a, jupiter: 0xc6a684,
+  saturn: 0xd6bd8a, uranus: 0x9fd8de, neptune: 0x4b6fd8, moon: 0x969391, pluto: 0xa89884,
+};
+const base = (name) => new THREE.Color(BASE[name] ?? 0x8899aa).convertLinearToSRGB();
 
 // Map colours are sampled and shaded in display space for legibility at atlas scale.
 const vertexShader = `
@@ -25,8 +63,11 @@ export function globe(name, radius, sunDir, tint) {
   const map = { venus:'venus_atmosphere', earth:'earth_daymap', pluto:'moon' }[name] || name;
   const material = new THREE.ShaderMaterial({
     uniforms: {
-      surface: { value:texture(map) },
-      clouds: { value:name === 'earth' ? texture('earth_clouds') : null },
+      surface: { value:texture(map).tex },
+      surfaceFade: texture(map).fade,
+      clouds: { value:name === 'earth' ? texture('earth_clouds').tex : null },
+      cloudFade: name === 'earth' ? texture('earth_clouds').fade : { value:0 },
+      base: { value:base(name) },
       lightDir: { value:sunDir },
       rim: { value:new THREE.Color(tint).convertLinearToSRGB() },
     },
@@ -38,12 +79,21 @@ export function globe(name, radius, sunDir, tint) {
       varying vec3 eye;
       uniform sampler2D surface;
       uniform sampler2D clouds;
+      uniform float surfaceFade;
+      uniform float cloudFade;
+      uniform vec3 base;
       uniform vec3 lightDir;
       uniform vec3 rim;
       void main() {
         vec3 N = normalize(n);
         float edge = 1.-max(dot(N,normalize(eye)),0.);
-        vec3 c = texture2D(surface,texUV).rgb;
+        // Procedural stand-in until the map has loaded: base colour with soft latitude bands.
+        float lat = texUV.y;
+        vec3 proc = base * (.86 + .1*sin(lat*37.+sin(texUV.x*12.)*.6) + .06*sin(lat*91.));
+        #ifdef SUN
+          proc = base * (.97 + .03*sin(texUV.x*40.+lat*25.));  // the heat ramp below amplifies bands
+        #endif
+        vec3 c = surfaceFade > 0. ? mix(proc, texture2D(surface,texUV).rgb, surfaceFade) : proc;
         #ifdef SUN
           vec3 heat = vec3(1.,.27,.045) + vec3(.16,.84,.75)*smoothstep(.19,.92,c.g);
           gl_FragColor = vec4(heat + vec3(.08,.26,.34)*pow(edge,2.),1.);
@@ -52,7 +102,7 @@ export function globe(name, radius, sunDir, tint) {
           float phase = dot(N,L);
           float illumination = .29 + .84 * smoothstep(-.25,.89,phase);
           #ifdef EARTH
-            c = mix(c*vec3(1.05,1.36,1.65), vec3(1.),texture2D(clouds,texUV).r*.95);
+            c = mix(c*vec3(1.05,1.36,1.65), vec3(1.),cloudFade > 0. ? texture2D(clouds,texUV).r*.95*cloudFade : 0.);
             c += vec3(.04,.22,.52)*pow(edge,1.5);
           #endif
           vec3 atmosphere = rim * (.24 + .53*max(phase,0.)) * pow(edge, 2.);
@@ -67,13 +117,14 @@ export function globe(name, radius, sunDir, tint) {
 
 export function skyDome() {
   const material = new THREE.ShaderMaterial({
-    uniforms: { galaxy:{ value:texture('stars_milky_way') } },
+    uniforms: { galaxy:{ value:texture('stars_milky_way').tex }, galaxyFade:texture('stars_milky_way').fade },
     side:THREE.BackSide, depthWrite:false, vertexShader,
     fragmentShader:`
       varying vec2 texUV;
       uniform sampler2D galaxy;
+      uniform float galaxyFade;
       void main() {
-        vec3 photo = texture2D(galaxy,texUV).rgb;
+        vec3 photo = galaxyFade > 0. ? texture2D(galaxy,texUV).rgb*galaxyFade : vec3(0.);
         float band = exp(-125.*pow(abs(texUV.y-.5),2.));
         vec3 base = vec3(.014,.029,.064) + band*vec3(.008,.019,.04);
         gl_FragColor = vec4(base + photo*vec3(.4,.55,.8),1.);
@@ -109,9 +160,15 @@ export function stars() {
     gradient.addColorStop(1,'#ffffff00');
     g.fillStyle = gradient; g.fillRect(0,0,64,64);
   });
+  const time = { value:0 };
+  group.userData.time = time;
+  let tseed = 7919;  // separate stream so the star layout itself is unchanged
+  const trand = () => (tseed = tseed * 16807 % 2147483647)/2147483647;
   for (const [count,size] of [[30000,1.8],[4300,2.7],[380,5.4]]) {
-    const positions = [], colors = [];
+    const positions = [], colors = [], twinkle = [];
     for (let i=0;i<count;i++) {
+      // phase, depth: about a third of stars twinkle noticeably, the rest barely shimmer.
+      twinkle.push(trand()*6.2832, trand() < .34 ? .3 + trand()*.4 : trand()*.12);
       const a = 2*Math.PI*random(), y = 2*random()-1, r = Math.sqrt(1-y*y);
       positions.push(7000*r*Math.sin(a),7000*y,7000*r*Math.cos(a));
       const b = .15 + .85*random()**2;
@@ -120,8 +177,16 @@ export function stars() {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
     geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
-    group.add(new THREE.Points(geo,new THREE.PointsMaterial({size, map:dot, vertexColors:true,
-      transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, sizeAttenuation:false})));
+    geo.setAttribute('twinkle',new THREE.Float32BufferAttribute(twinkle,2));
+    const material = new THREE.PointsMaterial({size, map:dot, vertexColors:true,
+      transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, sizeAttenuation:false});
+    // Twinkle in the vertex shader: one sine per star, no per-frame CPU work.
+    material.onBeforeCompile = (shader) => {
+      shader.uniforms.time = time;
+      shader.vertexShader = 'attribute vec2 twinkle;\nuniform float time;\n' + shader.vertexShader.replace('#include <color_vertex>',
+        '#include <color_vertex>\n  vColor.rgb *= 1. - twinkle.y * (.5 + .5 * sin(time * (.6 + fract(twinkle.x) * 1.4) + twinkle.x));');
+    };
+    group.add(new THREE.Points(geo, material));
   }
   return group;
 }

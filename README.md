@@ -1,10 +1,12 @@
 # 星河 · 深空图谱 | Xinghe Deep Space Atlas (v1)
 
-**Live:** https://xinghespace.cn/ (mirror: https://coochg.github.io/xinghe-atlas/ until DNS is live)
+**Live:** https://coochg.github.io/xinghe-atlas/ (the custom domain `xinghespace.cn` is unbound until its DNS review finishes; see [Custom domain](#custom-domain-xinghespacecn))
 
 A static website (Chinese UI) showing currently operating deep-space and lunar probes in an interactive 3D solar system. Positions are **quasi-real-time**: they are pulled from JPL Horizons when you run a sync, and the page shows a "数据截至 <date>" stamp. The page itself never live-updates and has no backend.
 
 ![Overview](docs/screenshots/redesign-overview.png)
+
+With ambient motion and WebP assets: [desktop](docs/screenshots/motion-desktop.png), [412 × 915 phone](docs/screenshots/motion-phone.png).
 
 Compare the previous and current layouts on [390 × 844 phones](docs/screenshots/redesign-phone.png), [412 × 915 phones](docs/screenshots/redesign-phone-412.png), and [desktop](docs/screenshots/redesign-desktop.png).
 
@@ -42,7 +44,23 @@ git add -A && git commit -m "Update data" && git push    # keep the source on ma
 
 `npm run deploy` runs `vite build` and then `scripts/deploy.mjs`. The script copies `dist/` to a temp directory, adds `.nojekyll`, and force-pushes it as a single commit to `gh-pages`. Pages (Settings → Pages: *Deploy from a branch*, `gh-pages` `/`) then republishes. Check the status with `gh api repos/coochg/xinghe-atlas/pages/builds/latest --jq .status`. `dist/` is not committed on `main`, and the local launchd server keeps serving the local `dist/`.
 
-`public/CNAME` (`xinghespace.cn`) is copied into every build, so the custom domain survives deploys. Vite uses `base: './'` and the app fetches `./data/…`, so the same build works at `https://xinghespace.cn/` and at `https://coochg.github.io/xinghe-atlas/`.
+Vite uses `base: './'` and the app fetches `./data/…`, so the same build works at `https://coochg.github.io/xinghe-atlas/` and, later, at `https://xinghespace.cn/`.
+
+### Custom domain (`xinghespace.cn`)
+
+The custom domain is **temporarily unbound** so the `github.io` share link works while `xinghespace.cn` is in registry review. `npm run deploy` adds a `CNAME` file to `gh-pages` **only** if the committed file `deploy-cname.txt` contains a domain. It is empty now, so no CNAME is published and Pages has no custom domain (`gh api repos/coochg/xinghe-atlas/pages --jq .cname` → `null`). There is no `public/CNAME`.
+
+When the DNS records below resolve:
+
+```bash
+echo xinghespace.cn > deploy-cname.txt
+git add deploy-cname.txt && git commit -m "Bind xinghespace.cn" && git push
+npm run deploy                                                     # gh-pages now carries CNAME
+gh api -X PUT repos/coochg/xinghe-atlas/pages -f cname=xinghespace.cn  # set the Pages custom domain
+gh api repos/coochg/xinghe-atlas/pages --jq '.cname, .status'       # check
+```
+
+From then on, `https://coochg.github.io/xinghe-atlas/` redirects to `https://xinghespace.cn/`. To unbind again, empty `deploy-cname.txt`, deploy, and run `gh api -X PUT repos/coochg/xinghe-atlas/pages -F cname=null`.
 
 ### DNS (Tencent Cloud DNSPod, zone `xinghespace.cn`)
 
@@ -109,15 +127,27 @@ To **add** a mission, copy an existing entry, give it a unique `id`, and run `np
 
 `npm run images` takes each mission's lead image from Wikipedia/Wikimedia Commons. It keeps an image only if the Commons licence is Public Domain, CC0, CC BY or CC BY-SA, and stores the credit and licence in `public/data/images.json`. Missions without a freely licensed image get a styled placeholder. Wikimedia rate-limits requests, so if some fail, run it again. Images already fetched are cached.
 
-The Sun, planet, Moon and Milky Way maps in `public/textures/` come from [Solar System Scope](https://www.solarsystemscope.com/textures/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The local files are resized and colours are adjusted by the scene shaders. Pluto uses a lunar texture as a visual stand-in. The star points and asteroid belt are illustrative. Tap the info icon beside the map legend to see the scale and attribution. **The full per-image credit and licence list is in [CREDITS.md](CREDITS.md).**
+Originals are saved to `assets/img-src/`, which is **not** part of the build. `scripts/webp.mjs` (run by `npm run images`, or on its own with `npm run webp`) makes the files the site loads. It needs `cwebp` (`brew install webp`):
+
+- `public/img/thumb/<id>.webp`: about 160 px wide. These are list thumbnails, lazy-loaded and requested only after the planet textures.
+- `public/img/md/<id>.webp`: about 900 px wide, for the detail-view image.
+- `public/textures/*.webp`: WebP copies of the maps in `assets/textures-src/`.
+
+The generated WebP files are committed, so `npm run build` works without `cwebp`. The whole `dist/` is about 3.8 MB.
+
+The Sun, planet, Moon and Milky Way maps (`assets/textures-src/`, shipped as WebP in `public/textures/`) come from [Solar System Scope](https://www.solarsystemscope.com/textures/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The local files are resized and colours are adjusted by the scene shaders. Pluto uses a lunar texture as a visual stand-in. The star points and asteroid belt are illustrative. Tap the info icon beside the map legend to see the scale and attribution. **The full per-image credit and licence list is in [CREDITS.md](CREDITS.md).**
 
 ## Layout
 
 ```
 data/missions.json          hand-edited roster (status, phase, timeline, sources…)
 public/data/spacecraft.json generated: positions + merged roster + asOf  (the site loads this)
-public/data/images.json     generated: image licence/credit
+public/data/images.json     generated: image licence/credit + thumb/md paths
+assets/img-src/, assets/textures-src/   original images and maps (not shipped)
+public/img/, public/textures/           generated WebP files the site loads
+deploy-cname.txt            custom domain for gh-pages (empty = none)
 scripts/sync.mjs            Horizons sync          scripts/images.mjs  image fetcher
+scripts/webp.mjs            WebP thumbnails/maps   scripts/deploy.mjs  gh-pages publisher
 scripts/serve.mjs           tiny static server     src/                Three.js scene + UI
 ```
 
@@ -127,6 +157,8 @@ scripts/serve.mjs           tiny static server     src/                Three.js 
 - **地月系统 (geocentric):** Moon, Sun direction and L1/L2 probes with √r distances. The L1/L2 trails are rotated into the Sun–Earth rotating frame, so the halo orbits appear as loops. Lunar orbiters are spread around an enlarged Moon in their true direction from the Moon.
 - Deep links: `#probe=<id>` opens a probe's detail view; `#view=earth` opens the Earth–Moon view.
 - Labels are decluttered: when two labels would overlap, the more important one stays (selected > planet / group chip > probe > small bodies > distance rings). Zoom in to reveal the rest. Planets with probes nearby show a group chip such as 火星 7 in place of the plain name; tap it to zoom to that group.
+- **Ambient motion:** the camera slowly orbits on its own (about one turn per 2.5 min). Any drag, zoom, tap or selection pauses it at once, and it eases back in after 8 s idle. The 自动旋转 toggle turns it off entirely. Stars twinkle, the Sun's corona breathes and probe markers pulse softly. **Planets and probes never move along their orbits**: every position stays at the data date. With the OS *reduce motion* setting, all of this is off.
+- **Loading:** planets show a flat base colour straight away and the texture map fades in as it arrives. A small 载入星图贴图 n/12 pill shows progress, and list thumbnails wait until the maps are in.
 - Taps use screen-space picking with a ~28 px touch radius, so a marker doesn't have to be hit exactly.
 
 ## Phone
