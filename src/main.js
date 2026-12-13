@@ -1,6 +1,6 @@
 import { SpaceScene } from './scene.js';
 import { onTextureProgress, texturesReady } from './materials.js';
-import { AGENCIES, STATUS, agencyColor, fmtDist, fmtDistSub, fmtLight, esc } from './format.js';
+import { AGENCIES, STATUS, agencyColor, fmtDist, fmtDistSub, fmtLight, fmtMass, esc } from './format.js';
 
 const GROUP_ORDER = ['太阳', '水星', '金星', '日地L1', '日地L2', '月球', '火星', '木星系', '小天体', '外太阳系'];
 const $ = (s) => document.querySelector(s);
@@ -150,6 +150,14 @@ function placeholderSVG(m) {
   </svg><div class="ph-txt">暂无任务图片</div></div>`;
 }
 
+// "3.63 吨" with the exact kg and any qualifier (含推进剂 / 合计 / 约) underneath; unknown -> 未公开.
+function massStat(m) {
+  const kg = m.launch_mass_kg, note = m.launch_mass_note_zh;
+  if (kg == null) return `<div class="v">未公开</div>${note ? `<div class="u">${esc(note)}</div>` : ''}`;
+  const sub = [kg >= 1000 ? `${Math.round(kg).toLocaleString('en-US')} kg` : '', note ?? ''].filter(Boolean).join(' · ');
+  return `<div class="v mono">${fmtMass(kg)}</div>${sub ? `<div class="u">${esc(sub)}</div>` : ''}`;
+}
+
 function renderDetail(m) {
   const p = m.position, img = images[m.id];
   const hero = img
@@ -182,7 +190,8 @@ function renderDetail(m) {
         <div class="stat"><div class="k">机构</div><div class="v">${esc(m.agency_full_zh ?? m.agency.join(' / '))}</div></div>
         <div class="stat"><div class="k">发射日期</div><div class="v mono">${esc(m.launch_date)}</div></div>
         <div class="stat"><div class="k">目标</div><div class="v">${esc(m.target_zh)}</div></div>
-        <div class="stat"><div class="k">位置来源</div><div class="v">${posSrc}</div></div>
+        <div class="stat"><div class="k">发射质量</div>${massStat(m)}</div>
+        <div class="stat wide"><div class="k">位置来源</div><div class="v">${posSrc}</div></div>
         <div class="stat wide"><div class="k">当前阶段</div><div class="v">${esc(m.phase_zh)}</div></div>
       </div>
       ${m.status_note_zh ? `<div class="note" style="margin-top:10px">状态说明：${esc(m.status_note_zh)}</div>` : ''}
@@ -301,7 +310,7 @@ function showTooltip(id, px) {
   const tt = $('#tooltip');
   const m = id && byId.get(id);
   if (!m || !px || isMobile()) { tt.style.opacity = 0; return; }
-  tt.innerHTML = `<b>${esc(m.name_zh)}</b> <span style="color:var(--dim)">${esc(m.name_en)}</span><div class="t2">${esc(m.agency.join(' / '))} · ${esc(m.target_zh)} · 距地球 ${fmtDist(m.position.dist_earth_km)}</div><div class="t2">${esc(m.phase_zh)}</div>`;
+  tt.innerHTML = `<b>${esc(m.name_zh)}</b> <span style="color:var(--dim)">${esc(m.name_en)}</span><div class="t2">${esc(m.agency.join(' / '))} · ${esc(m.target_zh)} · 距地球 ${fmtDist(m.position.dist_earth_km)}${m.launch_mass_kg != null ? ` · 发射质量 ${fmtMass(m.launch_mass_kg)}` : ''}</div><div class="t2">${esc(m.phase_zh)}</div>`;
   tt.style.left = Math.min(px[0] + 16, innerWidth - 280) + 'px';
   tt.style.top = Math.min(px[1] + 14, innerHeight - tt.offsetHeight - 12) + 'px';
   tt.style.opacity = 1;

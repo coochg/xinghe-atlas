@@ -39,3 +39,9 @@ export function fmtLight(s) {
   return `${Math.floor(s / 3600)} 小时 ${Math.round((s % 3600) / 60)} 分`;
 }
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Launch mass: below 1 t in kg ("685 kg"), from 1 t up in tonnes, 2 decimals trimmed ("3.63 吨", "6.5 吨").
+export function fmtMass(kg) {
+  if (kg == null) return null;
+  if (kg < 1000) return `${Math.round(kg).toLocaleString('en-US')} kg`;
+  return `${+(kg / 1000).toFixed(2)} 吨`;
+}

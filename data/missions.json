@@ -1,5 +1,5 @@
 {
- "_readme": "Hand-edited mission facts. Edit status / phase_zh / status_note_zh / timeline here, then run `npm run sync` (fresh positions) or `npm run sync:offline` (keep positions). Position fields are produced by scripts/sync.mjs; never put them here.",
+ "_readme": "Hand-edited mission facts. Edit status / phase_zh / status_note_zh / timeline here, then run `npm run sync` (fresh positions) or `npm run sync:offline` (keep positions). Position fields are produced by scripts/sync.mjs; never put them here. launch_mass_kg = total wet mass at launch in kg (null if not published); launch_mass_note_zh qualifies it; its source is in sources (marked 发射质量).",
  "rosterReviewedAt": "2026-12-13",
  "missions": [
   {
@@ -11,6 +11,8 @@
    ],
    "agency_full_zh": "NASA / JPL",
    "launch_date": "1977-09-05",
+   "launch_mass_kg": 2100,
+   "launch_mass_note_zh": "含已分离的固体推进舱；探测器本体约 825 kg",
    "group": "外太阳系",
    "target_zh": "星际空间",
    "status": "extended",
@@ -76,6 +78,10 @@
     {
      "title": "JPL — Voyager mission status",
      "url": "https://voyager.jpl.nasa.gov/mission/status/"
+    },
+    {
+     "title": "NASA — Voyager 发射新闻资料包（1977）（发射质量）",
+     "url": "https://planetary.s3.amazonaws.com/assets/presskit/voyager-launch.pdf"
     }
    ],
    "status_note_zh": "2026-11-14 因飞行数据子系统设置故障中断数据；2026-12-08 恢复工程数据，科学数据暂停待健康检查。LECP 已于 2026-04-17 关闭，仅 MAG、PWS 仍开机。2026-11-18 距地球达 1 光日。"
@@ -89,6 +95,8 @@
    ],
    "agency_full_zh": "NASA / JPL",
    "launch_date": "1977-08-20",
+   "launch_mass_kg": 2100,
+   "launch_mass_note_zh": "含已分离的固体推进舱；探测器本体约 825 kg",
    "group": "外太阳系",
    "target_zh": "星际空间",
    "status": "extended",
@@ -145,6 +153,10 @@
     {
      "title": "JPL — Voyager mission status",
      "url": "https://voyager.jpl.nasa.gov/mission/status/"
+    },
+    {
+     "title": "NASA — Voyager 发射新闻资料包（1977）（发射质量）",
+     "url": "https://planetary.s3.amazonaws.com/assets/presskit/voyager-launch.pdf"
     }
    ],
    "status_note_zh": "仍在运行；LECP 于 2025 年 3 月关闭。NASA 计划 2026 年关闭 CRS，尚未确认是否执行。"
@@ -158,6 +170,8 @@
    ],
    "agency_full_zh": "NASA / 约翰·霍普金斯大学应用物理实验室",
    "launch_date": "2006-01-19",
+   "launch_mass_kg": 478,
+   "launch_mass_note_zh": "含 77 kg 肼推进剂",
    "group": "外太阳系",
    "target_zh": "柯伊伯带",
    "status": "extended",
@@ -213,6 +227,10 @@
     {
      "title": "JHUAPL — New Horizons",
      "url": "https://pluto.jhuapl.edu/"
+    },
+    {
+     "title": "NASA — New Horizons 发射新闻资料包（2006）（发射质量）",
+     "url": "https://www.nasa.gov/pdf/139889main_PressKit12_05.pdf"
     }
    ],
    "status_note_zh": "FY2026 拨款保住任务；2026-06-23 结束 321 天休眠，状态良好。"
@@ -226,6 +244,8 @@
    ],
    "agency_full_zh": "NASA / JPL",
    "launch_date": "2011-08-05",
+   "launch_mass_kg": 3625,
+   "launch_mass_note_zh": "含推进剂",
    "group": "木星系",
    "target_zh": "木星",
    "status": "extended",
@@ -290,6 +310,10 @@
     {
      "title": "NASA Science — Juno",
      "url": "https://science.nasa.gov/mission/juno/"
+    },
+    {
+     "title": "NASA/JPL — Juno 发射新闻资料包（2011）（发射质量）",
+     "url": "https://www.jpl.nasa.gov/news/press_kits/JunoLaunch.pdf"
     }
    ]
   },
@@ -302,6 +326,8 @@
    ],
    "agency_full_zh": "NASA / JPL / APL",
    "launch_date": "2024-10-14",
+   "launch_mass_kg": 5800,
+   "launch_mass_note_zh": "约；含约 2,750 kg 推进剂",
    "group": "木星系",
    "target_zh": "木卫二（欧罗巴）",
    "status": "active",
@@ -351,6 +377,10 @@
     {
      "title": "NASA Science — Europa Clipper",
      "url": "https://science.nasa.gov/mission/europa-clipper/"
+    },
+    {
+     "title": "NASA/JPL — Europa Clipper 发射新闻资料包（2024）（发射质量）",
+     "url": "https://d2pn8kiwq2w21t.cloudfront.net/documents/europa-clipper-press-kit.pdf"
     }
    ]
   },
@@ -363,6 +393,8 @@
    ],
    "agency_full_zh": "欧洲空间局 ESA",
    "launch_date": "2023-04-14",
+   "launch_mass_kg": 6000,
+   "launch_mass_note_zh": "约；含推进剂，干重约 2,400 kg",
    "group": "木星系",
    "target_zh": "木卫三及木星系",
    "status": "active",
@@ -422,6 +454,10 @@
     {
      "title": "ESA — Juice",
      "url": "https://www.esa.int/Science_Exploration/Space_Science/Juice"
+    },
+    {
+     "title": "ESA — Juice factsheet（发射质量）",
+     "url": "https://www.esa.int/Science_Exploration/Space_Science/Juice/Juice_factsheet"
     }
    ]
   },
@@ -434,6 +470,8 @@
    ],
    "agency_full_zh": "NASA / APL",
    "launch_date": "2018-08-12",
+   "launch_mass_kg": 685,
+   "launch_mass_note_zh": "NASA 数据；APL 给出含推进剂约 635 kg",
    "group": "太阳",
    "target_zh": "太阳日冕",
    "status": "extended",
@@ -501,6 +539,7 @@
    ],
    "agency_full_zh": "ESA（NASA 参与）",
    "launch_date": "2020-02-10",
+   "launch_mass_kg": 1800,
    "group": "太阳",
    "target_zh": "太阳（含极区）",
    "status": "active",
@@ -548,6 +587,10 @@
     {
      "title": "ESA — Solar Orbiter",
      "url": "https://www.esa.int/Science_Exploration/Space_Science/Solar_Orbiter"
+    },
+    {
+     "title": "ESA — Solar Orbiter factsheet（发射质量）",
+     "url": "https://www.esa.int/Science_Exploration/Space_Science/Solar_Orbiter/Solar_Orbiter_factsheet"
     }
    ]
   },
@@ -560,6 +603,7 @@
    ],
    "agency_full_zh": "NASA / APL",
    "launch_date": "2006-10-26",
+   "launch_mass_kg": 620,
    "group": "太阳",
    "target_zh": "太阳 / 日球层",
    "status": "extended",
@@ -601,6 +645,10 @@
     {
      "title": "NASA Science — STEREO",
      "url": "https://science.nasa.gov/mission/stereo/"
+    },
+    {
+     "title": "NASA — STEREO 发射新闻资料包（2006）（发射质量）",
+     "url": "https://www.nasa.gov/wp-content/uploads/2015/03/161401main_stereopresskit10-23b.pdf"
     }
    ],
    "status_note_zh": "CNES 2026 年 4 月页面称运行正常；未找到 NASA 2026 年专门新闻。"
@@ -615,6 +663,8 @@
    ],
    "agency_full_zh": "ESA / JAXA",
    "launch_date": "2018-10-20",
+   "launch_mass_kg": 4100,
+   "launch_mass_note_zh": "MPO + Mio + 转移舱合计，含 1,400 kg 推进剂",
    "group": "水星",
    "target_zh": "水星",
    "status": "active",
@@ -674,6 +724,10 @@
     {
      "title": "ESA — BepiColombo",
      "url": "https://www.esa.int/Science_Exploration/Space_Science/BepiColombo"
+    },
+    {
+     "title": "ESA — BepiColombo factsheet（发射质量）",
+     "url": "https://www.esa.int/Science_Exploration/Space_Science/BepiColombo/BepiColombo_factsheet"
     }
    ],
    "status_note_zh": "入轨点火因软件故障提前中止并进入安全模式，随后恢复（初始轨道周期 75 小时而非 58 小时）。星历 -121 为欧方 MPO；日方 Mio 的 Horizons ID 未找到。"
@@ -687,6 +741,8 @@
    ],
    "agency_full_zh": "NASA / 西南研究院 SwRI",
    "launch_date": "2021-10-16",
+   "launch_mass_kg": 1500,
+   "launch_mass_note_zh": "含推进剂；干重 771 kg",
    "group": "小天体",
    "target_zh": "木星特洛伊小行星",
    "status": "active",
@@ -739,6 +795,10 @@
     {
      "title": "NASA Science — Lucy",
      "url": "https://science.nasa.gov/mission/lucy/"
+    },
+    {
+     "title": "NASA — Lucy 发射新闻资料包（2021）（发射质量）",
+     "url": "https://planetary.s3.amazonaws.com/assets/pdfs/lucy_press_kit.pdf"
     }
    ]
   },
@@ -751,6 +811,8 @@
    ],
    "agency_full_zh": "NASA / JPL / 亚利桑那州立大学",
    "launch_date": "2023-10-13",
+   "launch_mass_kg": 2747,
+   "launch_mass_note_zh": "发射前公布的上限，含氙推进剂与 DSOC",
    "group": "小天体",
    "target_zh": "(16) 灵神星",
    "status": "active",
@@ -793,6 +855,10 @@
     {
      "title": "NASA Science — Psyche",
      "url": "https://science.nasa.gov/mission/psyche/"
+    },
+    {
+     "title": "NASA/JPL — Psyche 发射新闻资料包（2023）（发射质量）",
+     "url": "https://d2pn8kiwq2w21t.cloudfront.net/documents/psyche-press-kit.pdf"
     }
    ]
   },
@@ -805,6 +871,8 @@
    ],
    "agency_full_zh": "NASA / 亚利桑那大学",
    "launch_date": "2016-09-08",
+   "launch_mass_kg": 2110,
+   "launch_mass_note_zh": "含推进剂；干重 880 kg",
    "group": "小天体",
    "target_zh": "(99942) 阿波菲斯",
    "status": "extended",
@@ -854,6 +922,10 @@
     {
      "title": "NASA Science — OSIRIS-APEX",
      "url": "https://science.nasa.gov/mission/osiris-apex/"
+    },
+    {
+     "title": "NASA — OSIRIS-REx 发射新闻资料包（2016）（发射质量）",
+     "url": "https://www.nasa.gov/wp-content/uploads/2016/06/osiris-rex_press_kit_0.pdf"
     }
    ],
    "status_note_zh": "2026-10 亚利桑那大学通报航天器健康、处于平静巡航。FY26 预算提案曾建议终止，国会大体恢复科学经费，但未见 APEX 专项条目。"
@@ -867,6 +939,8 @@
    ],
    "agency_full_zh": "欧洲空间局 ESA",
    "launch_date": "2024-10-07",
+   "launch_mass_kg": 1214,
+   "launch_mass_note_zh": "满载推进剂（上限值）",
    "group": "小天体",
    "target_zh": "迪蒂莫斯 / 迪莫弗斯双小行星",
    "status": "active",
@@ -918,6 +992,10 @@
     {
      "title": "ESA — Hera",
      "url": "https://www.esa.int/Space_Safety/Hera"
+    },
+    {
+     "title": "ESA — The Hera Spacecraft（发射质量）",
+     "url": "https://www.esa.int/Space_Safety/Hera/The_Hera_Spacecraft"
     }
    ],
    "status_note_zh": "抵达日期各来源为 11 月 4、5 或 11 日。"
@@ -931,6 +1009,8 @@
    ],
    "agency_full_zh": "日本宇宙航空研究开发机构 JAXA",
    "launch_date": "2014-12-03",
+   "launch_mass_kg": 609,
+   "launch_mass_note_zh": "约",
    "group": "小天体",
    "target_zh": "小行星 1998 KY26",
    "status": "extended",
@@ -980,6 +1060,10 @@
     {
      "title": "JAXA — Hayabusa2 Project",
      "url": "https://www.hayabusa2.jaxa.jp/en/"
+    },
+    {
+     "title": "JAXA — 隼鸟 2 号记者说明会资料（2019-06-11）（发射质量）",
+     "url": "https://fanfun.jaxa.jp/jaxatv/files/hayabusa2_20190611_en.pdf"
     }
    ]
   },
@@ -992,6 +1076,8 @@
    ],
    "agency_full_zh": "国家航天局 CNSA",
    "launch_date": "2025-05-28",
+   "launch_mass_kg": 2100,
+   "launch_mass_note_zh": "约 2.1 吨，探测器总重",
    "group": "小天体",
    "target_zh": "小行星 2016 HO3（卡莫奥阿莱瓦）",
    "status": "active",
@@ -1050,6 +1136,10 @@
     {
      "title": "CNSA — 天问二号",
      "url": "https://www.cnsa.gov.cn/"
+    },
+    {
+     "title": "中国航天科技集团 — 天问二号探测器入选 2025 年度“十大国之重器”（发射质量）",
+     "url": "https://www.spacechina.com/n25/n2014789/n2014804/c4522510/content.html"
     }
    ],
    "status_note_zh": "发射为北京时间 2025-05-29（UTC 05-28）。2026 年 6–7 月抵达；采样细节来自媒体报道，CNSA 未公开轨道数据。"
@@ -1063,6 +1153,8 @@
    ],
    "agency_full_zh": "NASA / JPL",
    "launch_date": "2005-08-12",
+   "launch_mass_kg": 2180,
+   "launch_mass_note_zh": "含推进剂",
    "group": "火星",
    "target_zh": "火星",
    "status": "extended",
@@ -1114,6 +1206,8 @@
    ],
    "agency_full_zh": "欧洲空间局 ESA",
    "launch_date": "2003-06-02",
+   "launch_mass_kg": 1123,
+   "launch_mass_note_zh": "含 457 kg 推进剂与 60 kg 小猎犬 2 号着陆器；ESA 同页数据表另作 1,223 kg",
    "group": "火星",
    "target_zh": "火星",
    "status": "extended",
@@ -1148,6 +1242,10 @@
     {
      "title": "ESA — Mars Express",
      "url": "https://www.esa.int/Science_Exploration/Space_Science/Mars_Express"
+    },
+    {
+     "title": "ESA — Mars Express operations（发射质量）",
+     "url": "https://www.esa.int/articles/about-us/directorates/operations/mars-express-operations"
     }
    ]
   },
@@ -1160,6 +1258,8 @@
    ],
    "agency_full_zh": "ESA（原与俄罗斯合作）",
    "launch_date": "2016-03-14",
+   "launch_mass_kg": 4332,
+   "launch_mass_note_zh": "轨道器与斯基亚帕雷利着陆器（577 kg）合计",
    "group": "火星",
    "target_zh": "火星",
    "status": "extended",
@@ -1192,6 +1292,10 @@
     {
      "title": "ESA — ExoMars TGO",
      "url": "https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/Exploration/ExoMars/ExoMars_Trace_Gas_Orbiter"
+    },
+    {
+     "title": "ESA Exploration — Trace Gas Orbiter（发射质量）",
+     "url": "https://exploration.esa.int/web/mars/-/46475-trace-gas-orbiter"
     }
    ]
   },
@@ -1204,6 +1308,8 @@
    ],
    "agency_full_zh": "国家航天局 CNSA",
    "launch_date": "2020-07-23",
+   "launch_mass_kg": 5000,
+   "launch_mass_note_zh": "约 5 吨，环绕器与着陆巡视器合计",
    "group": "火星",
    "target_zh": "火星",
    "status": "active",
@@ -1256,6 +1362,10 @@
     {
      "title": "CNSA — 天问一号",
      "url": "https://www.cnsa.gov.cn/"
+    },
+    {
+     "title": "新华网 — 天问一号（2021-01-03）（发射质量）",
+     "url": "http://www.xinhuanet.com/tech/2021-01/03/c_1126940007.htm"
     }
    ]
   },
@@ -1268,6 +1378,8 @@
    ],
    "agency_full_zh": "NASA / JPL",
    "launch_date": "2011-11-26",
+   "launch_mass_kg": 3893,
+   "launch_mass_note_zh": "巡航级、进入下降着陆系统与火星车合计；火星车 899 kg",
    "group": "火星",
    "target_zh": "火星 · 盖尔撞击坑",
    "status": "extended",
@@ -1307,6 +1419,10 @@
     {
      "title": "NASA Science — Curiosity",
      "url": "https://science.nasa.gov/mission/msl-curiosity/"
+    },
+    {
+     "title": "NASA/JPL — MSL 着陆新闻资料包（发射质量）",
+     "url": "https://www.jpl.nasa.gov/news/press_kits/MSLLanding.pdf"
     }
    ]
   },
@@ -1319,6 +1435,8 @@
    ],
    "agency_full_zh": "NASA / JPL",
    "launch_date": "2020-07-30",
+   "launch_mass_kg": null,
+   "launch_mass_note_zh": "NASA 未公布不含火箭的合计发射质量；火星车本体约 1,025 kg",
    "group": "火星",
    "target_zh": "火星 · 耶泽罗撞击坑",
    "status": "active",
@@ -1366,6 +1484,10 @@
     {
      "title": "NASA Science — Perseverance",
      "url": "https://science.nasa.gov/mission/mars-2020-perseverance/"
+    },
+    {
+     "title": "NASA/JPL — Mars 2020 发射新闻资料包（发射质量）",
+     "url": "https://www.jpl.nasa.gov/news/press_kits/mars_2020/download/mars_2020_launch_press_kit.pdf"
     }
    ],
    "status_note_zh": "2026-12-01 在约一个月的通信暂停（日凌）后恢复科学工作。"
@@ -1379,6 +1501,8 @@
    ],
    "agency_full_zh": "阿联酋 MBRSC / 阿联酋航天局",
    "launch_date": "2020-07-19",
+   "launch_mass_kg": 1350,
+   "launch_mass_note_zh": "含约 800 kg 肼推进剂",
    "group": "火星",
    "target_zh": "火星大气",
    "status": "extended",
@@ -1414,6 +1538,10 @@
     {
      "title": "Emirates Mars Mission",
      "url": "https://www.emiratesmarsmission.ae/"
+    },
+    {
+     "title": "EMM — Hope MOI Fast Facts（发射质量）",
+     "url": "https://www.ssl.berkeley.edu/wp-content/uploads/2021/02/EMM-MOI-Fast-Facts-1.pdf"
     }
    ],
    "status_note_zh": "2026-02-17 宣布任务延长至 2028 年。"
@@ -1427,6 +1555,8 @@
    ],
    "agency_full_zh": "NASA / 加州大学伯克利 / Rocket Lab",
    "launch_date": "2025-11-13",
+   "launch_mass_kg": 535,
+   "launch_mass_note_zh": "约；满载推进剂，干重 209 kg",
    "group": "火星",
    "target_zh": "火星磁层",
    "status": "active",
@@ -1463,6 +1593,10 @@
     {
      "title": "NASA Science — ESCAPADE",
      "url": "https://science.nasa.gov/mission/escapade/"
+    },
+    {
+     "title": "NASA Science — Mission Facts About ESCAPADE（发射质量）",
+     "url": "https://science.nasa.gov/blogs/escapade/2025/11/13/mission-facts-about-escapade/"
     }
    ]
   },
@@ -1475,6 +1609,8 @@
    ],
    "agency_full_zh": "NASA / 加州大学伯克利 / Rocket Lab",
    "launch_date": "2025-11-13",
+   "launch_mass_kg": 535,
+   "launch_mass_note_zh": "约；满载推进剂，干重 209 kg",
    "group": "火星",
    "target_zh": "火星磁层",
    "status": "active",
@@ -1511,6 +1647,10 @@
     {
      "title": "NASA Science — ESCAPADE",
      "url": "https://science.nasa.gov/mission/escapade/"
+    },
+    {
+     "title": "NASA Science — Mission Facts About ESCAPADE（发射质量）",
+     "url": "https://science.nasa.gov/blogs/escapade/2025/11/13/mission-facts-about-escapade/"
     }
    ]
   },
@@ -1523,6 +1663,8 @@
    ],
    "agency_full_zh": "JAXA（NASA、ESA、CNES、DLR 参与）",
    "launch_date": "2026-10-19",
+   "launch_mass_kg": 4480,
+   "launch_mass_note_zh": "含推进剂",
    "group": "火星",
    "target_zh": "火卫一（福波斯）",
    "status": "active",
@@ -1563,6 +1705,10 @@
     {
      "title": "JAXA — MMX",
      "url": "https://www.mmx.jaxa.jp/en/"
+    },
+    {
+     "title": "JAXA — MMX Mission Press Kit（2026-09）（发射质量）",
+     "url": "https://fanfun.jaxa.jp/countdown/mmx_h3f10/files/mmx_press-kit_en_20260917.pdf"
     }
    ]
   },
@@ -1576,6 +1722,8 @@
    ],
    "agency_full_zh": "NASA / ESA / CSA",
    "launch_date": "2021-12-25",
+   "launch_mass_kg": 6200,
+   "launch_mass_note_zh": "约；含在轨消耗品与运载适配器",
    "group": "日地L2",
    "target_zh": "日地 L2 点",
    "system": "earth",
@@ -1613,6 +1761,10 @@
     {
      "title": "ESA — Webb",
      "url": "https://esawebb.org/"
+    },
+    {
+     "title": "NASA Science — Webb Fact Sheet（发射质量）",
+     "url": "https://science.nasa.gov/mission/webb/fact-sheet/"
     }
    ]
   },
@@ -1625,6 +1777,8 @@
    ],
    "agency_full_zh": "欧洲空间局 ESA（NASA 参与）",
    "launch_date": "2023-07-01",
+   "launch_mass_kg": 2100,
+   "launch_mass_note_zh": "约",
    "group": "日地L2",
    "target_zh": "日地 L2 点",
    "system": "earth",
@@ -1660,6 +1814,10 @@
     {
      "title": "ESA — Euclid",
      "url": "https://www.esa.int/Science_Exploration/Space_Science/Euclid"
+    },
+    {
+     "title": "ESA Sci&Tech — Euclid spacecraft（发射质量）",
+     "url": "https://sci.esa.int/web/euclid/-/spacecraft"
     }
    ]
   },
@@ -1673,6 +1831,7 @@
    ],
    "agency_full_zh": "ESA / NASA",
    "launch_date": "1995-12-02",
+   "launch_mass_kg": 1850,
    "group": "日地L1",
    "target_zh": "日地 L1 点",
    "system": "earth",
@@ -1719,6 +1878,10 @@
     {
      "title": "NASA — SOHO",
      "url": "https://science.nasa.gov/mission/soho/"
+    },
+    {
+     "title": "ESA/NASA SOHO — The Spacecraft（发射质量）",
+     "url": "https://soho.nascom.nasa.gov/about/spacecraft.html"
     }
    ]
   },
@@ -1731,6 +1894,8 @@
    ],
    "agency_full_zh": "NASA",
    "launch_date": "1997-08-25",
+   "launch_mass_kg": 785,
+   "launch_mass_note_zh": "含 189 kg 肼推进剂",
    "group": "日地L1",
    "target_zh": "日地 L1 点",
    "system": "earth",
@@ -1766,6 +1931,10 @@
     {
      "title": "NASA Science — ACE",
      "url": "https://science.nasa.gov/mission/ace/"
+    },
+    {
+     "title": "Caltech — ACE Mission（发射质量）",
+     "url": "https://izw1.caltech.edu/ACE/ace_mission.html"
     }
    ]
   },
@@ -1778,6 +1947,8 @@
    ],
    "agency_full_zh": "NASA",
    "launch_date": "1994-11-01",
+   "launch_mass_kg": 1250,
+   "launch_mass_note_zh": "约；含推进剂",
    "group": "日地L1",
    "target_zh": "日地 L1 点",
    "system": "earth",
@@ -1812,6 +1983,10 @@
     {
      "title": "NASA Science — Wind",
      "url": "https://science.nasa.gov/mission/wind/"
+    },
+    {
+     "title": "NASA — Wind Mission Operation Report（1994，NTRS）（发射质量）",
+     "url": "https://ntrs.nasa.gov/api/citations/20050229329/downloads/20050229329.pdf"
     }
    ]
   },
@@ -1825,6 +2000,8 @@
    ],
    "agency_full_zh": "NOAA / NASA",
    "launch_date": "2015-02-11",
+   "launch_mass_kg": 570,
+   "launch_mass_note_zh": "约",
    "group": "日地L1",
    "target_zh": "日地 L1 点",
    "system": "earth",
@@ -1862,6 +2039,10 @@
     {
      "title": "NOAA — DSCOVR",
      "url": "https://www.nesdis.noaa.gov/current-satellite-missions/currently-flying/dscovr-deep-space-climate-observatory"
+    },
+    {
+     "title": "NOAA — DSCOVR Quick Reference Sheet（2015）（发射质量）",
+     "url": "https://nesdis-prod.s3.amazonaws.com/migrated/dscovr_quick_reference.pdf"
     }
    ]
   },
@@ -1874,6 +2055,7 @@
    ],
    "agency_full_zh": "印度空间研究组织 ISRO",
    "launch_date": "2023-09-02",
+   "launch_mass_kg": 1480.7,
    "group": "日地L1",
    "target_zh": "日地 L1 点",
    "system": "earth",
@@ -1914,6 +2096,10 @@
     {
      "title": "ISRO — Aditya-L1",
      "url": "https://www.isro.gov.in/Aditya_L1.html"
+    },
+    {
+     "title": "ISRO — Aditya-L1 Mission Brochure（发射质量）",
+     "url": "https://www.isro.gov.in/media_isro/pdf/AdityaL1_Mission_Brochure.pdf"
     }
    ],
    "status_note_zh": "2026 年 10 月发布第 4 轮客座观测征集（2027 年 1–3 月观测）。"
@@ -1927,6 +2113,8 @@
    ],
    "agency_full_zh": "NASA / 普林斯顿大学 / APL",
    "launch_date": "2025-09-24",
+   "launch_mass_kg": 797,
+   "launch_mass_note_zh": "含推进剂（新闻资料包 2025-09-22 修订版）",
    "group": "日地L1",
    "target_zh": "日地 L1 点",
    "system": "earth",
@@ -1972,6 +2160,10 @@
     {
      "title": "Princeton — IMAP",
      "url": "https://imap.princeton.edu/"
+    },
+    {
+     "title": "NASA — IMAP 新闻资料包（发射质量）",
+     "url": "https://assets.science.nasa.gov/content/dam/science/missions/imap/IMAP%20Press%20Kit.pdf"
     }
    ]
   },
@@ -1984,6 +2176,8 @@
    ],
    "agency_full_zh": "NOAA（NASA 研制）",
    "launch_date": "2025-09-24",
+   "launch_mass_kg": 390,
+   "launch_mass_note_zh": "约；含 72 kg 推进剂",
    "group": "日地L1",
    "target_zh": "日地 L1 点",
    "system": "earth",
@@ -2021,6 +2215,10 @@
     {
      "title": "NOAA NESDIS — SWFO-L1",
      "url": "https://www.nesdis.noaa.gov/our-satellites/future-programs/swfo/space-weather-follow-lagrange-1-swfo-l1"
+    },
+    {
+     "title": "NASA GSFC — The Space Weather Follow On–Lagrange 1 Mission（NTRS，2025）（发射质量）",
+     "url": "https://ntrs.nasa.gov/api/citations/20250000582/downloads/SWFO_Mission_Paper392_Presentation.pdf"
     }
    ]
   },
@@ -2033,6 +2231,8 @@
    ],
    "agency_full_zh": "NASA / 伊利诺伊大学 / UC 伯克利",
    "launch_date": "2025-09-24",
+   "launch_mass_kg": 240,
+   "launch_mass_note_zh": "含推进剂",
    "group": "日地L1",
    "target_zh": "日地 L1 点（观测地冕）",
    "system": "earth",
@@ -2084,6 +2284,8 @@
    ],
    "agency_full_zh": "NASA / 戈达德",
    "launch_date": "2009-06-18",
+   "launch_mass_kg": 1916,
+   "launch_mass_note_zh": "含 898 kg 推进剂",
    "group": "月球",
    "target_zh": "月球",
    "system": "moon",
@@ -2120,6 +2322,10 @@
     {
      "title": "NASA Science — LRO",
      "url": "https://science.nasa.gov/mission/lro/"
+    },
+    {
+     "title": "NASA — LRO/LCROSS 发射新闻资料包（2009）（发射质量）",
+     "url": "https://web.archive.org/web/20230425142751/http://www.nasa.gov/pdf/360020main_LRO_LCROSS_presskit2.pdf"
     }
    ]
   },
@@ -2132,6 +2338,7 @@
    ],
    "agency_full_zh": "韩国航空宇宙研究院 KARI / 韩国宇航局 KASA",
    "launch_date": "2022-08-04",
+   "launch_mass_kg": 678,
    "group": "月球",
    "target_zh": "月球",
    "system": "moon",
@@ -2175,6 +2382,10 @@
     {
      "title": "KARI — Danuri",
      "url": "https://www.kari.re.kr/eng/sub03_07_01.do"
+    },
+    {
+     "title": "KARI/NASA — KPLO (Danuri) Launch Press Kit（2022）（发射质量）",
+     "url": "https://shadowcam.im-ldi.com/KPLO_english_press_kit.pdf"
     }
    ]
   },
@@ -2187,6 +2398,8 @@
    ],
    "agency_full_zh": "印度空间研究组织 ISRO",
    "launch_date": "2019-07-22",
+   "launch_mass_kg": 2379,
+   "launch_mass_note_zh": "轨道器；与维克拉姆着陆器、智慧号月球车合计 3,850 kg",
    "group": "月球",
    "target_zh": "月球",
    "system": "moon",
@@ -2226,6 +2439,10 @@
     {
      "title": "ISRO — Chandrayaan-2",
      "url": "https://www.isro.gov.in/Chandrayaan2_home.html"
+    },
+    {
+     "title": "ISRO — GSLV MkIII-M1 / Chandrayaan-2 发射手册（发射质量）",
+     "url": "https://assets.ctfassets.net/xuqkguafrpu1/6mW5IHg4wc0okYy7dFdEzP/cd7d4052942ee20cfbc703bfe0d3493b/GSLV_MkIII-M1_Chandrayaan_2_-_Launch_Brochure.pdf"
     }
    ]
   },
@@ -2238,6 +2455,8 @@
    ],
    "agency_full_zh": "国家航天局 CNSA",
    "launch_date": "2018-12-08",
+   "launch_mass_kg": null,
+   "launch_mass_note_zh": "官方未公布合计发射质量；着陆器 1,200 kg、玉兔二号 140 kg",
    "group": "月球",
    "target_zh": "月球背面 · 冯·卡门撞击坑",
    "system": "moon",
@@ -2288,6 +2507,10 @@
     {
      "title": "CNSA — 嫦娥四号",
      "url": "https://www.cnsa.gov.cn/"
+    },
+    {
+     "title": "国家空间科学数据中心 — 嫦娥四号（发射质量）",
+     "url": "https://www.nssdc.ac.cn/mobile/nssdc_zh/html/task/change4.html"
     }
    ]
   },
@@ -2300,6 +2523,8 @@
    ],
    "agency_full_zh": "国家航天局 CNSA",
    "launch_date": "2024-03-20",
+   "launch_mass_kg": 1200,
+   "launch_mass_note_zh": "约 1.2 吨",
    "group": "月球",
    "target_zh": "环月大椭圆冻结轨道",
    "system": "moon",
@@ -2343,6 +2568,10 @@
     {
      "title": "CNSA — 鹊桥二号",
      "url": "https://www.cnsa.gov.cn/"
+    },
+    {
+     "title": "央视网 — 鹊桥二号中继星发射（2024-03-20）（发射质量）",
+     "url": "https://news.cctv.com/2024/03/20/ARTIiiT76mKAo7b0VoKLtIBV240320.shtml"
     }
    ]
   },
@@ -2355,6 +2584,8 @@
    ],
    "agency_full_zh": "NASA / UC 伯克利",
    "launch_date": "2007-02-17",
+   "launch_mass_kg": 134,
+   "launch_mass_note_zh": "单颗，含 49 kg 肼推进剂",
    "group": "月球",
    "target_zh": "月球",
    "system": "moon",
@@ -2392,6 +2623,10 @@
     {
      "title": "NASA — ARTEMIS",
      "url": "https://science.nasa.gov/mission/themis/"
+    },
+    {
+     "title": "Broschart et al. — Preliminary Trajectory Design for the ARTEMIS Lunar Mission (AAS 09-382)（发射质量）",
+     "url": "https://artemis.igpp.ucla.edu/pubs/2009_nonrefereed/broschart_etal.pdf"
     }
    ],
    "status_note_zh": "WMO OSCAR（2026-02）列为运行中，数据文件更新至 2026 年 9 月。"
@@ -2405,6 +2640,8 @@
    ],
    "agency_full_zh": "NASA / UC 伯克利",
    "launch_date": "2007-02-17",
+   "launch_mass_kg": 134,
+   "launch_mass_note_zh": "单颗，含 49 kg 肼推进剂",
    "group": "月球",
    "target_zh": "月球",
    "system": "moon",
@@ -2438,6 +2675,10 @@
     {
      "title": "NASA — ARTEMIS",
      "url": "https://science.nasa.gov/mission/themis/"
+    },
+    {
+     "title": "Broschart et al. — Preliminary Trajectory Design for the ARTEMIS Lunar Mission (AAS 09-382)（发射质量）",
+     "url": "https://artemis.igpp.ucla.edu/pubs/2009_nonrefereed/broschart_etal.pdf"
     }
    ],
    "status_note_zh": "WMO OSCAR（2026-02）列为运行中，数据文件更新至 2026 年 9 月。"
@@ -2451,6 +2692,8 @@
    ],
    "agency_full_zh": "NASA / 戈达德 / JPL",
    "launch_date": "2026-08-30",
+   "launch_mass_kg": 8000,
+   "launch_mass_note_zh": "干重约 8 吨；NASA 未公布含推进剂质量",
    "group": "日地L2",
    "target_zh": "日地 L2 点",
    "system": "earth",
@@ -2487,6 +2730,10 @@
     {
      "title": "Planetary Society — The Roman launch",
      "url": "https://www.planetary.org/articles/the-nancy-grace-roman-space-telescope-launch"
+    },
+    {
+     "title": "NASA — Roman 新闻资料包（2026-08）（发射质量）",
+     "url": "https://assets.science.nasa.gov/content/dam/science/missions/rst/education/aug%20Roman%20Press%20Kit-508compliant.pdf"
     }
    ]
   },
@@ -2499,6 +2746,8 @@
    ],
    "agency_full_zh": "俄罗斯航天集团 / 俄科学院空间研究所 IKI",
    "launch_date": "2019-07-13",
+   "launch_mass_kg": 2712.5,
+   "launch_mass_note_zh": "整个天文台",
    "group": "日地L2",
    "target_zh": "日地 L2 点",
    "system": "earth",
@@ -2539,6 +2788,10 @@
     {
      "title": "IKI — Spektr-RG",
      "url": "https://iki.cosmos.ru/en/research/missions/spektr-rg"
+    },
+    {
+     "title": "NPO Lavochkin — Spektr-RG（发射质量）",
+     "url": "https://www.laspace.ru/en/activities/projects/spectrum-x/"
     }
    ]
   },
@@ -2551,6 +2804,7 @@
    ],
    "agency_full_zh": "国家航天局 CNSA",
    "launch_date": "2018-05-20",
+   "launch_mass_kg": 425,
    "group": "月球",
    "target_zh": "地月 L2 点",
    "system": "moon",
@@ -2589,6 +2843,10 @@
     {
      "title": "Wikipedia — Queqiao-1",
      "url": "https://en.wikipedia.org/wiki/Queqiao-1"
+    },
+    {
+     "title": "中山大学天琴 — 嫦娥四号中继星“鹊桥”即将发射（发射质量）",
+     "url": "https://tianqin.sysu.edu.cn/article/249"
     }
    ]
   },
@@ -2601,6 +2859,8 @@
    ],
    "agency_full_zh": "中国科学院",
    "launch_date": "2024-03-13",
+   "launch_mass_kg": null,
+   "launch_mass_note_zh": "官方未公布",
    "group": "月球",
    "target_zh": "月球远距离逆行轨道",
    "system": "moon",
@@ -2655,6 +2915,8 @@
    ],
    "agency_full_zh": "中国科学院",
    "launch_date": "2024-03-13",
+   "launch_mass_kg": null,
+   "launch_mass_note_zh": "官方未公布",
    "group": "月球",
    "target_zh": "地月共振轨道",
    "system": "moon",
@@ -2700,6 +2962,8 @@
    ],
    "agency_full_zh": "深空探测实验室",
    "launch_date": "2024-03-20",
+   "launch_mass_kg": 64.4,
+   "launch_mass_note_zh": "整星",
    "group": "月球",
    "target_zh": "地月共振轨道",
    "system": "moon",
@@ -2738,6 +3002,10 @@
     {
      "title": "SCIO — Chinese lunar probe shifts to complex orbit",
      "url": "http://english.scio.gov.cn/chinavoices/2025-05/28/content_117900045.html"
+    },
+    {
+     "title": "安徽科技报 — 天都一号（2024-03-22）（发射质量）",
+     "url": "http://ahkjb.joyhua.cn/ahkjb/20240322/html/content_20240322001005.htm"
     }
    ]
   },
@@ -2750,6 +3018,8 @@
    ],
    "agency_full_zh": "深空探测实验室",
    "launch_date": "2024-03-20",
+   "launch_mass_kg": 15,
+   "launch_mass_note_zh": "整星",
    "group": "月球",
    "target_zh": "环月轨道",
    "system": "moon",
@@ -2779,6 +3049,10 @@
     {
      "title": "Wikipedia — Tiandu",
      "url": "https://en.wikipedia.org/wiki/Tiandu"
+    },
+    {
+     "title": "新华网 — 天都一号、二号命名（2023-04-24）（发射质量）",
+     "url": "http://www.news.cn/science/2023-04/24/c_1310713516.htm"
     }
    ]
   }
