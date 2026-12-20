@@ -802,6 +802,18 @@ export class SpaceScene {
       for (const el of this.mapControls) {
         if (el.offsetWidth && getComputedStyle(el).visibility !== 'hidden') placed.push(el.getBoundingClientRect());
       }
+      // Phones: the whole header block and the whole bottom control block (from the top of the
+      // info · pill · locate row down to the screen edge, gaps included) are off-limits to labels.
+      this.chromeBlocks = [];
+      if (W <= 820) {
+        const vis = (e) => e && e.offsetWidth && getComputedStyle(e).visibility !== 'hidden' && !e.hidden;
+        const top = document.querySelector('.topbar');
+        if (vis(top)) this.chromeBlocks.push({ left: 0, top: 0, right: W, bottom: top.getBoundingClientRect().bottom });
+        let y = H;
+        for (const e of document.querySelectorAll('.mbar, .map-ui .legend, .map-ui .zoom, .body-pill')) if (vis(e)) y = Math.min(y, e.getBoundingClientRect().top);
+        if (y < H) this.chromeBlocks.push({ left: 0, top: y - 4, right: W, bottom: H });
+      }
+      const blocks = this.chromeBlocks;
       for (const a of anchors) {
         if (a.block) placed.push(a.block);
         if (a.ok && a.group && a.replaces) replaced.add(a.replaces);
@@ -824,7 +836,7 @@ export class SpaceScene {
         const fits = (dir, m, keep) => {
           const r = box(this.clampX(a.x+dir[0]*dx-w/2, w)+w/2, a.y+dir[1]*dy, w, h);
           return !(r.left < this.insets.left+6 || r.right > W-this.insets.right-6 || r.top < 8 || r.bottom > H-8 ||
-            placed.some((q) => !(keep && q.dot) && hits(r,q,m))) && r;
+            blocks.some((q) => hits(r,q,0)) || placed.some((q) => !(keep && q.dot) && hits(r,q,m))) && r;
         };
         let got = null, dirUsed = null;
         // A shown label keeps its side while that side is still (leniently) clear. Probe dots
@@ -833,6 +845,7 @@ export class SpaceScene {
         if (!got) for (const dir of dirs) { const r = fits(dir, 4); if (r) { got = r; dirUsed = dir; break; } }
         if (!got && ud.on && ud.dir && (ud.miss = (ud.miss || 0) + 1) < LABEL_HIDE_EVALS) {
           got = box(this.clampX(a.x+ud.dir[0]*dx-w/2, w)+w/2, a.y+ud.dir[1]*dy, w, h); dirUsed = ud.dir;   // grace period
+          if (blocks.some((q) => hits(got,q,0))) got = null;                                            // …but never under the chrome
         } else if (got) ud.miss = 0;
         if (!got) continue;
         ud.dir = dirUsed; placed.push(got); decided.add(a.l);
@@ -859,6 +872,10 @@ export class SpaceScene {
       if (Math.abs(ud.sx-px) >= .75) px = Math.round(ud.sx);
       if (Math.abs(ud.sy-py) >= .75) py = Math.round(ud.sy);
       if (px !== ud.px || py !== ud.py) { ud.px = px; ud.py = py; a.l.element.style.transform = `translate3d(${px}px,${py}px,0)`; }
+      // Drifted under the header or the bottom control block between declutter passes: hide now.
+      if (this.chromeBlocks?.some((q) => px < q.right && px + w > q.left && py < q.bottom && py + h > q.top)) {
+        ud.on = false; ud.dir = undefined; a.l.element.classList.add('hidden'); continue;
+      }
       if (a.id) rects.set(a.id, {left:px, top:py, right:px+w, bottom:py+h});
       else if (ud.body) rects.set('body:' + ud.body, {left:px, top:py, right:px+w, bottom:py+h});
     }
