@@ -1,0 +1,734 @@
+{
+ "_readme": "Hand-edited body info cards (天体资料卡). scripts/sync.mjs merges this file into public/data/spacecraft.json as `bodyInfo` and never writes to it. Every stat has `src` = the id of an entry in that card's `sources`. `stats` fill the card's stat grid, `more` the expandable 更多参数 list. For small bodies, `sbdb.auto` lists the fields sync.mjs refreshes from the JPL SBDB API (a, e, i, per, diameter, rot, neo, pha); `sbdb.fallback` is used when SBDB is unreachable and no earlier value is cached. Lucy targets in the trojans card carry their own `sbdb` for the diameter. 约 = approximate; 未知 = not published. Moon counts: NASA Moons: Facts, 461 planetary moons as of 2026-10.",
+ "reviewedAt": "2026-12-20",
+ "bodies": [
+  {
+   "id": "sun", "name_zh": "太阳", "name_en": "Sun", "type": "star", "type_zh": "恒星 · G2V", "swatch": "sun",
+   "summary_zh": "G2V 恒星 · 光球约 5772 K · 日冕可达约 200 万 °C",
+   "stats": [
+    { "k": "光谱型", "v": "G2 V", "u": "黄矮星（主序星）", "src": "nssdc" },
+    { "k": "平均半径", "v": "695,700 km", "u": "地球的 109 倍", "src": "nssdc" },
+    { "k": "质量", "v": "地球的 332,900 倍", "u": "1.9884 × 10³⁰ kg", "src": "nssdc" },
+    { "k": "光球温度", "v": "5772 K", "u": "有效温度，约 5500 °C", "src": "nssdc" },
+    { "k": "日冕温度", "v": "可达约 200 万 °C", "u": "比光球热数百倍", "src": "nasa" },
+    { "k": "自转周期", "v": "赤道约 25 天", "u": "两极约 36 天（较差自转）", "src": "nasa" },
+    { "k": "表面重力", "v": "28.0 g", "u": "274.0 m/s²（赤道）", "src": "nssdc" },
+    { "k": "第 25 活动周", "v": "已过峰值", "u": "平滑黑子数峰值 160.9（2024-10）", "src": "silso" }
+   ],
+   "more": [
+    { "k": "自转轴相对黄道倾角", "v": "7.25°", "src": "nssdc" },
+    { "k": "光度", "v": "3.828 × 10²⁶ W", "src": "nssdc" },
+    { "k": "核心温度", "v": "约 1571 万 K", "src": "nssdc" },
+    { "k": "最新 13 个月平滑黑子数", "v": "84.7（2026-05，SILSO 截至 2026-12 发布）", "src": "silso" },
+    { "k": "太阳黑子周期", "v": "平均约 11.4 年", "src": "nssdc" }
+   ],
+   "atmosphere": { "kind": "star", "zh": "没有固体表面。可见的“表面”是光球（约 500 km 厚），其上是色球和延伸极远的日冕。光球按原子数约 91% 为氢、8.9% 为氦。" , "src": "nssdc" },
+   "environment": [
+    { "zh": "日冕离表面越远反而越热，最高可达约 200 万 °C，远高于约 5500 °C 的光球，这是太阳物理最大的谜团之一。", "src": "nasa" },
+    { "zh": "日珥、耀斑和日冕物质抛射（CME）都发生在日冕中；它们和持续吹出的太阳风一起决定地球附近的空间天气。", "src": "nasa" },
+    { "zh": "第 25 太阳活动周的 13 个月平滑黑子数在 2024-10 达到峰值 160.9，此后进入下降期（SILSO 数据）。", "src": "silso" },
+    { "zh": "帕克太阳探测器每约 88 天以约 690 万公里的近日点穿过日冕直接取样；太阳轨道飞行器则逐步抬高轨道倾角，从高纬度观测太阳极区。", "src": "missions" }
+   ],
+   "sources": [
+    { "id": "nssdc", "title": "NASA NSSDCA Sun Fact Sheet", "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html" },
+    { "id": "nasa", "title": "NASA Science: Sun Facts", "url": "https://science.nasa.gov/sun/facts/" },
+    { "id": "silso", "title": "SILSO 13 个月平滑月黑子数（SN_ms_tot_V2.0）", "url": "https://www.sidc.be/SILSO/DATA/SN_ms_tot_V2.0.txt" },
+    { "id": "missions", "title": "本站任务数据：帕克太阳探测器 / 太阳轨道飞行器（见各探测器资料来源）", "url": "https://science.nasa.gov/mission/parker-solar-probe/" }
+   ]
+  },
+  {
+   "id": "mercury", "name_zh": "水星", "name_en": "Mercury", "type": "planet", "type_zh": "类地行星", "swatch": "mercury",
+   "summary_zh": "公转 88 天 · 几乎无大气 · 昼夜 430 °C / -180 °C",
+   "stats": [
+    { "k": "公转周期（恒星）", "v": "87.97 天", "u": "0.24 地球年", "src": "nssdc" },
+    { "k": "轨道倾角（对黄道）", "v": "7.00°", "src": "nssdc" },
+    { "k": "自转周期（恒星）", "v": "58.65 天", "u": "一个太阳日约 176 天", "src": "nssdc" },
+    { "k": "赤道半径", "v": "2440.5 km", "u": "地球的 0.38 倍", "src": "nssdc" },
+    { "k": "表面重力", "v": "0.38 g", "u": "3.70 m/s²", "src": "nssdc" },
+    { "k": "表面温度", "v": "-180 ~ 430 °C", "u": "夜间 / 白天", "src": "nasa" },
+    { "k": "全球磁场", "v": "有", "u": "表面强度约为地球的 1%", "src": "nasa" },
+    { "k": "已知卫星", "v": "0", "u": "截至 2026-10", "src": "moons" }
+   ],
+   "more": [
+    { "k": "半长轴", "v": "0.387 AU（5791 万 km）", "src": "nssdc" },
+    { "k": "偏心率", "v": "0.2056（行星中最大）", "src": "nssdc" },
+    { "k": "太阳日长度", "v": "4222.6 小时（约 175.9 地球日）", "src": "nssdc" },
+    { "k": "自转轴倾角", "v": "0.034°", "src": "nssdc" },
+    { "k": "外逸层表面气压", "v": "< 5 × 10⁻¹⁵ bar", "src": "nssdc" }
+   ],
+   "atmosphere": { "kind": "exosphere", "zh": "几乎没有大气，只有极稀薄的外逸层：太阳风和微陨石从表面溅射出的钠、镁、氧、氢、钾、钙等原子，表面气压低于 5 × 10⁻¹⁵ bar，基本是真空。", "src": "nssdc" },
+   "environment": [
+    { "zh": "没有大气保温，昼夜温差极大：白天可达 430 °C，夜间降到 -180 °C。", "src": "nasa" },
+    { "zh": "两极深坑的永久阴影区可能冷到足以保存水冰。", "src": "nasa" },
+    { "zh": "磁场很弱，与太阳风相互作用时会形成“磁龙卷”，把高速炽热的太阳风等离子体直接导向地表。", "src": "nasa" }
+   ],
+   "sources": [
+    { "id": "nssdc", "title": "NASA NSSDCA Mercury Fact Sheet", "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/mercuryfact.html" },
+    { "id": "nasa", "title": "NASA Science: Mercury Facts", "url": "https://science.nasa.gov/mercury/facts/" },
+    { "id": "moons", "title": "NASA Science: Moons – Facts（截至 2026-10）", "url": "https://science.nasa.gov/solar-system/moons/facts/" }
+   ]
+  },
+  {
+   "id": "venus", "name_zh": "金星", "name_en": "Venus", "type": "planet", "type_zh": "类地行星", "swatch": "venus_atmosphere",
+   "summary_zh": "公转 225 天 · 浓密 CO₂ 大气约 92 bar · 表面约 464 °C",
+   "stats": [
+    { "k": "公转周期（恒星）", "v": "224.70 天", "u": "0.62 地球年", "src": "nssdc" },
+    { "k": "轨道倾角（对黄道）", "v": "3.39°", "src": "nssdc" },
+    { "k": "自转周期（恒星）", "v": "243.0 天（逆向）", "u": "一个太阳日约 117 天", "src": "nssdc" },
+    { "k": "赤道半径", "v": "6051.8 km", "u": "地球的 0.95 倍", "src": "nssdc" },
+    { "k": "表面重力", "v": "0.90 g", "u": "8.87 m/s²", "src": "nssdc" },
+    { "k": "表面温度", "v": "约 464 °C", "u": "平均 737 K，昼夜几乎无差别", "src": "nssdc" },
+    { "k": "全球磁场", "v": "无", "u": "仅有太阳风感应的弱磁场", "src": "nasa" },
+    { "k": "已知卫星", "v": "0", "u": "截至 2026-10", "src": "moons" }
+   ],
+   "more": [
+    { "k": "半长轴", "v": "0.723 AU（1.0821 亿 km）", "src": "nssdc" },
+    { "k": "偏心率", "v": "0.0068", "src": "nssdc" },
+    { "k": "太阳日长度", "v": "2802.0 小时（约 116.75 地球日）", "src": "nssdc" },
+    { "k": "自转轴倾角", "v": "177.36°（自转方向与公转相反）", "src": "nssdc" },
+    { "k": "表面风速", "v": "0.3–1.0 m/s", "src": "nssdc" }
+   ],
+   "atmosphere": { "kind": "thick", "zh": "极其浓密：按体积 96.5% 二氧化碳、3.5% 氮，另有少量二氧化硫、氩和水汽；表面气压约 92 bar，云层由硫酸组成。", "src": "nssdc" },
+   "environment": [
+    { "zh": "浓密的二氧化碳大气造成强烈温室效应，表面约 464 °C，比离太阳更近的水星还热。", "src": "nssdc" },
+    { "zh": "表面气压约为地球海平面的 90 多倍，相当于地球上 900 多米深的水下；高温高压的二氧化碳具有腐蚀性。", "src": "nasa" },
+    { "zh": "厚厚的云层由硫酸组成，遮住了整个表面，只能靠雷达或红外窗口观测地形。", "src": "nasa" },
+    { "zh": "自转极慢且与公转方向相反，金星上的一个太阳日约 117 个地球日。", "src": "nssdc" }
+   ],
+   "sources": [
+    { "id": "nssdc", "title": "NASA NSSDCA Venus Fact Sheet", "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html" },
+    { "id": "nasa", "title": "NASA Science: Venus Facts", "url": "https://science.nasa.gov/venus/venus-facts/" },
+    { "id": "moons", "title": "NASA Science: Moons – Facts（截至 2026-10）", "url": "https://science.nasa.gov/solar-system/moons/facts/" }
+   ]
+  },
+  {
+   "id": "earth", "name_zh": "地球", "name_en": "Earth", "type": "planet", "type_zh": "类地行星 · 对比基准", "swatch": "earth_daymap",
+   "summary_zh": "公转 365.26 天 · 氮氧大气 1014 hPa · 本站对比基准",
+   "stats": [
+    { "k": "公转周期（恒星）", "v": "365.26 天", "u": "1 地球年", "src": "nssdc" },
+    { "k": "轨道倾角（对黄道）", "v": "0°", "u": "黄道即地球公转轨道面", "src": "nssdc" },
+    { "k": "自转周期（恒星）", "v": "23 小时 56 分", "u": "23.9345 小时；太阳日 24 小时", "src": "nssdc" },
+    { "k": "赤道半径", "v": "6378.1 km", "u": "对比基准", "src": "nssdc" },
+    { "k": "表面重力", "v": "1 g", "u": "9.82 m/s²（平均）", "src": "nssdc" },
+    { "k": "平均温度", "v": "15 °C", "u": "288 K", "src": "nssdc" },
+    { "k": "全球磁场", "v": "有", "src": "nasa" },
+    { "k": "已知卫星", "v": "1", "u": "月球；截至 2026-10", "src": "moons" }
+   ],
+   "more": [
+    { "k": "半长轴", "v": "1.000 AU（1.49598 亿 km）", "src": "nssdc" },
+    { "k": "偏心率", "v": "0.0167", "src": "nssdc" },
+    { "k": "近日点 / 远日点", "v": "1.47095 / 1.52100 亿 km", "src": "nssdc" },
+    { "k": "自转轴倾角", "v": "23.44°", "src": "nssdc" },
+    { "k": "表面气压", "v": "1014 hPa", "src": "nssdc" }
+   ],
+   "atmosphere": { "kind": "thick", "zh": "按体积（干空气）78.08% 氮、20.95% 氧、约 0.93% 氩、二氧化碳约 420 ppm；水汽变化大，通常约 1%。表面气压 1014 hPa。", "src": "nssdc" },
+   "environment": [
+    { "zh": "目前已知唯一有生命居住、表面有液态水的行星；海洋覆盖约 71% 的表面。", "src": "nasa" },
+    { "zh": "快速自转和熔融的铁镍外核产生全球磁场；太阳风把磁场吹成水滴形，带电粒子沿磁力线落向两极形成极光。", "src": "nasa" },
+    { "zh": "大气调节气候，并挡住来自太阳的大部分有害辐射。本站其他天体的重力、半径等以地球为 1 作对比。", "src": "nasa" }
+   ],
+   "sources": [
+    { "id": "nssdc", "title": "NASA NSSDCA Earth Fact Sheet", "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html" },
+    { "id": "nasa", "title": "NASA Science: Earth Facts", "url": "https://science.nasa.gov/earth/facts/" },
+    { "id": "moons", "title": "NASA Science: Moons – Facts（截至 2026-10）", "url": "https://science.nasa.gov/solar-system/moons/facts/" }
+   ]
+  },
+  {
+   "id": "moon", "name_zh": "月球", "name_en": "Moon", "type": "moon", "type_zh": "地球的卫星", "swatch": "moon", "parent": "earth",
+   "summary_zh": "绕地 27.3 天 · 几乎无大气 · 赤道 -178 ~ 117 °C",
+   "stats": [
+    { "k": "公转周期（恒星月）", "v": "27.32 天", "u": "朔望月 29.53 天", "src": "nssdc" },
+    { "k": "轨道倾角（对黄道）", "v": "5.145°", "u": "对地球赤道 18.28°–28.58°", "src": "nssdc" },
+    { "k": "自转周期", "v": "27.32 天", "u": "同步自转，始终一面朝向地球", "src": "nssdc" },
+    { "k": "赤道半径", "v": "1738.1 km", "u": "地球的 0.27 倍", "src": "nssdc" },
+    { "k": "表面重力", "v": "0.165 g", "u": "1.62 m/s²", "src": "nssdc" },
+    { "k": "表面温度（赤道）", "v": "-178 ~ 117 °C", "u": "95–390 K", "src": "nssdc" },
+    { "k": "全球磁场", "v": "无", "u": "仅有很弱的局部磁场", "src": "nasa" },
+    { "k": "平均距地球", "v": "38.44 万 km", "u": "近地点 36.33 / 远地点 40.55 万 km", "src": "nssdc" }
+   ],
+   "more": [
+    { "k": "轨道偏心率", "v": "0.0549", "src": "nssdc" },
+    { "k": "自转轴相对轨道倾角", "v": "6.68°", "src": "nssdc" },
+    { "k": "远离地球速度", "v": "约 3.8 cm/年", "src": "nssdc" },
+    { "k": "夜间表面气压", "v": "约 3 × 10⁻¹⁵ bar", "src": "nssdc" }
+   ],
+   "atmosphere": { "kind": "exosphere", "zh": "几乎是真空：只有极稀薄的外逸层（氦、氖、氢、氩等），夜间表面气压约 3 × 10⁻¹⁵ bar，成分估计值的不确定度很大。", "src": "nssdc" },
+   "environment": [
+    { "zh": "表面几乎全被月壤覆盖：炭灰色的粉末状尘埃和碎石，其下是破碎的基岩。", "src": "nasa" },
+    { "zh": "两极的永久阴影区内有高浓度水冰，是未来载人基地最看重的资源。", "src": "nasa" },
+    { "zh": "没有浓密大气保温，赤道昼夜温差约 300 °C（95–390 K）。", "src": "nssdc" }
+   ],
+   "sections": [
+    {
+     "h": "地月空间轨道",
+     "items": [
+      { "k": "环月轨道", "zh": "月球勘测轨道飞行器、赏月号、月船 2 号等在低环月轨道测绘月面；天都二号也在环月轨道。", "src": "missions" },
+      { "k": "大椭圆冻结轨道", "zh": "鹊桥二号：近月点约 200 km、远月点约 16,000 km、周期 24 小时，长时间停留在南半球上空，为月球背面中继。", "src": "missions" },
+      { "k": "远距离逆行轨道（DRO）", "zh": "DRO-A：距月球约 7–10 万公里，长期稳定、几乎不需要维持。", "src": "missions" },
+      { "k": "地月共振轨道", "zh": "DRO-B、天都一号：在大范围地月空间椭圆轨道上运行，天都一号为 3:1 共振轨道。", "src": "missions" },
+      { "k": "地月 L2 晕轨道", "zh": "鹊桥中继星位于月球背面上空约 6.5 万公里处，见“地月 L2 点”资料卡。", "body": "eml2", "src": "missions" }
+     ]
+    }
+   ],
+   "sources": [
+    { "id": "nssdc", "title": "NASA NSSDCA Moon Fact Sheet", "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html" },
+    { "id": "nasa", "title": "NASA Science: Moon Facts", "url": "https://science.nasa.gov/moon/facts/" },
+    { "id": "missions", "title": "本站任务数据：鹊桥二号、DRO-A/B、天都一号的轨道说明（见各探测器资料来源）", "url": "https://english.cas.cn/newsroom/cas-in-media/202603/t20260326_1153818.shtml" }
+   ]
+  },
+  {
+   "id": "mars", "name_zh": "火星", "name_en": "Mars", "type": "planet", "type_zh": "类地行星", "swatch": "mars",
+   "summary_zh": "公转 687 天 · 稀薄 CO₂ 大气 · 重力 0.38 g",
+   "stats": [
+    { "k": "公转周期（恒星）", "v": "686.98 天", "u": "1.88 地球年", "src": "nssdc" },
+    { "k": "轨道倾角（对黄道）", "v": "1.85°", "src": "nssdc" },
+    { "k": "自转周期（恒星）", "v": "24 小时 37 分", "u": "一个太阳日（sol）24 小时 39.6 分", "src": "nssdc" },
+    { "k": "赤道半径", "v": "3396.2 km", "u": "地球的 0.53 倍", "src": "nssdc" },
+    { "k": "表面重力", "v": "0.38 g", "u": "3.73 m/s²（平均）", "src": "nssdc" },
+    { "k": "表面温度", "v": "-153 ~ 20 °C", "u": "平均约 -59 °C", "src": "nasa" },
+    { "k": "全球磁场", "v": "无", "u": "南半球地壳保留古老磁化", "src": "nasa" },
+    { "k": "已知卫星", "v": "2", "u": "火卫一、火卫二；截至 2026-10", "src": "moons" }
+   ],
+   "more": [
+    { "k": "半长轴", "v": "1.524 AU（2.2796 亿 km）", "src": "nssdc" },
+    { "k": "偏心率", "v": "0.0935", "src": "nssdc" },
+    { "k": "近日点 / 远日点", "v": "2.0665 / 2.4926 亿 km", "src": "nssdc" },
+    { "k": "自转轴倾角", "v": "25.19°", "src": "nssdc" },
+    { "k": "平均表面气压", "v": "6.36 hPa（随季节 4.0–8.7 hPa）", "src": "nssdc" },
+    { "k": "平均温度", "v": "约 -59 °C（214 K）", "src": "nssdc" }
+   ],
+   "atmosphere": { "kind": "thin", "zh": "稀薄：按体积 95.1% 二氧化碳、2.59% 氮、1.94% 氩，另有少量氧和一氧化碳；平均表面气压约 6.36 hPa，不到地球的 1%。", "src": "nssdc" },
+   "environment": [
+    { "zh": "大气太稀薄，液态水无法在地表长期存在，太阳带来的热量也很容易散失。", "src": "nasa" },
+    { "zh": "风有时强到掀起覆盖大半个星球的尘暴，会遮挡太阳能板、影响着陆和巡视器。", "src": "nasa" },
+    { "zh": "如今没有全球磁场，只有南半球地壳保留约 40 亿年前的磁化痕迹；希望号、ESCAPADE 等任务专门研究火星上层大气和磁层环境。", "src": "nasa" }
+   ],
+   "sources": [
+    { "id": "nssdc", "title": "NASA NSSDCA Mars Fact Sheet", "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html" },
+    { "id": "nasa", "title": "NASA Science: Mars Facts", "url": "https://science.nasa.gov/mars/facts/" },
+    { "id": "moons", "title": "NASA Science: Moons – Facts（截至 2026-10）", "url": "https://science.nasa.gov/solar-system/moons/facts/" }
+   ]
+  },
+  {
+   "id": "phobos", "name_zh": "火卫一（福波斯）", "name_en": "Phobos", "type": "moon", "type_zh": "火星的卫星", "parent": "mars", "tint": "#8a7a6a",
+   "summary_zh": "绕火星 7 小时 39 分 · 无大气 · 平均半径约 11 km",
+   "stats": [
+    { "k": "公转周期", "v": "7 小时 39 分", "u": "0.31891 天，每天绕火星约三圈", "src": "nssdc" },
+    { "k": "轨道倾角（对火星赤道）", "v": "约 1.1°", "u": "JPL 局地拉普拉斯面，与火星赤道夹角 0.0°", "src": "jplsat" },
+    { "k": "轨道半长轴", "v": "9378 km", "u": "距火星中心", "src": "nssdc" },
+    { "k": "自转周期", "v": "7 小时 39 分", "u": "同步自转", "src": "nssdc" },
+    { "k": "尺寸（三轴直径）", "v": "26 × 22.8 × 18.2 km", "u": "平均半径 11.08 km", "src": "nssdc" },
+    { "k": "表面重力", "v": "约 0.0006 g", "u": "约 0.0058 m/s²，由 JPL GM 与平均半径计算", "src": "jplphys" }
+   ],
+   "more": [
+    { "k": "轨道偏心率", "v": "0.0151", "src": "nssdc" },
+    { "k": "平均密度", "v": "1.872 g/cm³", "src": "jplphys" },
+    { "k": "质量", "v": "1.06 × 10¹⁶ kg", "src": "nssdc" },
+    { "k": "几何反照率", "v": "0.07（很暗）", "src": "nssdc" }
+   ],
+   "atmosphere": { "kind": "none", "zh": "没有大气。", "src": "nasa" },
+   "environment": [
+    { "zh": "离火星表面极近，每天绕火星约三圈；在火星的某些地方甚至看不到它。", "src": "nasa" },
+    { "zh": "最显著的地貌是宽约 9.7 km 的斯蒂克尼撞击坑。", "src": "nasa" },
+    { "zh": "轨道在缓慢降低，约 5000 万年后可能撞上火星或被潮汐撕碎成环。", "src": "nasa" },
+    { "zh": "日本 MMX 计划 2027 年抵达，在火卫一准卫星轨道上观测并着陆采样，2031 年把样本带回地球。", "src": "missions" }
+   ],
+   "sources": [
+    { "id": "nssdc", "title": "NASA NSSDCA Mars Fact Sheet（含火卫一、火卫二）", "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html" },
+    { "id": "jplsat", "title": "JPL SSD Planetary Satellite Mean Elements", "url": "https://ssd.jpl.nasa.gov/sats/elem/" },
+    { "id": "jplphys", "title": "JPL SSD Planetary Satellite Physical Parameters", "url": "https://ssd.jpl.nasa.gov/sats/phys_par/" },
+    { "id": "nasa", "title": "NASA Science: Phobos", "url": "https://science.nasa.gov/mars/moons/phobos/" },
+    { "id": "missions", "title": "JAXA MMX", "url": "https://www.mmx.jaxa.jp/en/" }
+   ]
+  },
+  {
+   "id": "jupiter", "name_zh": "木星", "name_en": "Jupiter", "type": "planet", "type_zh": "气态巨行星", "swatch": "jupiter",
+   "summary_zh": "公转 11.86 年 · 氢氦大气 · 强辐射带",
+   "stats": [
+    { "k": "公转周期（恒星）", "v": "11.86 年", "u": "4332.59 天", "src": "nssdc" },
+    { "k": "轨道倾角（对黄道）", "v": "1.30°", "src": "nssdc" },
+    { "k": "自转周期", "v": "9 小时 55.5 分", "u": "9.925 小时，行星中最快", "src": "nssdc" },
+    { "k": "赤道半径", "v": "71,492 km", "u": "地球的 11.2 倍（1 bar 处）", "src": "nssdc" },
+    { "k": "重力（1 bar 处）", "v": "2.64 g", "u": "25.92 m/s²（平均）", "src": "nssdc" },
+    { "k": "云顶温度", "v": "约 -108 °C", "u": "1 bar 处 165 K", "src": "nssdc" },
+    { "k": "全球磁场", "v": "有", "u": "比地球强 16–54 倍", "src": "nasa" },
+    { "k": "已知卫星", "v": "115", "u": "截至 2026-10", "src": "moons" }
+   ],
+   "more": [
+    { "k": "半长轴", "v": "5.204 AU（7.7848 亿 km）", "src": "nssdc" },
+    { "k": "偏心率", "v": "0.0487", "src": "nssdc" },
+    { "k": "自转轴倾角", "v": "3.13°", "src": "nssdc" },
+    { "k": "0.1 bar 处温度", "v": "约 -161 °C（112 K）", "src": "nssdc" },
+    { "k": "风速", "v": "低纬度最高约 150 m/s", "src": "nssdc" }
+   ],
+   "atmosphere": { "kind": "giant", "zh": "没有固体表面。按体积约 89.8% 氢分子、10.2% 氦，含少量甲烷、氨、水；云层由氨冰、水冰和硫氢化铵组成。", "src": "nssdc" },
+   "environment": [
+    { "zh": "强大的磁场捕获带电粒子并把它们加速到极高能量，形成强烈辐射，轰击内侧卫星并可能损坏航天器。", "src": "nasa" },
+    { "zh": "大红斑是一个比地球还大的风暴，已被持续观测 300 多年，深入云顶以下数百公里。", "src": "nasa" },
+    { "zh": "朱诺号的重力与磁场测量显示，木星内核比预想的大得多，而且不是固态的。", "src": "nasa" }
+   ],
+   "sources": [
+    { "id": "nssdc", "title": "NASA NSSDCA Jupiter Fact Sheet", "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html" },
+    { "id": "nasa", "title": "NASA Science: Jupiter Facts", "url": "https://science.nasa.gov/jupiter/jupiter-facts/" },
+    { "id": "moons", "title": "NASA Science: Jupiter Moons（115 颗，2026）/ Moons – Facts（截至 2026-10）", "url": "https://science.nasa.gov/jupiter/jupiter-moons/" }
+   ]
+  },
+  {
+   "id": "europa", "name_zh": "木卫二（欧罗巴）", "name_en": "Europa", "type": "moon", "type_zh": "木星的卫星 · 海洋世界", "parent": "jupiter", "tint": "#c9b79a",
+   "summary_zh": "绕木星 3.55 天 · 稀薄氧外逸层 · 冰壳下可能有海洋",
+   "stats": [
+    { "k": "公转周期", "v": "3.55 天", "u": "3.551181 天", "src": "nssdc" },
+    { "k": "轨道倾角（对木星赤道）", "v": "约 0.5°", "u": "JPL 局地拉普拉斯面，与木星赤道夹角 0.0°", "src": "jplsat" },
+    { "k": "轨道半长轴", "v": "67.11 万 km", "u": "距木星中心", "src": "nssdc" },
+    { "k": "自转周期", "v": "3.55 天", "u": "同步自转", "src": "nssdc" },
+    { "k": "平均半径", "v": "1560.8 km", "u": "地球的 0.24 倍，略小于月球", "src": "nssdc" },
+    { "k": "表面重力", "v": "0.134 g", "u": "约 1.31 m/s²，由 JPL GM 与半径计算", "src": "jplphys" },
+    { "k": "表面温度", "v": "-223 ~ -133 °C", "src": "clipper" },
+    { "k": "全球磁场", "v": "无自身磁场", "u": "木星磁场在其地下海洋中感应出磁场", "src": "nasa" }
+   ],
+   "more": [
+    { "k": "轨道偏心率", "v": "0.009", "src": "nssdc" },
+    { "k": "平均密度", "v": "3.013 g/cm³", "src": "jplphys" },
+    { "k": "冰壳厚度（估计）", "v": "约 15–25 km", "src": "nasa" },
+    { "k": "海洋深度（估计）", "v": "约 60–150 km", "src": "nasa" }
+   ],
+   "atmosphere": { "kind": "exosphere", "zh": "只有极稀薄的氧气大气（外逸层）。2013 年哈勃望远镜发现它可能向太空喷出水汽的证据。", "src": "nasa" },
+   "environment": [
+    { "zh": "冰壳估计厚 15–25 km，下面可能是深 60–150 km 的咸水海洋，水量或为地球海洋的两倍，是寻找地外生命最有希望的地方之一。", "src": "nasa" },
+    { "zh": "表面持续受到木星强辐射轰击；辐射也可能为冰下海洋制造化学“燃料”。", "src": "nasa" },
+    { "zh": "伽利略号测到木星磁场在木卫二附近被扰动，说明冰下存在导电的液体层（最可能是咸水海洋）。", "src": "nasa" },
+    { "zh": "欧罗巴快船计划 2030 年进入木星轨道，约 49 次飞掠木卫二。", "src": "missions" }
+   ],
+   "sources": [
+    { "id": "nssdc", "title": "NASA NSSDCA Jovian Satellite Fact Sheet", "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/joviansatfact.html" },
+    { "id": "jplsat", "title": "JPL SSD Planetary Satellite Mean Elements", "url": "https://ssd.jpl.nasa.gov/sats/elem/" },
+    { "id": "jplphys", "title": "JPL SSD Planetary Satellite Physical Parameters", "url": "https://ssd.jpl.nasa.gov/sats/phys_par/" },
+    { "id": "nasa", "title": "NASA Science: Europa Facts", "url": "https://science.nasa.gov/jupiter/jupiter-moons/europa/europa-facts/" },
+    { "id": "clipper", "title": "NASA Europa Clipper Press Kit（表面温度）", "url": "https://d2pn8kiwq2w21t.cloudfront.net/documents/europa-clipper-press-kit.pdf" },
+    { "id": "missions", "title": "NASA Europa Clipper", "url": "https://science.nasa.gov/mission/europa-clipper/" }
+   ]
+  },
+  {
+   "id": "ganymede", "name_zh": "木卫三（盖尼米德）", "name_en": "Ganymede", "type": "moon", "type_zh": "木星的卫星 · 太阳系最大卫星", "parent": "jupiter", "tint": "#9c917f",
+   "summary_zh": "绕木星 7.15 天 · 稀薄氧大气 · 唯一有自身磁场的卫星",
+   "stats": [
+    { "k": "公转周期", "v": "7.15 天", "u": "7.154553 天", "src": "nssdc" },
+    { "k": "轨道倾角（对木星赤道）", "v": "约 0.2°", "u": "JPL 局地拉普拉斯面，与木星赤道夹角 0.1°", "src": "jplsat" },
+    { "k": "轨道半长轴", "v": "107.04 万 km", "u": "距木星中心", "src": "nssdc" },
+    { "k": "自转周期", "v": "7.15 天", "u": "同步自转", "src": "nssdc" },
+    { "k": "平均半径", "v": "2631.2 km", "u": "比水星还大", "src": "nssdc" },
+    { "k": "表面重力", "v": "0.145 g", "u": "约 1.43 m/s²，由 JPL GM 与半径计算", "src": "jplphys" },
+    { "k": "全球磁场", "v": "有", "u": "铁核发电机产生，两极有极光", "src": "nasa" }
+   ],
+   "more": [
+    { "k": "轨道偏心率", "v": "0.001", "src": "nssdc" },
+    { "k": "平均密度", "v": "1.942 g/cm³", "src": "jplphys" },
+    { "k": "表面温度", "v": "未收录（本卡来源未给出）", "src": "nasa" }
+   ],
+   "atmosphere": { "kind": "exosphere", "zh": "有证据表明存在极稀薄的氧气大气。", "src": "nasa" },
+   "environment": [
+    { "zh": "太阳系最大的卫星，比水星和冥王星都大。", "src": "nasa" },
+    { "zh": "目前唯一已知拥有自身磁场的卫星，磁场在两极形成环状极光。", "src": "nasa" },
+    { "zh": "有强有力的证据表明冰下存在咸水海洋，水量可能超过地球表面全部的水，甚至可能是冰层与海洋相间的“夹心”结构。", "src": "nasa" },
+    { "zh": "欧空局 Juice 计划 2031 年抵达木星、2034 年进入木卫三轨道，成为首个环绕外太阳系卫星的探测器。", "src": "missions" }
+   ],
+   "sources": [
+    { "id": "nssdc", "title": "NASA NSSDCA Jovian Satellite Fact Sheet", "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/joviansatfact.html" },
+    { "id": "jplsat", "title": "JPL SSD Planetary Satellite Mean Elements", "url": "https://ssd.jpl.nasa.gov/sats/elem/" },
+    { "id": "jplphys", "title": "JPL SSD Planetary Satellite Physical Parameters", "url": "https://ssd.jpl.nasa.gov/sats/phys_par/" },
+    { "id": "nasa", "title": "NASA Science: Ganymede", "url": "https://science.nasa.gov/jupiter/jupiter-moons/ganymede/" },
+    { "id": "missions", "title": "ESA Juice factsheet", "url": "https://www.esa.int/Science_Exploration/Space_Science/Juice/Juice_factsheet" }
+   ]
+  },
+  {
+   "id": "saturn", "name_zh": "土星", "name_en": "Saturn", "type": "planet", "type_zh": "气态巨行星", "swatch": "saturn",
+   "summary_zh": "公转 29.45 年 · 氢氦大气 · 宏伟光环",
+   "stats": [
+    { "k": "公转周期（恒星）", "v": "29.45 年", "u": "10,755.70 天", "src": "nssdc" },
+    { "k": "轨道倾角（对黄道）", "v": "2.49°", "src": "nssdc" },
+    { "k": "自转周期", "v": "10 小时 39 分", "u": "10.656 小时", "src": "nssdc" },
+    { "k": "赤道半径", "v": "60,268 km", "u": "地球的 9.4 倍（1 bar 处）", "src": "nssdc" },
+    { "k": "重力（1 bar 处）", "v": "1.14 g", "u": "11.19 m/s²（平均）", "src": "nssdc" },
+    { "k": "云顶温度", "v": "约 -139 °C", "u": "1 bar 处 134 K", "src": "nssdc" },
+    { "k": "全球磁场", "v": "有", "u": "强度是地球的 578 倍", "src": "nasa" },
+    { "k": "已知卫星", "v": "293", "u": "截至 2026-08（NASA）", "src": "moons" }
+   ],
+   "more": [
+    { "k": "半长轴", "v": "9.573 AU（14.320 亿 km）", "src": "nssdc" },
+    { "k": "偏心率", "v": "0.0520", "src": "nssdc" },
+    { "k": "自转轴倾角", "v": "26.73°", "src": "nssdc" },
+    { "k": "风速", "v": "低纬度最高约 400 m/s", "src": "nssdc" }
+   ],
+   "atmosphere": { "kind": "giant", "zh": "没有固体表面。按体积约 96.3% 氢分子、3.25% 氦，含少量甲烷、氨；云层由氨冰、水冰和硫氢化铵组成。", "src": "nssdc" },
+   "environment": [
+    { "zh": "环系延伸到距土星约 28.2 万公里，但主环的厚度通常只有约 10 米。", "src": "nasa" },
+    { "zh": "赤道上空风速可达约 500 m/s，北极有一个宽约 3 万公里的六边形急流。", "src": "nasa" },
+    { "zh": "土卫六和土卫二都有地下海洋，土卫六表面还有甲烷、乙烷湖海。", "src": "moonsfacts" }
+   ],
+   "sources": [
+    { "id": "nssdc", "title": "NASA NSSDCA Saturn Fact Sheet", "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html" },
+    { "id": "nasa", "title": "NASA Science: Saturn Facts", "url": "https://science.nasa.gov/saturn/facts/" },
+    { "id": "moons", "title": "NASA Science: Saturn Moons（293 颗，截至 2026-08）", "url": "https://science.nasa.gov/saturn/moons/" },
+    { "id": "moonsfacts", "title": "NASA Science: Moons – Facts", "url": "https://science.nasa.gov/solar-system/moons/facts/" }
+   ]
+  },
+  {
+   "id": "uranus", "name_zh": "天王星", "name_en": "Uranus", "type": "planet", "type_zh": "冰巨星", "swatch": "uranus",
+   "summary_zh": "公转 84 年 · 氢氦甲烷大气 · 自转轴几乎躺平",
+   "stats": [
+    { "k": "公转周期（恒星）", "v": "84.01 年", "u": "30,685.4 天", "src": "nssdc" },
+    { "k": "轨道倾角（对黄道）", "v": "0.77°", "src": "nssdc" },
+    { "k": "自转周期", "v": "17.24 小时（逆向）", "src": "nssdc" },
+    { "k": "赤道半径", "v": "25,559 km", "u": "地球的 4.0 倍（1 bar 处）", "src": "nssdc" },
+    { "k": "重力（1 bar 处）", "v": "0.92 g", "u": "9.01 m/s²（平均）", "src": "nssdc" },
+    { "k": "云顶温度", "v": "约 -197 °C", "u": "1 bar 处 76 K", "src": "nssdc" },
+    { "k": "全球磁场", "v": "有", "u": "磁轴与自转轴夹角近 60°", "src": "nasa" },
+    { "k": "已知卫星", "v": "29", "u": "截至 2026-08（NASA）", "src": "moons" }
+   ],
+   "more": [
+    { "k": "半长轴", "v": "19.165 AU（28.670 亿 km）", "src": "nssdc" },
+    { "k": "偏心率", "v": "0.0469", "src": "nssdc" },
+    { "k": "自转轴倾角", "v": "97.77°", "src": "nssdc" },
+    { "k": "风速", "v": "0–250 m/s", "src": "nssdc" }
+   ],
+   "atmosphere": { "kind": "giant", "zh": "没有固体表面。按体积约 82.5% 氢分子、15.2% 氦、2.3% 甲烷。", "src": "nssdc" },
+   "environment": [
+    { "zh": "自转轴倾角 97.77°，几乎侧躺着绕太阳公转，因此季节是太阳系中最极端的。", "src": "nasa" },
+    { "zh": "磁轴与自转轴夹角近 60°，还偏离行星中心约三分之一个半径，磁场被侧向自转扭成长长的螺旋。", "src": "nasa" },
+    { "zh": "目前只有旅行者 2 号在 1986 年飞掠过天王星。", "src": "missions" }
+   ],
+   "sources": [
+    { "id": "nssdc", "title": "NASA NSSDCA Uranus Fact Sheet", "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranusfact.html" },
+    { "id": "nasa", "title": "NASA Science: Uranus Facts", "url": "https://science.nasa.gov/uranus/facts/" },
+    { "id": "moons", "title": "NASA Science: Uranus Moons（29 颗，截至 2026-08）", "url": "https://science.nasa.gov/uranus/moons/" },
+    { "id": "missions", "title": "NASA Voyager 2", "url": "https://science.nasa.gov/mission/voyager/voyager-2/" }
+   ]
+  },
+  {
+   "id": "neptune", "name_zh": "海王星", "name_en": "Neptune", "type": "planet", "type_zh": "冰巨星", "swatch": "neptune",
+   "summary_zh": "公转 165 年 · 氢氦甲烷大气 · 太阳系风最大",
+   "stats": [
+    { "k": "公转周期（恒星）", "v": "164.79 年", "u": "60,189 天", "src": "nssdc" },
+    { "k": "轨道倾角（对黄道）", "v": "1.77°", "src": "nssdc" },
+    { "k": "自转周期", "v": "16.11 小时", "src": "nssdc" },
+    { "k": "赤道半径", "v": "24,764 km", "u": "地球的 3.9 倍（1 bar 处）", "src": "nssdc" },
+    { "k": "重力（1 bar 处）", "v": "1.15 g", "u": "11.27 m/s²（平均）", "src": "nssdc" },
+    { "k": "云顶温度", "v": "约 -201 °C", "u": "1 bar 处 72 K", "src": "nssdc" },
+    { "k": "全球磁场", "v": "有", "u": "磁轴倾斜约 47°", "src": "nasa" },
+    { "k": "已知卫星", "v": "16", "u": "截至 2026-10", "src": "moons" }
+   ],
+   "more": [
+    { "k": "半长轴", "v": "30.178 AU（45.150 亿 km）", "src": "nssdc" },
+    { "k": "偏心率", "v": "0.0097", "src": "nssdc" },
+    { "k": "自转轴倾角", "v": "28.32°", "src": "nssdc" },
+    { "k": "风速", "v": "0–580 m/s", "src": "nssdc" }
+   ],
+   "atmosphere": { "kind": "giant", "zh": "没有固体表面。按体积约 80.0% 氢分子、19.0% 氦、1.5% 甲烷。", "src": "nssdc" },
+   "environment": [
+    { "zh": "太阳系风最大的行星：甲烷冰云被吹到每小时 2000 公里以上。", "src": "nasa" },
+    { "zh": "磁轴相对自转轴倾斜约 47°，磁层在每次自转中剧烈变化。", "src": "nasa" },
+    { "zh": "最大卫星海卫一逆行公转，可能是被捕获的天体；表面约 -235 °C，却有喷出 8 km 高的冰喷泉。", "src": "nasa" }
+   ],
+   "sources": [
+    { "id": "nssdc", "title": "NASA NSSDCA Neptune Fact Sheet", "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html" },
+    { "id": "nasa", "title": "NASA Science: Neptune Facts", "url": "https://science.nasa.gov/neptune/neptune-facts/" },
+    { "id": "moons", "title": "NASA Science: Neptune Moons（16 颗）/ Moons – Facts（截至 2026-10）", "url": "https://science.nasa.gov/neptune/moons/" }
+   ]
+  },
+  {
+   "id": "pluto", "name_zh": "冥王星", "name_en": "Pluto", "type": "dwarf", "type_zh": "矮行星 · 柯伊伯带", "swatch": "moon", "tint": "#c9b39b",
+   "summary_zh": "公转 248 年 · 稀薄氮大气 · 约 -232 °C",
+   "stats": [
+    { "k": "公转周期（恒星）", "v": "247.94 年", "u": "90,560 天", "src": "nssdc" },
+    { "k": "轨道倾角（对黄道）", "v": "17.16°", "src": "nssdc" },
+    { "k": "自转周期", "v": "6.39 天（逆向）", "u": "153.29 小时", "src": "nssdc" },
+    { "k": "赤道半径", "v": "1188 km", "u": "地球的 0.19 倍", "src": "nssdc" },
+    { "k": "表面重力", "v": "0.063 g", "u": "0.62 m/s²", "src": "nssdc" },
+    { "k": "表面温度", "v": "-240 ~ -226 °C", "u": "平均约 -232 °C", "src": "nasa" },
+    { "k": "已知卫星", "v": "5", "u": "最大的是冥卫一；截至 2026-10", "src": "moons" }
+   ],
+   "more": [
+    { "k": "半长轴", "v": "39.236 AU（58.697 亿 km）", "src": "nssdc" },
+    { "k": "偏心率", "v": "0.2444", "src": "nssdc" },
+    { "k": "自转轴倾角", "v": "119.51°（即逆向约 60°）", "src": "nssdc" },
+    { "k": "表面气压", "v": "约 13 微巴", "src": "nssdc" }
+   ],
+   "atmosphere": { "kind": "thin", "zh": "稀薄：约 99% 氮，0.5% 甲烷、0.05% 一氧化碳，并有微量氰化氢和碳氢化合物；表面气压约 13 微巴，约为地球的十万分之一。", "src": "nssdc" },
+   "environment": [
+    { "zh": "表面覆盖氮冰和甲烷霜；著名的“心形”区域中的平原由冻结的氮构成，没有撞击坑，地质上很年轻。", "src": "nasa" },
+    { "zh": "极其寒冷，平均约 -232 °C；自转轴大幅倾斜，几乎侧躺着自转。", "src": "nasa" },
+    { "zh": "新视野号 2015-07-14 飞掠冥王星，此后继续深入柯伊伯带。", "src": "missions" }
+   ],
+   "sources": [
+    { "id": "nssdc", "title": "NASA NSSDCA Pluto Fact Sheet", "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html" },
+    { "id": "nasa", "title": "NASA Science: Pluto Facts", "url": "https://science.nasa.gov/dwarf-planets/pluto/facts/" },
+    { "id": "moons", "title": "NASA Science: Moons – Facts（截至 2026-10）", "url": "https://science.nasa.gov/solar-system/moons/facts/" },
+    { "id": "missions", "title": "NASA New Horizons", "url": "https://science.nasa.gov/mission/new-horizons/" }
+   ]
+  },
+  {
+   "id": "psyche", "name_zh": "灵神星（16 Psyche）", "name_en": "16 Psyche", "type": "asteroid", "type_zh": "主带小行星 · 富金属", "tint": "#a7a7ad",
+   "summary_zh": "主带富金属小行星 · 灵神星探测器 2029 年抵达",
+   "sbdb": { "sstr": "16", "auto": ["a", "e", "i", "per", "diameter", "rot", "neo", "pha"],
+    "fallback": { "a": 2.92572, "e": 0.13493, "i": 3.0987, "per_d": 1827.88, "diameter_km": 222, "rot_h": 4.196, "neo": false, "pha": false, "class": "Main-belt Asteroid" } },
+   "stats": [
+    { "k": "光谱型", "v": "M 型（Tholen）/ X 型（Bus）", "u": "金属与硅酸盐混合", "src": "sbdb" },
+    { "k": "三轴尺寸", "v": "278 × 238 × 171 km", "src": "sbdb" }
+   ],
+   "more": [
+    { "k": "平均密度", "v": "4.172 g/cm³", "src": "sbdb" },
+    { "k": "金属含量（估计）", "v": "约占体积的 30%–60%", "src": "nasa" },
+    { "k": "距太阳", "v": "3.78–4.97 亿 km", "src": "nasa" }
+   ],
+   "environment": [
+    { "zh": "富含金属的大型小行星，最新分析认为是岩石与金属的混合体，金属约占体积的 30%–60%。", "src": "nasa" },
+    { "zh": "它可能保存了一颗早期星子（行星胚胎）的金属核心，有助于了解地球等岩质行星的核心如何形成。", "src": "nasa" },
+    { "zh": "NASA 灵神星探测器 2026-05 借火星引力加速，计划 2029 年 8 月抵达。", "src": "missions" }
+   ],
+   "sources": [
+    { "id": "sbdb", "title": "JPL Small-Body Database: 16 Psyche", "url": "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=16" },
+    { "id": "nasa", "title": "NASA Science: 16 Psyche", "url": "https://science.nasa.gov/solar-system/asteroids/16-psyche/" },
+    { "id": "missions", "title": "NASA Psyche mission", "url": "https://science.nasa.gov/mission/psyche/" }
+   ]
+  },
+  {
+   "id": "apophis", "name_zh": "阿波菲斯（99942）", "name_en": "99942 Apophis", "type": "asteroid", "type_zh": "近地小行星 · 潜在威胁", "tint": "#b6a58e",
+   "summary_zh": "潜在威胁小行星 · 2029-04-13 距地面约 3.2 万公里飞过",
+   "sbdb": { "sstr": "99942", "auto": ["a", "e", "i", "per", "diameter", "rot", "neo", "pha"],
+    "fallback": { "a": 0.922359, "e": 0.191149, "i": 3.3410, "per_d": 323.56, "diameter_km": 0.34, "rot_h": 30.56, "neo": true, "pha": true, "class": "Aten" } },
+   "stats": [
+    { "k": "光谱型", "v": "Sq 型", "u": "石质", "src": "sbdb" },
+    { "k": "2029 年近地飞越", "v": "2029-04-13", "u": "距地面约 3.2 万公里，比地球静止轨道还近", "src": "nasa" }
+   ],
+   "more": [
+    { "k": "自转状态", "v": "非主轴“翻滚”自转", "src": "pravec" },
+    { "k": "几何反照率", "v": "0.35", "src": "sbdb" }
+   ],
+   "environment": [
+    { "zh": "2029-04-13 将安全地从距地面约 3.2 万公里处飞过，比许多地球静止轨道卫星（约 3.6 万公里）还近。", "src": "nasa" },
+    { "zh": "按轨道被列为潜在威胁小行星（PHA）；发现之初曾被认为可能在几十年内撞击地球，经持续跟踪，NASA 确信至少 100 年内没有撞击风险。", "src": "nasa" },
+    { "zh": "OSIRIS-APEX 将在这次近地飞越后与它会合，并环绕它约 18 个月。", "src": "missions" }
+   ],
+   "sources": [
+    { "id": "sbdb", "title": "JPL Small-Body Database: 99942 Apophis", "url": "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=99942" },
+    { "id": "nasa", "title": "NASA Science: Apophis", "url": "https://science.nasa.gov/solar-system/asteroids/apophis/" },
+    { "id": "pravec", "title": "Pravec et al. (2014), The tumbling spin state of (99942) Apophis, Icarus 233", "url": "https://doi.org/10.1016/j.icarus.2014.01.026" },
+    { "id": "missions", "title": "NASA OSIRIS-APEX", "url": "https://science.nasa.gov/mission/osiris-apex/" }
+   ]
+  },
+  {
+   "id": "didymos", "name_zh": "迪蒂莫斯 / 迪莫弗斯", "name_en": "65803 Didymos & Dimorphos", "type": "binary", "type_zh": "近地双小行星", "tint": "#a59c8c",
+   "summary_zh": "近地双小行星 · DART 撞击改变了迪莫弗斯的轨道",
+   "sbdb": { "sstr": "65803", "auto": ["a", "e", "i", "per", "rot", "neo", "pha"],
+    "fallback": { "a": 1.64271, "e": 0.383123, "i": 3.4139, "per_d": 769.02, "rot_h": 2.2593, "neo": true, "pha": true, "class": "Apollo" } },
+   "stats": [
+    { "k": "光谱型", "v": "S 型", "u": "石质", "src": "sbdb" },
+    { "k": "直径", "v": "迪蒂莫斯约 730 m", "u": "卫星迪莫弗斯约 151 m", "src": "esa" },
+    { "k": "迪莫弗斯绕转周期", "v": "11 小时 23 分", "u": "撞击前 11 小时 55 分", "src": "dart" },
+    { "k": "两者平均间距", "v": "约 1 km", "src": "esa" }
+   ],
+   "more": [
+    { "k": "DART 撞击时间", "v": "2022-09-26，约 6.1 km/s", "src": "nasa" },
+    { "k": "绕转周期缩短", "v": "32 ± 2 分钟（初值）；NASA 后续给出 33 分钟", "src": "dart" },
+    { "k": "密度（迪蒂莫斯，雷达）", "v": "2.17 g/cm³", "src": "sbdb" }
+   ],
+   "environment": [
+    { "zh": "2022-09-26 NASA 的 DART 以约 6.1 km/s 撞击迪莫弗斯，把它绕迪蒂莫斯的周期从 11 小时 55 分缩短到约 11 小时 23 分——人类首次改变天体的运动。", "src": "dart" },
+    { "zh": "2026-03 的研究显示，这次撞击还轻微改变了整个双星系统绕太阳的轨道。", "src": "nasa" },
+    { "zh": "欧空局赫拉号 2026 年 11 月抵达，测得撞击坑几乎和迪莫弗斯被撞的那一面一样宽；Juventas 立方星计划 2027 年 4 月登陆迪莫弗斯。", "src": "esa" }
+   ],
+   "sources": [
+    { "id": "sbdb", "title": "JPL Small-Body Database: 65803 Didymos", "url": "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=65803" },
+    { "id": "esa", "title": "ESA Hera（Didymos 730 m、Dimorphos 151 m、间距约 1 km）", "url": "https://www.esa.int/Space_Safety/Hera" },
+    { "id": "dart", "title": "NASA: DART impact changed asteroid's motion in space", "url": "https://www.nasa.gov/news-release/nasa-confirms-dart-mission-impact-changed-asteroids-motion-in-space/" },
+    { "id": "nasa", "title": "NASA Science: Didymos & Dimorphos", "url": "https://science.nasa.gov/solar-system/asteroids/didymos/" }
+   ]
+  },
+  {
+   "id": "ky26", "name_zh": "小行星 1998 KY26", "name_en": "1998 KY26", "type": "asteroid", "type_zh": "近地小行星 · 快速自转", "tint": "#d4d0c8",
+   "summary_zh": "直径约 11 m · 约 5 分钟自转一圈 · 隼鸟 2 号 2031 年抵达",
+   "sbdb": { "sstr": "1998 KY26", "auto": ["a", "e", "i", "per", "diameter", "rot", "neo", "pha"],
+    "fallback": { "a": 1.22886, "e": 0.20005, "i": 1.4911, "per_d": 497.57, "diameter_km": 0.011, "rot_h": 0.089193, "neo": true, "pha": false, "class": "Apollo" } },
+   "stats": [
+    { "k": "几何反照率", "v": "0.52", "u": "表面很亮，成分少见", "src": "sbdb" }
+   ],
+   "more": [
+    { "k": "早期估计直径", "v": "约为现在的 3 倍（已被修正）", "src": "helsinki" }
+   ],
+   "environment": [
+    { "zh": "2025 年的新观测显示它只有约 11 m 宽、约 5 分 21 秒自转一圈：直径只有早先估计的三分之一，转得也比原来以为的快。", "src": "helsinki" },
+    { "zh": "体积小、转得快，更可能是一整块岩石，但也不排除是靠引力和内聚力维系的碎石堆；几何反照率 0.52，表面很亮。", "src": "helsinki" },
+    { "zh": "隼鸟 2 号扩展任务（Hayabusa2#）计划 2031 年 7 月抵达。", "src": "missions" }
+   ],
+   "sources": [
+    { "id": "sbdb", "title": "JPL Small-Body Database: 1998 KY26（数据引自 Santana-Ros et al. 2025, Nat. Commun. 16, 8275）", "url": "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=1998%20KY26" },
+    { "id": "helsinki", "title": "University of Helsinki: Hayabusa2's target 1998 KY26 is a small, white, fast-rotating rocklet", "url": "https://www.helsinki.fi/en/news/mathematics-and-science/hayabusa2-spacecrafts-target-asteroid-1998-ky26-small-white-fast-rotating-space-rocklet" },
+    { "id": "missions", "title": "JAXA Hayabusa2", "url": "https://www.hayabusa2.jaxa.jp/en/" }
+   ]
+  },
+  {
+   "id": "kamooalewa", "name_zh": "卡莫奥阿莱瓦（2016 HO3）", "name_en": "469219 Kamoʻoalewa", "type": "asteroid", "type_zh": "近地小行星 · 地球准卫星", "tint": "#b07a62",
+   "summary_zh": "地球准卫星 · 直径约 46–58 m · 天问二号采样目标",
+   "sbdb": { "sstr": "469219", "auto": ["a", "e", "i", "per", "rot", "neo", "pha"],
+    "fallback": { "a": 1.00081, "e": 0.102239, "i": 7.8026, "per_d": 365.70, "rot_h": 0.467, "neo": true, "pha": false, "class": "Apollo" } },
+   "stats": [
+    { "k": "直径", "v": "约 46–58 m", "u": "按反照率 0.10–0.16 估算", "src": "sharkey" },
+    { "k": "光谱", "v": "很红，接近阿波罗月壤", "src": "sharkey" }
+   ],
+   "more": [
+    { "k": "准卫星状态", "v": "约 100 年前开始，还将持续约 300 年", "src": "sharkey" }
+   ],
+   "environment": [
+    { "zh": "它绕太阳公转，周期与地球几乎相同（约 365.7 天），从地球看像一颗绕地球打转的“准卫星”。", "src": "sharkey" },
+    { "zh": "光谱很红，与阿波罗 14 号带回的月壤相似，可能是月球被撞击时溅出的碎块；也有研究认为它来自主带，起源仍有争议。", "src": "sharkey" },
+    { "zh": "天问二号 2026 年 7 月抵达，2026-12-05 完成首次采样，计划 2027 年底送样本回地球。", "src": "missions" }
+   ],
+   "sources": [
+    { "id": "sbdb", "title": "JPL Small-Body Database: 469219 Kamoʻoalewa", "url": "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=469219" },
+    { "id": "sharkey", "title": "Sharkey et al. (2021), Lunar-like silicate material forms the Earth quasi-satellite Kamoʻoalewa, Commun. Earth Environ. 2, 231", "url": "https://www.nature.com/articles/s43247-021-00303-7" },
+    { "id": "missions", "title": "SpaceNews: Tianwen-2 arrives at asteroid Kamoʻoalewa", "url": "https://spacenews.com/tianwen-2-arrives-at-asteroid-kamooalewa-first-image-revealed/" }
+   ]
+  },
+  {
+   "id": "trojans", "name_zh": "木星特洛伊小行星", "name_en": "Jupiter Trojans", "type": "group", "type_zh": "小天体群", "tint": "#8f7f6e",
+   "summary_zh": "与木星共轨的小行星群 · 露西号 2027 年起逐个飞掠",
+   "stats": [
+    { "k": "位置", "v": "木星轨道 L4 / L5", "u": "在木星前方和后方各约 60°", "src": "nasa" },
+    { "k": "公转周期", "v": "与木星相同，约 11.9 年", "u": "例：尤里巴特斯 11.92 年", "src": "sbdb" },
+    { "k": "露西号飞掠", "v": "8 颗特洛伊小行星", "u": "另飞掠 3 颗主带小行星", "src": "nasa" }
+   ],
+   "targets": [
+    { "name_zh": "尤里巴特斯 + 卫星奎塔", "name_en": "(3548) Eurybates & Queta", "date": "2027-08-11", "sbdb": "3548", "fallback": { "diameter_km": 63.885 } },
+    { "name_zh": "波吕墨勒 + 卫星", "name_en": "(15094) Polymele", "date": "2027-09-14", "sbdb": "15094", "fallback": { "diameter_km": 21.075 } },
+    { "name_zh": "琉科斯", "name_en": "(11351) Leucus", "date": "2028-04-18", "sbdb": "11351", "fallback": { "diameter_km": 34.155 } },
+    { "name_zh": "俄鲁斯", "name_en": "(21900) Orus", "date": "2028-11-11", "sbdb": "21900", "fallback": { "diameter_km": 50.81 } },
+    { "name_zh": "帕特洛克洛斯 / 墨诺提俄斯双星", "name_en": "(617) Patroclus & Menoetius", "date": "2033-03-03", "sbdb": "617", "fallback": { "diameter_km": 140.362 } }
+   ],
+   "environment": [
+    { "zh": "这些小行星与木星共用一条绕太阳的轨道，聚集在木星前后两个稳定的拉格朗日点附近。", "src": "nasa" },
+    { "zh": "行星形成模型认为它们是形成外行星的原始材料遗存，是 40 多亿年前太阳系诞生时的“时间胶囊”。", "src": "nasa" },
+    { "zh": "露西号 2026-10-28 进入 L4 特洛伊群区域，下一站是 2027 年 8 月的尤里巴特斯。", "src": "missions" }
+   ],
+   "note_zh": "飞掠日期取自 NASA 露西号任务页；本站任务时间线中尤里巴特斯（2027-08-12）和帕特洛克洛斯（2033-03-02）的日期与之相差一天。目标直径为 NEOWISE 等效直径（经 JPL SBDB）。",
+   "sources": [
+    { "id": "nasa", "title": "NASA Science: Lucy mission（目标与飞掠日期）", "url": "https://science.nasa.gov/mission/lucy/" },
+    { "id": "sbdb", "title": "JPL Small-Body Database: 3548 Eurybates 等", "url": "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=3548" },
+    { "id": "missions", "title": "NASA Lucy blog: Lucy reaches Trojan asteroid region (2026-10-28)", "url": "https://science.nasa.gov/blogs/lucy/2026/10/28/nasas-lucy-reaches-trojan-asteroid-region-5-years-after-launch/" }
+   ]
+  },
+  {
+   "id": "arrokoth", "name_zh": "阿罗科斯（486958）", "name_en": "486958 Arrokoth", "type": "tno", "type_zh": "柯伊伯带天体 · 接触双星", "tint": "#a5583c",
+   "summary_zh": "柯伊伯带接触双星 · 约 36 km 长 · 新视野号 2019 年飞掠",
+   "sbdb": { "sstr": "486958", "auto": ["a", "e", "i", "per", "rot", "neo", "pha"],
+    "fallback": { "a": 44.0526, "e": 0.035557, "i": 2.4506, "per_d": 106796, "rot_h": 15.918, "neo": false, "pha": false, "class": "TransNeptunian Object" } },
+   "stats": [
+    { "k": "形状与尺寸", "v": "约 36 × 20 × 10 km", "u": "两个扁平的瓣连在一起", "src": "spencer" },
+    { "k": "颜色", "v": "很红，比冥王星还红", "src": "nasa" }
+   ],
+   "more": [
+    { "k": "发现", "v": "2014-06-26，哈勃望远镜", "src": "nasa" },
+    { "k": "新视野号飞掠", "v": "2019-01-01", "src": "nasa" }
+   ],
+   "environment": [
+    { "zh": "新视野号 2019-01-01 飞掠时发现它是两个瓣连在一起的“压扁雪人”，是第一个被近距离探测的原始接触双星。", "src": "nasa" },
+    { "zh": "人类探测器近距离探测过的最远、最原始的天体，是飞船到访过的最红的外太阳系天体。", "src": "nasa" },
+    { "zh": "远离太阳，形成以来几乎没被加热，保存了 45 亿年前外太阳系的原貌。", "src": "nasa" }
+   ],
+   "sources": [
+    { "id": "sbdb", "title": "JPL Small-Body Database: 486958 Arrokoth", "url": "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=486958" },
+    { "id": "nasa", "title": "NASA Science: Arrokoth (2014 MU69)", "url": "https://science.nasa.gov/solar-system/kuiper-belt/arrokoth-2014-mu69/" },
+    { "id": "spencer", "title": "Spencer et al. (2020), The geology and geophysics of Kuiper Belt object (486958) Arrokoth, Science 367（36 × 20 × 10 km 形状模型）", "url": "https://arxiv.org/abs/2004.00727" }
+   ]
+  },
+  {
+   "id": "kuiper", "name_zh": "柯伊伯带", "name_en": "Kuiper Belt", "type": "region", "type_zh": "区域", "tint": "#5b7aa6",
+   "summary_zh": "海王星轨道外的冰质小天体带 · 约 30–50 AU",
+   "stats": [
+    { "k": "范围", "v": "约 30–50 AU", "u": "内缘始于海王星轨道", "src": "nasa" },
+    { "k": "距地球", "v": "约 29–49 AU 以外", "u": "光要走 4 小时以上", "src": "nasa" },
+    { "k": "天体数量", "v": "数以百万计", "u": "直径超过 100 km 的有数十万个", "src": "nasa" },
+    { "k": "外侧", "v": "散射盘延伸到近 1000 AU", "src": "nasa" }
+   ],
+   "what_zh": "海王星轨道以外一个甜甜圈形状的冰质小天体带，冥王星和阿罗科斯都在其中。",
+   "why_zh": "柯伊伯带天体自形成以来很少被加热，是太阳系形成时留下的冰冻样本。新视野号飞掠冥王星和阿罗科斯后，仍在这里测量尘埃和日球层。",
+   "environment": [
+    { "zh": "不要和更远的奥尔特云混淆：奥尔特云是包围整个太阳系的球状彗星库。", "src": "nasa" }
+   ],
+   "sources": [
+    { "id": "nasa", "title": "NASA Science: Kuiper Belt Facts", "url": "https://science.nasa.gov/solar-system/kuiper-belt/facts/" }
+   ]
+  },
+  {
+   "id": "heliosphere", "name_zh": "日球层与星际空间", "name_en": "Heliosphere & interstellar space", "type": "region", "type_zh": "区域", "tint": "#3f6fb0",
+   "summary_zh": "太阳风吹出的“气泡” · 日球层顶约 120 AU",
+   "stats": [
+    { "k": "日球层顶", "v": "约 120 AU", "u": "旅行者 2 号在 119 AU 处穿过", "src": "stone" },
+    { "k": "终端激波", "v": "84–94 AU", "u": "旅行者 1 号 94 AU（2004-12），2 号 84 AU（2007-08）", "src": "vim" },
+    { "k": "旅行者 1 号进入星际空间", "v": "2012-08-25", "u": "第一个进入星际空间的人造物体", "src": "vim" },
+    { "k": "旅行者 2 号进入星际空间", "v": "2018-11-05", "src": "stone" }
+   ],
+   "what_zh": "太阳风在周围星际介质中吹出的巨大“气泡”。太阳风先在终端激波处减速，再在日球层顶与星际介质相遇；日球层顶之外就是星际空间。",
+   "why_zh": "旅行者 1、2 号先后进入星际空间，直接测量那里的等离子体、磁场和宇宙线；它们离开了日球层，但还远未离开太阳系（奥尔特云约从 1000 AU 开始）。",
+   "environment": [
+    { "zh": "越过日球层顶时，旅行者 2 号测到来自日球层内的低能离子骤降、来自银河系的宇宙线同时骤增。", "src": "stone" },
+    { "zh": "日球层顶会随太阳活动伸缩，两艘旅行者号穿越时的距离不同。", "src": "v2jpl" }
+   ],
+   "sources": [
+    { "id": "stone", "title": "Stone et al. (2019), Cosmic ray measurements from Voyager 2 as it crossed into interstellar space, Nature Astronomy 3", "url": "https://www.nature.com/articles/s41550-019-0928-3" },
+    { "id": "vim", "title": "NASA Science: Voyager Interstellar Mission", "url": "https://science.nasa.gov/mission/voyager/interstellar-mission/" },
+    { "id": "v2jpl", "title": "NASA/JPL: Voyager 2 Illuminates Boundary of Interstellar Space", "url": "https://www.jpl.nasa.gov/news/voyager-2-illuminates-boundary-of-interstellar-space/" }
+   ]
+  },
+  {
+   "id": "sel1", "name_zh": "日地 L1 点", "name_en": "Sun–Earth L1", "type": "region", "type_zh": "拉格朗日点", "tint": "#e0b252",
+   "summary_zh": "地球向阳方向约 150 万公里 · 晕轨道周期约 6 个月",
+   "stats": [
+    { "k": "距地球", "v": "约 150 万公里", "u": "朝太阳方向，约为地月距离的 4 倍", "src": "soho" },
+    { "k": "典型轨道", "v": "晕轨道，周期约 6 个月", "u": "SOHO 每约半年绕 L1 一圈", "src": "esa" },
+    { "k": "稳定性", "v": "不稳定", "u": "约 23 天的时间尺度上漂离，需定期轨控", "src": "lagrange" }
+   ],
+   "what_zh": "太阳与地球连线上、地球向阳一侧的引力平衡点。航天器在这里绕 L1 运行，与地球同步绕太阳公转。",
+   "why_zh": "这里可以不间断地看太阳，因此成为 SOHO、ACE、风号、DSCOVR、太阳神 L1、IMAP、SWFO-L1 等太阳、太阳风与空间天气观测台的聚集地。",
+   "sources": [
+    { "id": "soho", "title": "NASA/ESA SOHO: SOHO's Orbit", "url": "https://soho.nascom.nasa.gov/about/orbit.html" },
+    { "id": "esa", "title": "ESA: SOHO operations", "url": "https://www.esa.int/articles/about-us/directorates/operations/soho-operations" },
+    { "id": "lagrange", "title": "NASA Science: What is a Lagrange Point?", "url": "https://science.nasa.gov/resource/what-is-a-lagrange-point/" }
+   ]
+  },
+  {
+   "id": "sel2", "name_zh": "日地 L2 点", "name_en": "Sun–Earth L2", "type": "region", "type_zh": "拉格朗日点", "tint": "#7a6fd0",
+   "summary_zh": "地球背阳方向约 150 万公里 · 韦布绕 L2 一圈约 6 个月",
+   "stats": [
+    { "k": "距地球", "v": "约 150 万公里", "u": "背向太阳一侧", "src": "webb" },
+    { "k": "典型轨道", "v": "晕轨道，周期约 6 个月", "u": "韦布绕 L2 一圈约 6 个月", "src": "webb" },
+    { "k": "稳定性", "v": "不稳定", "u": "约 23 天的时间尺度上漂离，需定期轨控", "src": "lagrange" }
+   ],
+   "what_zh": "太阳与地球连线上、地球背阳一侧的引力平衡点。航天器绕 L2 运行，不是静止停在 L2 上。",
+   "why_zh": "太阳、地球和月球始终在同一方向，望远镜可以用一面遮阳板把三者的光和热都挡住，同时离地球足够近便于通信，因此是韦布、欧几里得、罗曼等天文望远镜的首选位置。",
+   "environment": [
+    { "zh": "韦布从发射到抵达 L2 附近的轨道起点约用了 30 天，只需很少推力就能维持轨道。", "src": "webb" }
+   ],
+   "sources": [
+    { "id": "webb", "title": "NASA Science: Webb Orbit", "url": "https://science.nasa.gov/mission/webb/orbit/" },
+    { "id": "lagrange", "title": "NASA Science: What is a Lagrange Point?", "url": "https://science.nasa.gov/resource/what-is-a-lagrange-point/" }
+   ]
+  },
+  {
+   "id": "eml2", "name_zh": "地月 L2 点", "name_en": "Earth–Moon L2", "type": "region", "type_zh": "拉格朗日点", "tint": "#9aa8c0",
+   "summary_zh": "月球背面上空约 6.5 万公里 · 晕轨道周期约 14 天",
+   "stats": [
+    { "k": "距月球", "v": "约 6.5 万公里", "u": "月球背面上空", "src": "cnsa" },
+    { "k": "距地球", "v": "约 45 万公里", "u": "地月距离 38.44 万 km + 约 6.5 万 km", "src": "cnsa" },
+    { "k": "典型轨道", "v": "晕轨道，周期约 14 天", "u": "从地球看像月球的“光环”", "src": "cnsa" }
+   ],
+   "what_zh": "地球与月球连线上、月球背面一侧的引力平衡点。鹊桥中继星 2018-06-14 进入这里的晕轨道。",
+   "why_zh": "月球背面永远背对地球，着陆器无法直接与地面通信；在 L2 晕轨道上的中继星可以同时看到月背和地球，为嫦娥四号提供中继。",
+   "environment": [
+    { "zh": "晕轨道是一条三维不规则曲线；地月引力相互平衡，中继星长期停留只需很少的燃料。", "src": "cnsa" }
+   ],
+   "sources": [
+    { "id": "cnsa", "title": "CNSA: Relay satellite for Chang'e-4 lunar probe enters planned orbit", "url": "https://www.cnsa.gov.cn/english/n6465652/n6465653/c6801923/content.html" }
+   ]
+  }
+ ]
+}
