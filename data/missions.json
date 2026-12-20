@@ -478,8 +478,8 @@
      "zh": "进入木星轨道"
     },
     {
-     "date": "2034-12",
-     "zh": "进入木卫三轨道"
+     "date": "2034-10-31",
+     "zh": "进入木卫三轨道（计划）"
     }
    ],
    "wiki": "Jupiter Icy Moons Explorer",
@@ -497,6 +497,10 @@
     {
      "title": "ESA — Juice factsheet（发射质量）",
      "url": "https://www.esa.int/Science_Exploration/Space_Science/Juice/Juice_factsheet"
+    },
+    {
+     "title": "JUICE Mission: Post-Launch overview (2026), Space Sci. Rev. 222:85（2034-10-31 进入木卫三轨道）",
+     "url": "https://doi.org/10.1007/s11214-026-01336-0"
     }
    ]
   },
