@@ -126,7 +126,7 @@ Fields you'll usually touch:
 | `status` | `active` (运行中) · `extended` (扩展任务) · `uncertain` (状态存疑) |
 | `status_note_zh` | why the status is uncertain / recent events (shown as a note) |
 | `phase_zh` | current mission phase (one line) |
-| `timeline` | `[{ "date": "YYYY-MM-DD", "zh": "…" }]`; dates after `asOf` render as 计划 (planned) |
+| `timeline` | `[{ "date": "YYYY-MM-DD", "zh": "…" }]`; dates after `asOf` render as 计划 (planned). Dates are UTC, except CNSA/CAS missions, which use the official Beijing-time date; the detail view labels this (日期为 UTC / 日期为北京时间) |
 | `sources` | `[{ "title", "url" }]` links shown in the detail view |
 | `horizons_id` | Horizons spacecraft ID (e.g. `"-31"`); `null` → use `estimate` |
 | `estimate` | `{ "body": "mars" \| "moon" \| "L1" \| "L2" \| "kamooalewa" …, "side": "farside" \| "orbit" \| "L2", "altitude_km", "note_zh" }` |
