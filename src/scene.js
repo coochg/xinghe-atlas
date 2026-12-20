@@ -109,6 +109,7 @@ export class SpaceScene {
     this.handlers = handlers;
     this.view = 'solar';
     this.probeObjs = new Map();     // id -> { solar: sprite|null, earth: sprite|null, mission }
+    this.bodyObjs = [];             // tappable bodies: { id (card id), obj, view, r (world radius, 0 = point) }
     this.labels = [];
     this.showLabels = true;
     this.selected = null;
@@ -173,6 +174,12 @@ export class SpaceScene {
     return o;
   }
 
+  // A tappable body (opens its info card); its label is picked like a probe label.
+  addBody(id, obj, view, r, label) {
+    this.bodyObjs.push({ id, obj, view, r });
+    if (label) label.userData.body = id;
+  }
+
   makeProbeSprite(m, est) {
     const col = est ? 0xffc26b : 0x57ffda;
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: est ? estTex : probeTex, transparent: true, depthTest: false, sizeAttenuation: false }));
@@ -193,7 +200,7 @@ export class SpaceScene {
     G.add(sun);
     this.sunGlow = corona();
     sun.add(this.sunGlow);
-    this.addLabel(sun, '太阳', 'planet sun');
+    this.addBody('sun', sun, 'solar', 4.45, this.addLabel(sun, '太阳', 'planet sun'));
 
     // ecliptic grid rings
     for (const au of [5, 10, 30, 50, 100, 150]) {
@@ -223,6 +230,7 @@ export class SpaceScene {
         ring.rotation.x = Math.PI / 2 - 0.47; mesh.add(ring);
       }
       this.planetLabels[key] = this.addLabel(mesh, p.zh, 'planet');
+      this.addBody(key, mesh, 'solar', p.r * 2.55, this.planetLabels[key]);
       // orbit with brightness fading behind the planet
       const pts = orbitPoints(ELEMENTS[key]);
       let best = 0, bd = Infinity;
@@ -236,7 +244,7 @@ export class SpaceScene {
     for (const [key, s] of Object.entries(d.small || {})) {
       const o = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xb0b0b0, transparent: true, sizeAttenuation: false, depthWrite: false }));
       o.scale.setScalar(0.012); o.position.copy(mapAU(s.helio)); G.add(o);
-      this.addLabel(o, s.name_zh, 'small');
+      this.addBody(s.body ?? key, o, 'solar', 0, this.addLabel(o, s.name_zh, 'small'));
       if (s.trail?.length) { const t = fadingLine(s.trail.map(mapAU), 0xa6b5ce, 0.18, 0.0); t.userData.trail = true; G.add(t); }
     }
 
@@ -272,7 +280,10 @@ export class SpaceScene {
       G.add(cl);
       const anchor = new THREE.Object3D(); anchor.position.copy(pm.position); G.add(anchor);
       const txt = `<b>${PLANETS[k].zh}</b><span>${list.length}</span>`;
-      const lb = this.addLabel(anchor, txt, 'cluster', () => (k === 'earth' ? this.handlers.onView('earth') : this.flyTo(pm.position, Math.max(R * 3.7, this.fitDist(R * 1.3)))), true);
+      const lb = this.addLabel(anchor, txt, 'cluster', () => {
+        if (k === 'earth') this.handlers.onView('earth'); else this.flyTo(pm.position, Math.max(R * 3.7, this.fitDist(R * 1.3)));
+        this.handlers.onCluster?.(k);
+      }, true);
       lb.element.title = `${PLANETS[k].zh}附近 ${list.length} 个探测器`;
       lb.userData.cluster = { pos: pm.position, R }; lb.userData.replaces = this.planetLabels[k];
       this.clusterLabels.push(lb);
@@ -309,15 +320,16 @@ export class SpaceScene {
     G.add(earth); this.emEarth = earth;
     const atm = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0x4aa0ff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.7 }));
     atm.scale.setScalar(48); earth.add(atm);
-    this.addLabel(earth, '地球', 'planet');
+    this.addBody('earth', earth, 'earth', 10, this.addLabel(earth, '地球', 'planet'));
     const arrowEnd = new THREE.Object3D(); arrowEnd.position.copy(sunDir.clone().multiplyScalar(175)); G.add(arrowEnd);
     G.add(fadingLine([new THREE.Vector3(), sunDir.clone().multiplyScalar(175)], 0xffcf6b, 0.6, 0.0));
     this.addLabel(arrowEnd, '→ 太阳方向', 'dir');
     // L1 / L2 markers (1.5 million km along the Sun line)
-    for (const [nm, sign, grp] of [['日地 L1', 1, '日地L1'], ['日地 L2', -1, '日地L2']]) {
+    for (const [nm, sign, grp, card] of [['日地 L1', 1, '日地L1', 'sel1'], ['日地 L2', -1, '日地L2', 'sel2']]) {
       const o = new THREE.Object3D(); o.position.copy(sunDir.clone().multiplyScalar(sign * KM_SCALE * Math.sqrt(1.5e6))); G.add(o);
+      this.addBody(card, o, 'earth', 0);
       const n = d.missions.filter((m) => m.group === grp).length;
-      const lb = this.addLabel(o, `<b>${nm}</b><span>${n}</span>`, 'cluster', () => this.flyTo(o.position, 75), true);
+      const lb = this.addLabel(o, `<b>${nm}</b><span>${n}</span>`, 'cluster', () => { this.flyTo(o.position, 75); this.handlers.onCluster?.(card); }, true);
       lb.userData.cluster = { pos: o.position, R: 22 };
     }
     // distance rings
@@ -334,6 +346,7 @@ export class SpaceScene {
     const moon = globe('moon', 2.35, sunDir, 0xd8dfed);
     moon.position.copy(moonPos); G.add(moon); this.emMoon = moon;
     const moonLbl = this.addLabel(moon, '月球', 'planet');
+    this.addBody('moon', moon, 'earth', 2.35, moonLbl);
     if (d.moonOrbit?.length) G.add(fadingLine(d.moonOrbit.map(mapKM), 0x9aa8c0, 0.7, 0.05, true));
 
     // probes
@@ -348,7 +361,8 @@ export class SpaceScene {
     for (let j = 0; j <= 96; j++) { const a = (j / 96) * Math.PI * 2; ringPts.push(moonPos.clone().add(new THREE.Vector3(Math.cos(a) * RR, 0, Math.sin(a) * RR))); }
     G.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(ringPts), new THREE.LineBasicMaterial({ color: 0x74efd4, transparent: true, opacity: 0.12 })));
     const ma = new THREE.Object3D(); ma.position.copy(moonPos); G.add(ma);
-    const mc = this.addLabel(ma, `<b>月球</b><span>${lunar.length}</span>`, 'cluster', () => this.flyTo(moonPos, RR * 3.2), true);
+    const mc = this.addLabel(ma, `<b>月球</b><span>${lunar.length}</span>`, 'cluster', () => { this.flyTo(moonPos, RR * 3.2); this.handlers.onCluster?.('moon'); }, true);
+    this.emMoonRingR = RR;
     mc.userData.cluster = { pos: moonPos, R: RR * 1.3 }; mc.userData.replaces = moonLbl;
     for (const m of d.missions.filter((x) => x.system === 'earth')) {
       const p = mapKM(m.position.geo);
@@ -421,7 +435,37 @@ export class SpaceScene {
       const d = Math.hypot((v.x + 1) / 2 * innerWidth + s.userData.ox - x, (1 - v.y) / 2 * innerHeight + s.userData.oy - y);
       if (d < bd) { bd = d; best = rec.mission.id; }
     }
-    return best;
+    // A probe glyph right under the finger wins; otherwise a body disc (or point marker) under it.
+    if (best && bd < radius * 0.5) return best;
+    const pxw = 2 * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) / innerHeight;
+    const wp = new THREE.Vector3();
+    let body = null, bb = Infinity;
+    for (const b of this.bodyObjs) {
+      if (b.view !== this.view) continue;
+      b.obj.getWorldPosition(wp);
+      const rpx = b.r ? b.r / (pxw * this.camera.position.distanceTo(wp)) : 0;
+      wp.project(this.camera);
+      if (wp.z > 1) continue;
+      const d = Math.hypot((wp.x + 1) / 2 * innerWidth - x, (1 - wp.y) / 2 * innerHeight - y) - rpx;
+      if (d < Math.max(6, radius * (rpx ? 0.4 : 0.8)) && d < bb) { bb = d; body = 'body:' + b.id; }
+    }
+    return body ?? best;
+  }
+
+  // Fly to the body a card describes (switching view if needed). Unknown ids (regions, moons not drawn) do nothing.
+  focusBody(id) {
+    const cands = this.bodyObjs.filter((b) => b.id === id);
+    const b = cands.find((c) => c.view === this.view) ?? cands[0];
+    if (!b) return false;
+    if (b.view !== this.view) this.handlers.onView(b.view, true);
+    const pos = b.obj.getWorldPosition(new THREE.Vector3());
+    let dist;
+    if (b.view === 'earth') dist = id === 'moon' ? (this.emMoonRingR ?? 8) * 3.2 : id === 'earth' ? 60 : 75;
+    else if (id === 'sun') dist = 46;
+    else if (b.r) { const cl = this.clusterLabels.find((l) => l.userData.cluster.pos === b.obj.position); dist = cl ? Math.max(cl.userData.cluster.R * 3.7, this.fitDist(cl.userData.cluster.R * 1.3)) : Math.max(b.r * 9, 6); }
+    else dist = 14;
+    this.flyTo(pos, dist);
+    return true;
   }
 
   // Keep the scene centred in the area not covered by side panels (desktop).
@@ -759,6 +803,7 @@ export class SpaceScene {
       if (Math.abs(ud.sy-py) >= .75) py = Math.round(ud.sy);
       if (px !== ud.px || py !== ud.py) { ud.px = px; ud.py = py; a.l.element.style.transform = `translate3d(${px}px,${py}px,0)`; }
       if (a.id) rects.set(a.id, {left:px, top:py, right:px+w, bottom:py+h});
+      else if (ud.body) rects.set('body:' + ud.body, {left:px, top:py, right:px+w, bottom:py+h});
     }
     // Labels that left the view entirely are hidden at once (no fade-in pending).
     for (const l of this.labels) if (l.userData.on && l.userData.want === false) { l.userData.on = false; l.userData.dir = undefined; l.element.classList.add('hidden'); }

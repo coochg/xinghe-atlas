@@ -50,7 +50,7 @@
       <div class="sheet-title"><svg><use href="#sat"/></svg>探测器列表<b id="count"></b><button class="icon-btn" id="closeSheet" aria-label="关闭列表"><svg><use href="#cross"/></svg></button></div>
     </div>
     <div class="panel-head">
-      <label class="search"><svg><use href="#find"/></svg><input id="search" type="search" placeholder="搜索探测器、机构或目标" aria-label="搜索探测器、机构或目标" autocomplete="off" /></label>
+      <label class="search"><svg><use href="#find"/></svg><input id="search" type="search" placeholder="搜索探测器、机构、目标或天体" aria-label="搜索探测器、机构、目标或天体" autocomplete="off" /></label>
       <div class="filters">
         <select id="fTarget" aria-label="目标"></select>
         <select id="fAgency" aria-label="机构"></select>
@@ -93,6 +93,7 @@
     <button class="icon-btn glass" id="mMoreBtn" aria-label="显示选项" aria-expanded="false" title="显示选项"><svg><use href="#sliders"/></svg></button>
   </nav>
   <div class="tex-progress glass" id="texProgress" role="status" aria-live="polite"><span class="bar"><i></i></span><span class="txt">载入星图贴图…</span></div>
+  <button class="body-pill glass" id="bodyPill" hidden></button>
   <div class="tooltip" id="tooltip"></div>
   <div class="loader" id="loader"><div class="ring"></div><div>正在载入星历…</div></div>
   <script type="module" src="/src/main.js"></script>

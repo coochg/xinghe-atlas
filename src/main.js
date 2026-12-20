@@ -6,7 +6,7 @@ const GROUP_ORDER = ['太阳', '水星', '金星', '日地L1', '日地L2', '月�
 const $ = (s) => document.querySelector(s);
 const isMobile = () => innerWidth <= 820;
 const state = { q: '', group: null, agency: null, status: null, selected: null };
-let data, images = {}, scene, byId;
+let data, images = {}, scene, byId, bodyById = new Map();
 // Planet/sky maps go first: list thumbnails only start loading once they are in (or after 6 s at most).
 let thumbsOn = false;
 Promise.race([texturesReady, new Promise((r) => setTimeout(r, 6000))]).then(() => {
@@ -50,6 +50,7 @@ async function boot() {
   data = await (await fetch('./data/spacecraft.json', { cache: 'no-cache' })).json();
   try { images = await (await fetch('./data/images.json', { cache: 'no-cache' })).json(); } catch { images = {}; }
   byId = new Map(data.missions.map((m) => [m.id, m]));
+  bodyById = new Map((data.bodyInfo?.bodies ?? []).map((b) => [b.id, b]));
 
   const nEst = data.missions.filter((m) => m.position.method !== 'horizons').length;
   $('#stamp').innerHTML = `数据截至 <b>${esc(data.asOf)}</b> <span>UTC</span>`;
@@ -58,14 +59,15 @@ async function boot() {
 
   scene = new SpaceScene($('#stage'), $('#labels'), data, {
     onSelect: (id) => select(id),
+    onCluster: (k) => showBodyPill(k),
     onView: (v, fromSelect) => { if (!fromSelect) select(null); setView(v, fromSelect); },
     onHover: (id, px) => showTooltip(id, px),
-    onInteract: () => toggleMore(false),
+    onInteract: () => { toggleMore(false); },
     onAutoRotate: (on) => { $('#tRotate').checked = on; },
   });
   $('#tRotate').checked = scene.autoRotateWanted;
   updateInsets();
-  window.atlas = { scene, data }; // debug / automated checks
+  window.atlas = { scene, data, select }; // debug / automated checks
   buildFilters();
   renderList();
   bindUI();
@@ -112,10 +114,31 @@ function statusBadges(m) {
   return h;
 }
 
+// Search also finds body cards (天体资料卡); they are listed above the probes.
+function matchingBodies() {
+  if (!state.q) return [];
+  const q = state.q.toLowerCase();
+  return [...bodyById.values()].filter((b) => [b.id, b.name_zh, b.name_en, b.type_zh].join(' ').toLowerCase().includes(q));
+}
+
 function renderList() {
   const list = data.missions.filter(matches);
   const groups = GROUP_ORDER.filter((g) => list.some((m) => m.group === g));
   let html = '';
+  const bodies = matchingBodies();
+  if (bodies.length) {
+    html += `<li class="group-h">天体资料 <span>${bodies.length}</span></li>`;
+    for (const b of bodies) {
+      const id = 'body:' + b.id;
+      html += `<li data-id="${id}" class="body-row ${id === state.selected ? 'sel' : ''}" role="button" tabindex="0" title="${esc(b.name_en)}">
+        <span class="thumb">${orb(b, 'mini')}</span>
+        <span class="nm">${esc(b.name_zh)}</span>
+        <span class="dist">${probesAt(b.id).length} 个探测器</span>
+        <span class="meta">${esc(b.type_zh)}</span>
+        <span class="badges"><span class="badge b-body">资料卡</span></span>
+      </li>`;
+    }
+  }
   for (const g of groups) {
     const items = list.filter((m) => m.group === g).sort((a, b) => a.position.dist_earth_km - b.position.dist_earth_km);
     html += `<li class="group-h">${esc(g)} <span>${items.length}</span></li>`;
@@ -132,7 +155,7 @@ function renderList() {
       </li>`;
     }
   }
-  $('#probeList').innerHTML = html || '<li class="empty">没有匹配的探测器</li>';
+  $('#probeList').innerHTML = html || '<li class="empty">没有匹配的探测器或天体</li>';
   $('#probeList').scrollTop = 0;
   $('#count').textContent = list.length === data.missions.length ? list.length : `${list.length} / ${data.missions.length}`;
   $('#mobileListBtn b').textContent = list.length;
@@ -189,8 +212,8 @@ function renderDetail(m) {
       <div class="stats">
         <div class="stat"><div class="k">机构</div><div class="v">${esc(m.agency_full_zh ?? m.agency.join(' / '))}</div></div>
         <div class="stat"><div class="k">发射日期</div><div class="v mono">${esc(m.launch_date)}</div></div>
-        <div class="stat"><div class="k">目标</div><div class="v">${esc(m.target_zh)}</div></div>
         <div class="stat"><div class="k">发射质量</div>${massStat(m)}</div>
+        <div class="stat wide"><div class="k">目标</div><div class="v">${esc(m.target_zh)}</div>${targetLinks(m)}</div>
         <div class="stat wide"><div class="k">位置来源</div><div class="v">${posSrc}</div></div>
         <div class="stat wide"><div class="k">当前阶段</div><div class="v">${esc(m.phase_zh)}</div></div>
       </div>
@@ -208,14 +231,129 @@ function renderDetail(m) {
   $('#detailBody').scrollTop = 0;
 }
 
+// ---------- body info cards (天体资料卡) ----------
+const targetsOf = (m) => [m.target_body ?? []].flat();
+const probesAt = (bodyId) => data.missions.filter((m) => targetsOf(m).includes(bodyId));
+// Where the map should fly for a card that has no marker of its own.
+const FOCUS = { phobos: 'mars', europa: 'jupiter', ganymede: 'jupiter', eml2: 'moon', kuiper: 'arrokoth', heliosphere: 'voyager-1' };
+const KIND_ZH = { none: '无大气', exosphere: '外逸层（近乎真空）', thin: '稀薄大气', thick: '浓密大气', giant: '无固体表面', star: '恒星大气' };
+const CLASS_ZH = { 'Apollo': '阿波罗型近地小行星', 'Aten': '阿登型近地小行星', 'Main-belt Asteroid': '主带小行星', 'TransNeptunian Object': '海王星外天体', 'Jupiter Trojan': '木星特洛伊小行星' };
+
+function orb(b, size = '') {
+  const tex = b.swatch ? `background-image:url(./textures/${esc(b.swatch)}.webp);` : '';
+  const tint = b.tint ? `--tint:${esc(b.tint)};` : '';
+  return `<span class="orb ${size} ${b.type === 'region' ? 'region' : ''} ${b.swatch ? 'tex' : ''} ${b.swatch && b.tint ? 'tinted' : ''} t-${b.type}" style="${tex}${tint}" aria-hidden="true"></span>`;
+}
+
+const round = (v, d) => (+v.toFixed(d)).toLocaleString('en-US', { maximumFractionDigits: d });
+function fmtPeriod(d) { return d >= 1000 ? [`${round(d / 365.25, 2)} 年`, `${round(d, 0)} 天`] : [`${round(d, 1)} 天`, `${round(d / 365.25, 2)} 年`]; }
+function fmtSize(km) { return km >= 1 ? `${round(km, km >= 100 ? 0 : 1)} km` : `约 ${round(km * 1000, 0)} m`; }
+function fmtRot(h) { return h >= 1 ? [`${round(h, 2)} 小时`, h >= 48 ? `约 ${round(h / 24, 1)} 天` : ''] : [`${round(h * 60, 1)} 分钟`, `${round(h * 3600, 0)} 秒`]; }
+function jdToDate(jd) { return new Date((jd - 2440587.5) * 864e5).toISOString().slice(0, 10); }
+
+// Stats built from the JPL SBDB values sync.mjs merged in (or the card's fallback values).
+function sbdbStats(b) {
+  const s = b.sbdb; if (!s) return { key: [], more: [] };
+  const v = s.values, auto = new Set(s.auto), hasHandSize = (b.stats ?? []).some((x) => /直径|尺寸/.test(x.k));
+  const st = (k, val, u, f) => ({ k, v: val, u, src: 'sbdb', auto: auto.has(f) });
+  const key = [], more = [];
+  if (v.diameter_km != null && !hasHandSize) key.push(st('直径', fmtSize(v.diameter_km), '等效直径', 'diameter'));
+  if (v.rot_h != null) { const [a, u] = fmtRot(v.rot_h); key.push(st('自转周期', a, u, 'rot')); }
+  if (v.per_d != null) { const [a, u] = fmtPeriod(v.per_d); key.push(st('公转周期', a, u, 'per')); }
+  if (v.i != null) key.push(st('轨道倾角（对黄道）', `${round(v.i, 2)}°`, '', 'i'));
+  if (v.neo != null) key.push(st('近地 / 潜在威胁', `${v.neo ? '是' : '否'} / ${v.pha ? '是' : '否'}`, v.pha ? '潜在威胁小行星（PHA）' : v.neo ? '近地天体（NEO）' : '', 'pha'));
+  if (v.a != null) more.push(st('轨道半长轴', `${round(v.a, 3)} AU`, '', 'a'));
+  if (v.e != null) more.push(st('轨道偏心率', round(v.e, 3), '', 'e'));
+  if (v.class) more.push({ k: '轨道类型', v: CLASS_ZH[v.class] ?? v.class, src: 'sbdb' });
+  if (v.epoch_jd) more.push({ k: '轨道根数历元', v: jdToDate(v.epoch_jd), src: 'sbdb' });
+  return { key, more };
+}
+
+function srcRef(b, x) {
+  const i = (b.sources ?? []).findIndex((s) => s.id === x?.src);
+  return i < 0 ? '' : `<sup><a href="#src-${esc(b.id)}-${i + 1}" data-src="${i + 1}" title="${esc(b.sources[i].title)}">[${i + 1}]</a></sup>`;
+}
+function statHTML(b, x, wide = false) {
+  const tag = x.auto ? `<span class="tag" title="由 JPL SBDB 自动更新${b.sbdb?.fetchedAt ? '（' + esc(b.sbdb.fetchedAt.slice(0, 10)) + '）' : ''}">SBDB</span>` : '';
+  return `<div class="stat${wide || String(x.v).length > 11 || (x.u ?? '').length > 15 ? ' wide' : ''}"><div class="k">${esc(x.k)}${srcRef(b, x)}${tag}</div><div class="v">${esc(x.v)}</div>${x.u ? `<div class="u">${esc(x.u)}</div>` : ''}</div>`;
+}
+const kvHTML = (b, x) => `<div class="kv"><span>${esc(x.k)}${srcRef(b, x)}${x.auto ? '<span class="tag">SBDB</span>' : ''}</span><b>${esc(x.v)}</b></div>`;
+
+function renderBody(b) {
+  const auto = sbdbStats(b);
+  const stats = [...(b.stats ?? []), ...auto.key];
+  const more = [...(b.more ?? []), ...auto.more];
+  const probes = probesAt(b.id).sort((x, y) => (targetsOf(x)[0] === b.id ? 0 : 1) - (targetsOf(y)[0] === b.id ? 0 : 1) || x.position.dist_earth_km - y.position.dist_earth_km);
+  const env = (b.environment ?? []).map((e) => `<li>${esc(e.zh)}${srcRef(b, e)}</li>`).join('');
+  const today = data.asOf;
+  const parent = b.parent && bodyById.get(b.parent);
+  const isRegion = b.type === 'region';
+  $('#detail').setAttribute('aria-label', '天体资料卡');
+  $('#detailBody').innerHTML = `
+    <div class="hero body-hero"><div class="d-grip" aria-hidden="true"><span></span></div>${orb(b, 'big')}</div>
+    <div class="d-head">
+      <h2>${esc(b.name_zh)}</h2>
+      <div class="en">${esc(b.name_en)}</div>
+      <div class="badges"><span class="badge b-body">${esc(b.type_zh)}</span>${parent ? ` <button class="badge agency link-badge" data-body="${esc(parent.id)}">绕 ${esc(parent.name_zh)} 运行 ›</button>` : ''}${b.sbdb?.values?.pha && !b.type_zh.includes('潜在威胁') ? ' <span class="badge b-uncertain">潜在威胁</span>' : ''}</div>
+    </div>
+    ${isRegion ? `<div class="d-sec"><h3>这是哪里</h3><p>${esc(b.what_zh ?? '')}</p></div>` : ''}
+    <div class="d-sec">
+      <h3>${isRegion ? '位置与轨道' : '主要参数'} <small>${b.sbdb?.method === 'sbdb' ? 'SBDB ' + esc((b.sbdb.fetchedAt ?? '').slice(0, 10)) : ''}</small></h3>
+      <div class="stats">${stats.map((x) => statHTML(b, x)).join('')}</div>
+      ${b.targets ? `<div class="kvs targets">${b.targets.map((t) => {
+        const d = t.sbdbData?.values?.diameter_km;
+        return `<div class="kv"><span>${esc(t.name_zh)}<small>${esc(t.name_en)}${d ? ' · 约 ' + round(d, 0) + ' km' : ''}</small></span><b class="${t.date > today ? 'future' : ''}">${esc(t.date)}${t.date > today ? ' · 计划' : ''}</b></div>`;
+      }).join('')}</div>` : ''}
+      ${b.note_zh ? `<div class="note" style="margin-top:12px">${esc(b.note_zh)}</div>` : ''}
+    </div>
+    ${b.atmosphere ? `<div class="d-sec"><h3>大气 <small>${esc(KIND_ZH[b.atmosphere.kind] ?? '')}</small></h3><p>${esc(b.atmosphere.zh)}${srcRef(b, b.atmosphere)}</p></div>` : ''}
+    ${isRegion && b.why_zh ? `<div class="d-sec"><h3>为什么去这里</h3><p>${esc(b.why_zh)}</p></div>` : ''}
+    ${env ? `<div class="d-sec"><h3>环境特点</h3><ul class="env">${env}</ul></div>` : ''}
+    ${(b.sections ?? []).map((sec) => `<div class="d-sec"><h3>${esc(sec.h)}</h3><div class="kvs orbits">${sec.items.map((it) => `<div class="orbit-item"><b>${esc(it.k)}</b>${srcRef(b, it)}<p>${esc(it.zh)}</p>${it.body && bodyById.has(it.body) ? `<button class="link-btn" data-body="${esc(it.body)}">${esc(bodyById.get(it.body).name_zh)} 资料卡 ›</button>` : ''}</div>`).join('')}</div></div>`).join('')}
+    ${more.length ? `<div class="d-sec"><details class="more"><summary>更多参数 <span>${more.length}</span></summary><div class="kvs">${more.map((x) => kvHTML(b, x)).join('')}</div></details></div>` : ''}
+    <div class="d-sec"><h3>在这里工作的探测器 <small>${probes.length}</small></h3>
+      ${probes.length ? `<ul class="plist">${probes.map((m) => `<li><button data-probe="${esc(m.id)}"><span class="nm">${esc(m.name_zh)}</span><span class="meta">${esc(m.agency.join(' / '))} · ${esc(m.target_zh)}</span><span class="badges">${statusBadges(m)}</span></button></li>`).join('')}</ul>`
+        : `<p class="dim">${b.id === 'earth' ? '本站只收录深空与月球探测器；绕地卫星不在其列。地球附近的日地 L1、L2 点见对应资料卡。' : '本站目前没有收录在这里工作的探测器。'}</p>${b.id === 'earth' ? `<div class="link-row"><button class="link-btn" data-body="sel1">日地 L1 点 ›</button><button class="link-btn" data-body="sel2">日地 L2 点 ›</button><button class="link-btn" data-body="moon">月球 ›</button></div>` : ''}`}
+    </div>
+    <div class="d-sec sources"><h3>资料来源</h3>
+      <ol class="srcs">${(b.sources ?? []).map((s, i) => `<li id="src-${esc(b.id)}-${i + 1}"><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a></li>`).join('')}</ol>
+      ${b.sbdb ? `<div class="credit">标 SBDB 的数值由同步脚本从 JPL 小天体数据库自动获取${b.sbdb.fetchedAt ? `（${esc(b.sbdb.fetchedAt.slice(0, 10))}）` : '（当前为离线备用值）'}；其余为人工录入，资料核对于 ${esc(data.bodyInfo.reviewedAt ?? '')}。</div>` : `<div class="credit">数值为人工录入，每项右上角的编号对应上面的来源；资料核对于 ${esc(data.bodyInfo.reviewedAt ?? '')}。</div>`}
+    </div>`;
+  $('#detailBody').scrollTop = 0;
+}
+
+// Probe detail: 目标 links to the body card(s) with a one-line summary.
+function targetLinks(m) {
+  const bs = targetsOf(m).map((t) => bodyById.get(t)).filter(Boolean);
+  if (!bs.length) return '';
+  const main = bs[0];
+  return `<div class="tlinks">${bs.map((b) => `<button class="link-btn" data-body="${esc(b.id)}">${orb(b, 'mini')}${esc(b.name_zh)} 资料卡 ›</button>`).join('')}</div>
+    <div class="u tsum">${esc(main.name_zh)} · ${esc(main.summary_zh ?? '')}</div>`;
+}
+
+// After a cluster chip zooms in, offer that body's card in a thumb-friendly pill.
+let pillTimer;
+function showBodyPill(k) {
+  const b = bodyById.get(k), el = $('#bodyPill');
+  clearTimeout(pillTimer);
+  if (!b) { el.hidden = true; return; }
+  el.dataset.body = k;
+  el.innerHTML = `${orb(b, 'mini')}<span>${esc(b.name_zh)} 资料卡</span><svg><use href="#down"/></svg>`;
+  el.hidden = false;
+  pillTimer = setTimeout(() => { el.hidden = true; }, 9000);
+}
+
 function select(id, fromHistory = false) {
-  const m = byId.get(id);
-  if (!m && !fromHistory && history.state?.detail) { history.back(); return; } // popstate closes it
+  const isBody = typeof id === 'string' && id.startsWith('body:');
+  const b = isBody ? bodyById.get(id.slice(5)) : null;
+  const m = isBody ? null : byId.get(id);
+  if (!m && !b && !fromHistory && history.state?.detail) { history.back(); return; } // popstate closes it
+  if (b || m) $('#bodyPill').hidden = true;
   const wasOpen = !!state.selected;
-  state.selected = m ? id : null;
+  state.selected = m || b ? id : null;
   document.querySelectorAll('#probeList li[data-id]').forEach((li) => li.classList.toggle('sel', li.dataset.id === id));
-  $('#detail').inert = !m;
-  if (!m) {
+  $('#detail').inert = !(m || b);
+  if (!m && !b) {
     $('#detail').classList.remove('open'); $('#detail').setAttribute('aria-hidden', 'true');
     scene.select(null); updateInsets();
     if (!fromHistory) {
@@ -224,16 +362,23 @@ function select(id, fromHistory = false) {
     return;
   }
   scene.setHover(null);
-  renderDetail(m);
+  if (b) { renderBody(b); } else { $('#detail').setAttribute('aria-label', '任务详情'); renderDetail(m); }
   $('#detail').classList.add('open');
   $('#detail').setAttribute('aria-hidden', 'false');
   showSheet(false, true);
   toggleMore(false);
-  scene.select(id);
+  if (b) {
+    scene.select(null);
+    if (!scene.focusBody(b.id) && FOCUS[b.id]) {
+      if (byId.has(FOCUS[b.id])) { scene.select(FOCUS[b.id]); scene.select(null); } // fly there without marking the probe
+      else scene.focusBody(FOCUS[b.id]);
+    }
+  } else scene.select(id);
   updateInsets();
+  const hash = b ? `#body=${b.id}` : `#probe=${id}`;
   if (!fromHistory) {
-    if (wasOpen && history.state?.detail) history.replaceState({ detail: true }, '', `#probe=${id}`);
-    else history.pushState({ detail: true }, '', `#probe=${id}`);
+    if (wasOpen && history.state?.detail) history.replaceState({ detail: true }, '', hash);
+    else history.pushState({ detail: true }, '', hash);
   }
   document.querySelector(`#probeList li[data-id="${id}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
@@ -308,6 +453,14 @@ function setView(v, fromSelect = false) {
 
 function showTooltip(id, px) {
   const tt = $('#tooltip');
+  const b = typeof id === 'string' && id.startsWith('body:') && bodyById.get(id.slice(5));
+  if (b && px && !isMobile()) {
+    tt.innerHTML = `<b>${esc(b.name_zh)}</b> <span style="color:var(--dim)">${esc(b.name_en)}</span><div class="t2">${esc(b.summary_zh ?? '')}</div><div class="t2">点击查看天体资料卡 · ${probesAt(b.id).length} 个探测器</div>`;
+    tt.style.left = Math.min(px[0] + 16, innerWidth - 280) + 'px';
+    tt.style.top = Math.min(px[1] + 14, innerHeight - tt.offsetHeight - 12) + 'px';
+    tt.style.opacity = 1;
+    return;
+  }
   const m = id && byId.get(id);
   if (!m || !px || isMobile()) { tt.style.opacity = 0; return; }
   tt.innerHTML = `<b>${esc(m.name_zh)}</b> <span style="color:var(--dim)">${esc(m.name_en)}</span><div class="t2">${esc(m.agency.join(' / '))} · ${esc(m.target_zh)} · 距地球 ${fmtDist(m.position.dist_earth_km)}${m.launch_mass_kg != null ? ` · 发射质量 ${fmtMass(m.launch_mass_kg)}` : ''}</div><div class="t2">${esc(m.phase_zh)}</div>`;
@@ -325,6 +478,15 @@ function bindUI() {
   $('#probeList').addEventListener('mouseover', (e) => { if (isMobile()) return; const li = e.target.closest('li[data-id]'); scene.hovered = li ? li.dataset.id : null; });
   $('#probeList').addEventListener('mouseleave', () => { scene.hovered = null; });
   $('#closeDetail').addEventListener('click', () => select(null));
+  $('#detailBody').addEventListener('click', (e) => {
+    const t = e.target.closest('[data-body],[data-probe],[data-src]');
+    if (!t) return;
+    e.preventDefault();
+    if (t.dataset.body) select('body:' + t.dataset.body);
+    else if (t.dataset.probe) select(t.dataset.probe);
+    else document.getElementById(t.getAttribute('href').slice(1))?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  });
+  $('#bodyPill').addEventListener('click', () => select('body:' + $('#bodyPill').dataset.body));
   document.querySelectorAll('.view-switch button').forEach((b) => b.addEventListener('click', () => { select(null); setView(b.dataset.view); }));
   $('#tTrails').addEventListener('change', (e) => scene.setTrails(e.target.checked));
   $('#tLabels').addEventListener('change', (e) => scene.setLabels(e.target.checked));
@@ -347,8 +509,9 @@ function bindUI() {
     toggleMore(false);
     const sheetWasOpen = $('#listPanel').classList.contains('open');
     showSheet(!!history.state?.sheet, true);
-    const h = new URLSearchParams(location.hash.slice(1)), id = h.get('probe');
+    const h = new URLSearchParams(location.hash.slice(1)), id = h.get('probe'), bid = h.get('body');
     if (id && byId.has(id)) { if (id !== state.selected) select(id, true); return; }
+    if (bid && bodyById.has(bid)) { if ('body:' + bid !== state.selected) select('body:' + bid, true); return; }
     if (state.selected || (sheetWasOpen && !history.state?.sheet)) { if (state.selected) select(null, true); history.replaceState(history.state, '', `#view=${scene.view}`); return; }
     const v = h.get('view');
     if (v && v !== scene.view) setView(v, true);
@@ -358,8 +521,9 @@ function bindUI() {
 
 function routeFromHash() {
   const h = new URLSearchParams(location.hash.slice(1));
-  const id = h.get('probe');
+  const id = h.get('probe'), bid = h.get('body');
   if (id && byId.has(id)) { if (id !== state.selected) select(id, true); return; }
+  if (bid && bodyById.has(bid)) { setView(scene.view, true); select('body:' + bid, true); return; }
   const view = h.get('view') === 'earth' ? 'earth' : 'solar';
   scene.setView(view, false);
   setView(view, true);

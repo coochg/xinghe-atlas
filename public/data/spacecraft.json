@@ -1,6 +1,6 @@
 {
  "asOf": "2026-12-20",
- "generatedAt": "2026-12-20T08:21:57.230Z",
+ "generatedAt": "2026-12-20T08:33:22.954Z",
  "positionsFetchedAt": "2026-12-20T08:21:57.230Z",
  "rosterReviewedAt": "2026-12-13",
  "frame": "Heliocentric ecliptic J2000; helio in AU, geo/moon-relative in km",
@@ -2652,7 +2652,7 @@
       "src": "nasa"
      },
      {
-      "zh": "风有时强到掀起覆盖大半个星球的尘暴，会遮挡太阳能板、影响着陆和巡视器。",
+      "zh": "风有时强到掀起覆盖大半个星球的尘暴。",
       "src": "nasa"
      },
      {

@@ -93,9 +93,22 @@ For every mission with a `horizons_id`, `scripts/sync.mjs` asks the [Horizons AP
 - a trajectory trail (heliocentric), or for Sun–Earth L1/L2 missions a 180-day geocentric trail;
 - for lunar missions, the Moon-relative position and altitude.
 
-It also fetches the planets, the Moon's orbit and the small-body targets (Kamoʻoalewa, Didymos, Apophis, Arrokoth). It then computes the distance from the Sun and from Earth and the one-way light time, and writes everything to **`public/data/spacecraft.json`** along with `asOf`, the date shown on the page. A full sync takes about 40 s.
+It also fetches the planets, the Moon's orbit and the small-body targets (Kamoʻoalewa, Didymos, Apophis, Arrokoth, Psyche, 1998 KY26, and Lucy's next Trojan target Eurybates, which stands in for the Jupiter Trojans card). It then merges the body cards from `data/bodies.json` with JPL SBDB values (see [Body info cards](#body-info-cards-天体资料卡)). It then computes the distance from the Sun and from Earth and the one-way light time, and writes everything to **`public/data/spacecraft.json`** along with `asOf`, the date shown on the page. A full sync takes about 40 s.
 
 If Horizons has no current ephemeris for a mission (no `horizons_id`, or the request fails), the script uses the mission's `estimate` block. Examples: Tianwen-1/2, Chang'e-4, Queqiao, Perseverance and Spektr-RG. The estimate anchors the probe to a body (e.g. Mars, the Moon's far side, asteroid Kamoʻoalewa, Sun–Earth L2). The UI marks these probes **估算位置** with a dashed marker and shows the reason.
+
+## Body info cards (天体资料卡)
+
+Tapping a planet, the Sun, the Moon, a small-body marker or one of their labels opens that body's card in the detail panel. On phones it is the same full-screen sheet, closed with ✕, a swipe down or Android back. Deep link: `#body=<id>`, e.g. `#body=mars`. A cluster chip such as 火星 7 still zooms to its probes, and also shows a 火星 资料卡 › pill above the bottom bar for about 9 s. The L1/L2 chips in the 地月系统 view do the same. The list search also finds cards. A probe's 目标 links to its card and shows a one-line summary.
+
+Each card has key stats (with Earth comparisons), 大气, 环境特点, an expandable 更多参数, the probes working there, and numbered sources. Every value carries a small `[n]` pointing at its source.
+
+Screenshots: [Mars, phone](docs/screenshots/body-mars-phone.png) · [Mars, desktop](docs/screenshots/body-mars-desktop.png) · [Sun](docs/screenshots/body-sun-desktop.png) · [Apophis](docs/screenshots/body-apophis-phone.png) · [Sun–Earth L1](docs/screenshots/body-l1-phone.png) · [chip pill](docs/screenshots/body-pill-phone.png) · [probe 目标 link](docs/screenshots/body-probe-target-phone.png).
+
+- **`data/bodies.json`** is hand-edited and the sync never writes to it. It has one entry per card: `id`, names, `type` (`star` · `planet` · `dwarf` · `moon` · `asteroid` · `binary` · `tno` · `group` · `region`), `stats` (stat grid), `more` (更多参数), `atmosphere`, `environment`, optional `sections` / `targets` / `what_zh` / `why_zh`, and `sources`. Every stat and sentence has `src` = the `id` of one of that card's `sources`, so each value can be audited against one page.
+- **`target_body`** in `data/missions.json` links each probe to one card id or an array of them, main target first. The sync warns if an id has no card.
+- **SBDB sync:** small-body cards have `sbdb: { sstr, auto, fallback }`. `npm run sync` fetches the [JPL SBDB API](https://ssd-api.jpl.nasa.gov/doc/sbdb.html) and replaces the fields listed in `auto` (`a`, `e`, `i`, `per`, `diameter`, `rot`, `neo`, `pha`). The diameters of the Lucy Trojan targets are fetched the same way. `npm run sync:offline` keeps the last fetched values; `fallback` is used only if SBDB was never reached. These values carry an `SBDB` tag on the card. Sizes that SBDB lacks or has outdated (Didymos/Dimorphos from ESA Hera, Kamoʻoalewa, Arrokoth) are hand-entered.
+- The merged result is `bodyInfo` in `public/data/spacecraft.json`.
 
 ## Edit statuses and other facts
 
@@ -120,6 +133,7 @@ Fields you'll usually touch:
 | `system` | `"earth"` (L1/L2) or `"moon"` → shown in the 地月系统 view |
 | `group` | filter group: 太阳 / 水星 / 日地L1 / 日地L2 / 月球 / 火星 / 木星系 / 小天体 / 外太阳系 |
 | `wiki` | English Wikipedia title used by `npm run images` |
+| `target_body` | body card id(s) in `data/bodies.json`, e.g. `"mars"` or `["phobos", "mars"]` |
 
 To **add** a mission, copy an existing entry, give it a unique `id`, and run `npm run sync`. To **retire** one, move it from `missions` to the `excluded` list with a reason and a source, so the decision stays visible.
 
@@ -143,6 +157,7 @@ The Sun, planet, Moon and Milky Way maps (`assets/textures-src/`, shipped as Web
 
 ```
 data/missions.json          hand-edited roster (status, phase, timeline, sources…)
+data/bodies.json            hand-edited body info cards (天体资料卡), merged with JPL SBDB by sync
 public/data/spacecraft.json generated: positions + merged roster + asOf  (the site loads this)
 public/data/images.json     generated: image licence/credit + thumb/md paths
 assets/img-src/, assets/textures-src/   original images and maps (not shipped)
@@ -157,7 +172,7 @@ scripts/serve.mjs           tiny static server     src/                Three.js 
 
 - **太阳系 (heliocentric):** planets and probes are placed in their true ecliptic directions, but radial distance is compressed as √r so that Mercury and Voyager 1 (~173 AU) fit in one scene. Planet orbits come from JPL's approximate Keplerian elements, and planet positions from Horizons. Nearby probes are spread around planets on small rings. At crowded locations the glyphs can shift by up to 20 screen pixels for easier picking. Mission distances and light times use the stored data. Zoom out for distant missions such as Voyager, or use the searchable list.
 - **地月系统 (geocentric):** Moon, Sun direction and L1/L2 probes with √r distances. The L1/L2 trails are rotated into the Sun–Earth rotating frame, so the halo orbits appear as loops. Lunar orbiters are spread around an enlarged Moon in their true direction from the Moon.
-- Deep links: `#probe=<id>` opens a probe's detail view; `#view=earth` opens the Earth–Moon view.
+- Deep links: `#probe=<id>` opens a probe's detail view, `#body=<id>` a body card, and `#view=earth` the Earth–Moon view.
 - Labels are decluttered: when two labels would overlap, the more important one stays (selected > planet / group chip > probe > small bodies > distance rings). Zoom in to reveal the rest. Planets with probes nearby show a group chip such as 火星 7 in place of the plain name; tap it to zoom to that group.
 - **Ambient motion:** the camera slowly orbits on its own (about one turn per 2.5 min). Any drag, zoom, tap or selection pauses it at once, and it eases back in after 8 s idle. The 自动旋转 toggle turns it off entirely. Stars twinkle, the Sun's corona breathes and probe markers pulse softly. **Planets and probes never move along their orbits**: every position stays at the data date. With the OS *reduce motion* setting, all of this is off.
 - **Loading:** planets show a flat base colour straight away and the texture map fades in as it arrives. A small 载入星图贴图 n/12 pill shows progress, and list thumbnails wait until the maps are in.
