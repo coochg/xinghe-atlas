@@ -5,13 +5,18 @@
 //   node scripts/sync.mjs --offline  -> only re-merge data/missions.json edits, keep cached positions
 //   node scripts/sync.mjs --date 2026-12-13  -> positions for a specific UTC date
 //
-// Hand-edited facts live in data/missions.json. This script never edits that file.
+// Hand-edited facts live in data/missions.json and data/bodies.json (body info cards).
+// This script never edits those files. Small-body orbits/sizes in the cards are refreshed
+// from the JPL SBDB API (fields listed in each card's sbdb.auto); --offline reuses the last
+// fetched values, and a card's sbdb.fallback is used if SBDB was never reached.
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MISSIONS = path.join(ROOT, 'data/missions.json');
+const BODY_CARDS = path.join(ROOT, 'data/bodies.json');
+const SBDB_API = 'https://ssd-api.jpl.nasa.gov/sbdb.api';
 const OUT = path.join(ROOT, 'public/data/spacecraft.json');
 const API = 'https://ssd.jpl.nasa.gov/api/horizons.api';
 const AU_KM = 149597870.7;
@@ -29,12 +34,16 @@ const BODIES = [
   { key: 'saturn', id: '699' }, { key: 'uranus', id: '799' }, { key: 'neptune', id: '899' },
   { key: 'pluto', id: '999' },
 ];
-// Small bodies that are mission targets (shown as small markers).
+// Small bodies that are mission targets (shown as small markers). `body` = card id in data/bodies.json.
 const SMALL = [
-  { key: 'kamooalewa', id: '469219;', name_zh: '卡莫奥阿莱瓦 (2016 HO3)' },
-  { key: 'didymos', id: '20065803', name_zh: '迪蒂莫斯双小行星' },
-  { key: 'apophis', id: '99942;', name_zh: '阿波菲斯 (99942)' },
-  { key: 'arrokoth', id: '486958;', name_zh: '阿罗科斯 (486958)' },
+  { key: 'kamooalewa', id: '469219;', name_zh: '卡莫奥阿莱瓦 (2016 HO3)', body: 'kamooalewa' },
+  { key: 'didymos', id: '20065803', name_zh: '迪蒂莫斯双小行星', body: 'didymos' },
+  { key: 'apophis', id: '99942;', name_zh: '阿波菲斯 (99942)', body: 'apophis' },
+  { key: 'arrokoth', id: '486958;', name_zh: '阿罗科斯 (486958)', body: 'arrokoth' },
+  { key: 'psyche', id: '16;', name_zh: '灵神星 (16)', body: 'psyche' },
+  { key: 'ky26', id: 'DES=1998 KY26;', name_zh: '1998 KY26', body: 'ky26' },
+  // Lucy's next Trojan target (flyby 2027-08); stands in for the Jupiter Trojans card.
+  { key: 'eurybates', id: '3548;', name_zh: '尤里巴特斯 · 特洛伊群', body: 'trojans' },
 ];
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -66,6 +75,73 @@ async function horizons(command, center, start, stop, step) {
   }
 }
 
+// JPL SBDB: orbit (a AU, e, i deg to the ecliptic, period days) + physical parameters.
+async function sbdb(sstr) {
+  const p = new URLSearchParams({ sstr, 'phys-par': '1', 'full-prec': '1' });
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const res = await fetch(`${SBDB_API}?${p}`);
+      if (!res.ok) throw new Error(`SBDB HTTP ${res.status}`);
+      const j = await res.json();
+      if (!j.orbit) throw new Error(j.message || 'no orbit');
+      const el = Object.fromEntries(j.orbit.elements.map((e) => [e.name, +e.value]));
+      const ph = Object.fromEntries((j.phys_par ?? []).map((x) => [x.name, x.value]));
+      const num = (v) => (v == null || v === '' || isNaN(+v) ? undefined : +v);
+      return {
+        a: el.a, e: el.e, i: el.i, per_d: el.per,
+        diameter_km: num(ph.diameter), rot_h: num(ph.rot_per),
+        neo: !!j.object.neo, pha: !!j.object.pha, class: j.object.orbit_class?.name,
+        fullname: j.object.fullname, epoch_jd: +j.orbit.epoch,
+      };
+    } catch (e) {
+      if (attempt === 3) throw e;
+      await sleep(1500 * attempt);
+    }
+  }
+}
+
+// Body info cards: hand-edited data/bodies.json + SBDB values for the fields in sbdb.auto.
+async function buildBodyInfo(prevInfo, log) {
+  const cards = JSON.parse(await fs.readFile(BODY_CARDS, 'utf8'));
+  const prevById = new Map((prevInfo?.bodies ?? []).map((b) => [b.id, b]));
+  const fetchedAt = new Date().toISOString();
+  const resolve = async (sstr, auto, fallback, prev) => {
+    let got = null, method = 'fallback', at = null;
+    if (!OFFLINE) {
+      try { got = await sbdb(sstr); method = 'sbdb'; at = fetchedAt; await sleep(200); }
+      catch (e) { log(`  sbdb ${sstr} FAILED (${e.message}) -> ${prev ? 'previous value' : 'fallback'}`); }
+    }
+    if (!got && prev?.method === 'sbdb') { got = prev.values; method = 'sbdb'; at = prev.fetchedAt; }
+    const values = { ...fallback };
+    const autoUsed = [];
+    if (got) {
+      const fieldOf = { a: ['a'], e: ['e'], i: ['i'], per: ['per_d'], diameter: ['diameter_km'], rot: ['rot_h'], neo: ['neo'], pha: ['pha'] };
+      for (const f of auto) for (const k of fieldOf[f] ?? []) if (got[k] !== undefined) { values[k] = got[k]; autoUsed.push(f); }
+      for (const k of ['class', 'fullname', 'epoch_jd']) if (got[k] !== undefined) values[k] = got[k];
+    }
+    return { sstr, method: got ? method : 'fallback', fetchedAt: got ? at : null, auto: [...new Set(autoUsed)], values };
+  };
+  const out = [];
+  for (const card of cards.bodies) {
+    const b = structuredClone(card);
+    const prev = prevById.get(b.id);
+    if (b.sbdb) {
+      b.sbdb = { ...(await resolve(b.sbdb.sstr, b.sbdb.auto ?? [], b.sbdb.fallback ?? {}, prev?.sbdb)), url: `https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=${encodeURIComponent(b.sbdb.sstr)}` };
+      log(`  card ${b.id.padEnd(12)} sbdb ${b.sbdb.method}${b.sbdb.auto.length ? ' (' + b.sbdb.auto.join(',') + ')' : ''}`);
+    }
+    if (b.targets) {
+      for (const [k, t] of b.targets.entries()) {
+        if (!t.sbdb) continue;
+        const r = await resolve(t.sbdb, ['diameter'], t.fallback ?? {}, prev?.targets?.[k]?.sbdbData);
+        t.sbdbData = r;
+      }
+      log(`  card ${b.id.padEnd(12)} ${b.targets.length} targets`);
+    }
+    out.push(b);
+  }
+  return { reviewedAt: cards.reviewedAt, bodies: out };
+}
+
 const sub = (a, b) => a.map((v, i) => v - b[i]);
 const norm = (a) => Math.hypot(...a);
 const toAU = (v) => v.map((x) => +(x / AU_KM).toFixed(7));
@@ -84,7 +160,7 @@ async function main() {
     rosterReviewedAt: manual.rosterReviewedAt,
     frame: 'Heliocentric ecliptic J2000; helio in AU, geo/moon-relative in km',
     source: 'JPL Horizons API (https://ssd.jpl.nasa.gov/horizons/) + hand-edited data/missions.json',
-    bodies: {}, small: {}, moonOrbit: [], missions: [],
+    bodies: {}, small: {}, moonOrbit: [], bodyInfo: null, missions: [],
   };
 
   const log = (...a) => console.log(...a);
@@ -105,11 +181,19 @@ async function main() {
       try {
         const v = await horizons(s.id, '500@10', t0, t1, '1d');
         const tr = await horizons(s.id, '500@10', addDays(asOf, -400), asOf, '10d');
-        out.small[s.key] = { id: s.id.replace(';', ''), name_zh: s.name_zh, helio: toAU(v[0].xyz), trail: tr.map((p) => toAU(p.xyz)) };
+        out.small[s.key] = { id: s.id.replace(';', '').replace('DES=', ''), name_zh: s.name_zh, body: s.body, helio: toAU(v[0].xyz), trail: tr.map((p) => toAU(p.xyz)) };
         log(`  small ${s.key.padEnd(10)} ok`);
       } catch (e) { log(`  small ${s.key} FAILED: ${e.message}`); }
     }
   }
+
+  // Offline: keep cached small-body positions but pick up `body` links / names edited in SMALL.
+  for (const s of SMALL) if (out.small[s.key]) Object.assign(out.small[s.key], { name_zh: s.name_zh, body: s.body });
+
+  log('Body info cards (data/bodies.json + JPL SBDB)…');
+  out.bodyInfo = await buildBodyInfo(prev?.bodyInfo, log);
+  const cardIds = new Set(out.bodyInfo.bodies.map((b) => b.id));
+  for (const m of manual.missions) for (const t of [m.target_body ?? []].flat()) if (!cardIds.has(t)) log(`  WARNING ${m.id}: target_body ${t} has no card`);
 
   const earthHelioKm = out.bodies.earth.helio.map((x) => x * AU_KM);
   const moonHelioKm = out.bodies.moon.helio.map((x) => x * AU_KM);
