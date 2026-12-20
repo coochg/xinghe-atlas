@@ -47,9 +47,10 @@
   <aside class="panel list-panel" id="listPanel" aria-label="探测器列表">
     <div class="sheet-head">
       <div class="grip"></div>
-      <div class="sheet-title"><svg><use href="#sat"/></svg>探测器列表<b id="count"></b><button class="icon-btn" id="closeSheet" aria-label="关闭列表"><svg><use href="#cross"/></svg></button></div>
+      <div class="sheet-title"><svg><use href="#sat"/></svg><span id="listTitle">探测器列表</span><b id="count"></b><button class="icon-btn" id="closeSheet" aria-label="关闭列表"><svg><use href="#cross"/></svg></button></div>
     </div>
     <div class="panel-head">
+      <div class="list-tabs" role="tablist" aria-label="列表内容"><button data-tab="probes" class="on" role="tab" aria-selected="true">探测器</button><button data-tab="bodies" role="tab" aria-selected="false">天体资料</button></div>
       <label class="search"><svg><use href="#find"/></svg><input id="search" type="search" placeholder="搜索探测器、机构、目标或天体" aria-label="搜索探测器、机构、目标或天体" autocomplete="off" /></label>
       <div class="filters">
         <select id="fTarget" aria-label="目标"></select>
@@ -89,7 +90,7 @@
     </div>
   </div>
   <nav class="mbar" aria-label="快捷操作">
-    <button class="mbar-list glass" id="mobileListBtn" aria-expanded="false"><svg><use href="#sat"/></svg>探测器列表 <b></b><svg><use href="#down"/></svg></button>
+    <button class="mbar-list glass" id="mobileListBtn" aria-expanded="false"><svg><use href="#sat"/></svg>探测器 · 天体 <b></b><svg><use href="#down"/></svg></button>
     <button class="icon-btn glass" id="mMoreBtn" aria-label="显示选项" aria-expanded="false" title="显示选项"><svg><use href="#sliders"/></svg></button>
   </nav>
   <div class="tex-progress glass" id="texProgress" role="status" aria-live="polite"><span class="bar"><i></i></span><span class="txt">载入星图贴图…</span></div>

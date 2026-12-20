@@ -5,7 +5,14 @@ import { AGENCIES, STATUS, agencyColor, fmtDist, fmtDistSub, fmtLight, fmtMass, 
 const GROUP_ORDER = ['太阳', '水星', '金星', '日地L1', '日地L2', '月球', '火星', '木星系', '小天体', '外太阳系'];
 const $ = (s) => document.querySelector(s);
 const isMobile = () => innerWidth <= 820;
-const state = { q: '', group: null, agency: null, status: null, selected: null };
+const state = { q: '', group: null, agency: null, status: null, selected: null, tab: 'probes' };
+// 天体 tab of the list sheet: every body card, grouped by kind.
+const BODY_GROUPS = [
+  ['太阳与行星', (t) => t === 'star' || t === 'planet' || t === 'dwarf'],
+  ['卫星', (t) => t === 'moon'],
+  ['小天体', (t) => t === 'asteroid' || t === 'binary' || t === 'tno' || t === 'group'],
+  ['区域', (t) => t === 'region'],
+];
 let data, images = {}, scene, byId, bodyById = new Map();
 // Planet/sky maps go first: list thumbnails only start loading once they are in (or after 6 s at most).
 let thumbsOn = false;
@@ -121,24 +128,42 @@ function matchingBodies() {
   return [...bodyById.values()].filter((b) => [b.id, b.name_zh, b.name_en, b.type_zh].join(' ').toLowerCase().includes(q));
 }
 
+function bodyRow(b) {
+  const id = 'body:' + b.id, n = probesAt(b.id).length;
+  return `<li data-id="${id}" class="body-row ${id === state.selected ? 'sel' : ''}" role="button" tabindex="0" title="${esc(b.name_en)} · ${esc(b.type_zh)}">
+        <span class="thumb">${orb(b, 'mini')}</span>
+        <span class="nm">${esc(b.name_zh)}</span>
+        <span class="dist">${n ? `${n} 个探测器` : ''}</span>
+        <span class="meta">${esc(b.summary_zh ?? b.type_zh)}</span>
+      </li>`;
+}
+
 function renderList() {
   const list = data.missions.filter(matches);
   const groups = GROUP_ORDER.filter((g) => list.some((m) => m.group === g));
+  const bodiesTab = state.tab === 'bodies';
+  $('#listPanel').classList.toggle('tab-bodies', bodiesTab);
+  document.querySelectorAll('.list-tabs button').forEach((b) => { const on = b.dataset.tab === state.tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  $('#listTitle').textContent = bodiesTab ? '天体资料' : '探测器列表';
   let html = '';
-  const bodies = matchingBodies();
-  if (bodies.length) {
-    html += `<li class="group-h">天体资料 <span>${bodies.length}</span></li>`;
-    for (const b of bodies) {
-      const id = 'body:' + b.id;
-      html += `<li data-id="${id}" class="body-row ${id === state.selected ? 'sel' : ''}" role="button" tabindex="0" title="${esc(b.name_en)}">
-        <span class="thumb">${orb(b, 'mini')}</span>
-        <span class="nm">${esc(b.name_zh)}</span>
-        <span class="dist">${probesAt(b.id).length} 个探测器</span>
-        <span class="meta">${esc(b.type_zh)}</span>
-        <span class="badges"><span class="badge b-body">资料卡</span></span>
-      </li>`;
+  if (bodiesTab) {
+    const all = [...bodyById.values()];
+    const bodies = state.q ? matchingBodies() : all;
+    for (const [g, test] of BODY_GROUPS) {
+      const items = bodies.filter((b) => test(b.type));
+      if (!items.length) continue;
+      html += `<li class="group-h">${g} <span>${items.length}</span></li>` + items.map(bodyRow).join('');
     }
+    // search works across both tabs: matching probes follow the bodies
+    const probes = state.q ? data.missions.filter(matches) : [];
+    if (probes.length) html += `<li class="group-h">探测器 <span>${probes.length}</span></li>` + probes.map((m) => `<li data-id="${m.id}" role="button" tabindex="0"><span class="thumb"><svg><use href="#sat"/></svg></span><span class="nm">${esc(m.name_zh)}</span><span class="dist">${fmtDist(m.position.dist_earth_km)}</span><span class="meta">${esc(m.agency.join(' / '))}</span><span class="badges">${statusBadges(m)}</span></li>`).join('');
+    $('#probeList').innerHTML = html || '<li class="empty">没有匹配的天体或探测器</li>';
+    $('#probeList').scrollTop = 0;
+    $('#count').textContent = bodies.length === all.length ? all.length : `${bodies.length} / ${all.length}`;
+    return;
   }
+  const bodies = matchingBodies();
+  if (bodies.length) html += `<li class="group-h">天体资料 <span>${bodies.length}</span></li>` + bodies.map(bodyRow).join('');
   for (const g of groups) {
     const items = list.filter((m) => m.group === g).sort((a, b) => a.position.dist_earth_km - b.position.dist_earth_km);
     html += `<li class="group-h">${esc(g)} <span>${items.length}</span></li>`;
@@ -454,7 +479,7 @@ function setView(v, fromSelect = false) {
   });
   if (scene.view !== v || !fromSelect) scene.setView(v, !fromSelect);
   $('#scaleNote').textContent = v === 'solar'
-    ? '日心黄道视图。距离按 √r 压缩，天体按示意大小显示。行星附近的探测器沿圆环展开，密集标记略作偏移。小行星带为示意。'
+    ? '日心黄道视图。距离按 √r 压缩，天体按示意大小显示。行星附近的探测器沿圆环展开，密集标记略作偏移。有资料卡的卫星（火卫一、木卫二至四、土卫六）在放大到母星附近时出现，方向真实、距离为示意。小行星带为示意。'
     : '地心视图（黄道坐标）· 方向真实，距离按 √r 压缩 · L1/L2 轨迹为日地旋转坐标系 · 环月探测器放大展开显示';
   if (!fromSelect && !state.selected) history.replaceState(history.state, '', `#view=${v}`);
 }
@@ -479,6 +504,7 @@ function showTooltip(id, px) {
 
 function bindUI() {
   $('#search').addEventListener('input', (e) => { state.q = e.target.value.trim(); renderList(); });
+  document.querySelectorAll('.list-tabs button').forEach((b) => b.addEventListener('click', () => { state.tab = b.dataset.tab; renderList(); }));
   // Thumbnails fade in over the satellite glyph once decoded; a broken one just leaves the glyph.
   $('#probeList').addEventListener('load', (e) => { if (e.target.tagName === 'IMG') e.target.classList.add('ok'); }, true);
   $('#probeList').addEventListener('error', (e) => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);

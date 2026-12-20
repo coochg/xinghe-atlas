@@ -9,6 +9,7 @@ const AUTO_ROTATE_SPEED = 0.4;
 const LABEL_EVAL_MS = 250;        // declutter at most 4x per second, not every frame
 const LABEL_HIDE_EVALS = 4;       // a shown label must stay blocked this many passes in a row before it fades
 const AUTO_ROTATE_IDLE_MS = 8000;  // resume after this long without interaction          // display units per sqrt(AU)
+const MOON_SHOW_DIST = 80;        // moons (schematic) appear once the camera is this close to their planet
 const KM_SCALE = 0.12;        // display units per sqrt(km) in the Earth–Moon view
 
 // Heliocentric ecliptic (x,y,z) -> three.js (x, z, -y), radial distance compressed by sqrt.
@@ -250,6 +251,7 @@ export class SpaceScene {
 
     // probes; cluster those within ~0.03 AU of a planet on a small ring around it
     const clusters = {};
+    this.clusterRBy = {};
     const missions = d.missions;
     for (const m of missions) {
       const h = m.position.helio;
@@ -281,12 +283,49 @@ export class SpaceScene {
       const anchor = new THREE.Object3D(); anchor.position.copy(pm.position); G.add(anchor);
       const txt = `<b>${PLANETS[k].zh}</b><span>${list.length}</span>`;
       const lb = this.addLabel(anchor, txt, 'cluster', () => {
-        if (k === 'earth') this.handlers.onView('earth'); else this.flyTo(pm.position, Math.max(R * 3.7, this.fitDist(R * 1.3)));
+        if (k === 'earth') this.handlers.onView('earth'); else this.flyTo(pm.position, this.frameDist(k));
         this.handlers.onCluster?.(k);
       }, true);
       lb.element.title = `${PLANETS[k].zh}附近 ${list.length} 个探测器`;
       lb.userData.cluster = { pos: pm.position, R }; lb.userData.replaces = this.planetLabels[k];
       this.clusterLabels.push(lb);
+      this.clusterRBy[k] = R;
+    }
+    this.buildMoons();
+  }
+
+  // Moons that have body cards, around their planet: true direction from Horizons (planet-relative,
+  // projected onto the ecliptic so they never hide behind the disc), schematic distance on their own
+  // ring just outside the probe ring (or outside Saturn's rings), innermost moon first. Shown only when
+  // the camera is near the planet (see MOON_SHOW_DIST); tapping one opens its card.
+  buildMoons() {
+    const d = this.data, cards = new Map((d.bodyInfo?.bodies ?? []).map((b) => [b.id, b]));
+    const byParent = {};
+    for (const b of cards.values()) if (b.type === 'moon' && b.parent && this.planetMeshes[b.parent]) (byParent[b.parent] ??= []).push(b);
+    this.moonObjs = []; this.moonOuterBy = {};
+    for (const [k, list] of Object.entries(byParent)) {
+      const pm = this.planetMeshes[k], rp = pm.userData.radius;
+      const dist = (b) => Math.hypot(...(d.moons?.[b.id]?.rel_km ?? [0, 0, 0])) || 1e9 + list.indexOf(b);
+      list.sort((a, b) => dist(a) - dist(b));
+      const inner = Math.max(this.clusterRBy[k] ? this.clusterRBy[k] * 1.15 : rp * 1.6, k === 'saturn' ? 6.8 * 1.12 : 0);  // clear of probe ring / Saturn's rings
+      const outer = inner + 1.1 * (list.length - 1);
+      this.moonOuterBy[k] = outer;
+      list.forEach((b, i) => {
+        const rel = d.moons?.[b.id]?.rel_km;
+        const a = (i / list.length) * Math.PI * 2 + 0.6;                        // offline fallback: fixed angles
+        const dir = rel ? dirOf([rel[0], rel[1], 0]) : new THREE.Vector3(Math.cos(a), 0, -Math.sin(a));
+        const r = list.length === 1 ? (inner + outer) / 2 : inner + ((outer - inner) * i) / (list.length - 1);
+        const o = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: new THREE.Color(b.tint ?? '#d8d0c0'), transparent: true, sizeAttenuation: false, depthWrite: false, depthTest: false }));
+        o.scale.setScalar(0.026); o.renderOrder = 4;
+        o.position.copy(pm.position).add(dir.multiplyScalar(r));
+        o.visible = false;
+        this.solar.add(o);
+        const lbl = this.addLabel(o, b.name_zh.replace(/（.*）/, ''), 'small moon');
+        lbl.userData.moonOf = pm;
+        this.addBody(b.id, o, 'solar', 0, lbl);
+        this.bodyObjs[this.bodyObjs.length - 1].moonOf = k;
+        this.moonObjs.push({ o, pm });
+      });
     }
   }
 
@@ -441,7 +480,7 @@ export class SpaceScene {
     const wp = new THREE.Vector3();
     let body = null, bb = Infinity;
     for (const b of this.bodyObjs) {
-      if (b.view !== this.view) continue;
+      if (b.view !== this.view || b.obj.visible === false) continue;
       b.obj.getWorldPosition(wp);
       const rpx = b.r ? b.r / (pxw * this.camera.position.distanceTo(wp)) : 0;
       wp.project(this.camera);
@@ -452,9 +491,23 @@ export class SpaceScene {
     return body ?? best;
   }
 
+  // Camera distance that frames a planet with its probe ring and its moon markers.
+  frameDist(k) {
+    const R = Math.max(this.clusterRBy?.[k] ?? 0, (this.moonOuterBy?.[k] ?? 0) + 0.6);
+    return R ? Math.max(R * 3.7, this.fitDist(R * 1.3)) : null;
+  }
+
   // Fly to the body a card describes (switching view if needed). Unknown ids (regions, moons not drawn) do nothing.
   focusBody(id) {
-    const cands = this.bodyObjs.filter((b) => b.id === id);
+    // A schematic moon marker is used only when the body has no other object (the Moon keeps its Earth–Moon view).
+    const moon = !this.bodyObjs.some((b) => b.id === id && !b.moonOf) && this.bodyObjs.find((b) => b.id === id && b.moonOf);
+    if (moon) {
+      if (this.view !== 'solar') this.handlers.onView('solar', true);
+      const pm = this.planetMeshes[moon.moonOf];
+      this.flyTo(pm.position, Math.min(MOON_SHOW_DIST * 0.9, this.frameDist(moon.moonOf) ?? 30));
+      return true;
+    }
+    const cands = this.bodyObjs.filter((b) => b.id === id && !b.moonOf);
     const b = cands.find((c) => c.view === this.view) ?? cands[0];
     if (!b) return false;
     if (b.view !== this.view) this.handlers.onView(b.view, true);
@@ -462,7 +515,7 @@ export class SpaceScene {
     let dist;
     if (b.view === 'earth') dist = id === 'moon' ? (this.emMoonRingR ?? 8) * 3.2 : id === 'earth' ? 60 : 75;
     else if (id === 'sun') dist = 46;
-    else if (b.r) { const cl = this.clusterLabels.find((l) => l.userData.cluster.pos === b.obj.position); dist = cl ? Math.max(cl.userData.cluster.R * 3.7, this.fitDist(cl.userData.cluster.R * 1.3)) : Math.max(b.r * 9, 6); }
+    else if (b.r) dist = this.frameDist(id) ?? Math.max(b.r * 9, 6);
     else dist = 14;
     this.flyTo(pos, dist);
     return true;
@@ -594,6 +647,7 @@ export class SpaceScene {
     }
     this.selRing.scale.setScalar((56 + Math.sin(tm * 3) * 3) / innerHeight);
     this.updateProjection(dt);
+    if (this.moonObjs) for (const m of this.moonObjs) m.o.visible = this.view === 'solar' && this.camera.position.distanceTo(m.pm.position) < MOON_SHOW_DIST;
     this.camera.updateMatrixWorld();
     this.sizeMarkers(tm, dt);
     if (this.needPick && !this.tween) { this.needPick = false; this.setHover(this.pick()); }
@@ -731,6 +785,9 @@ export class SpaceScene {
         block = box(x,y,2*r,2*r);
         gap = r+7;
         rank = cls.contains('sun') ? 350 : 300;
+      } else if (ud.moonOf) {
+        if (!this.showLabels || camera.position.distanceTo(ud.moonOf.position) > MOON_SHOW_DIST) ok = false;
+        rank = 120; gap = 9;
       } else {
         if (!this.showLabels || (W <= 820 && cls.contains('small') && d > 135*slack && this.view === 'solar')) ok = false;
         rank = cls.contains('dir') ? 250 : cls.contains('ring') ? 20 : 60;

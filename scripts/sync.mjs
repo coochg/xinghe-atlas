@@ -47,6 +47,15 @@ const SMALL = [
   { key: 'eurybates', id: '3548;', name_zh: '尤里巴特斯 · 特洛伊群', body: 'trojans' },
 ];
 
+// Moons that have body cards: drawn near their planet (true direction, schematic distance).
+const MOONS = [
+  { key: 'phobos', id: '401', parent: 'mars', center: '500@499' },
+  { key: 'europa', id: '502', parent: 'jupiter', center: '500@599' },
+  { key: 'ganymede', id: '503', parent: 'jupiter', center: '500@599' },
+  { key: 'callisto', id: '504', parent: 'jupiter', center: '500@599' },
+  { key: 'titan', id: '606', parent: 'saturn', center: '500@699' },
+];
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const addDays = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 
@@ -161,12 +170,12 @@ async function main() {
     rosterReviewedAt: manual.rosterReviewedAt,
     frame: 'Heliocentric ecliptic J2000; helio in AU, geo/moon-relative in km',
     source: 'JPL Horizons API (https://ssd.jpl.nasa.gov/horizons/) + hand-edited data/missions.json',
-    bodies: {}, small: {}, moonOrbit: [], bodyInfo: null, missions: [],
+    bodies: {}, small: {}, moons: {}, moonOrbit: [], bodyInfo: null, missions: [],
   };
 
   const log = (...a) => console.log(...a);
   if (OFFLINE) {
-    Object.assign(out, { bodies: prev.bodies, small: prev.small, moonOrbit: prev.moonOrbit });
+    Object.assign(out, { bodies: prev.bodies, small: prev.small, moons: prev.moons ?? {}, moonOrbit: prev.moonOrbit });
   } else {
     log(`Syncing positions for ${asOf} from JPL Horizons…`);
     const t0 = asOf, t1 = addDays(asOf, 1);
@@ -178,6 +187,13 @@ async function main() {
     const moonGeo = await horizons('301', '500@399', addDays(asOf, -14), addDays(asOf, 14), '12h');
     out.moonOrbit = moonGeo.map((p) => round(p.xyz, 0));
     out.bodies.moon.geo = round(moonGeo.find((p) => p.date.includes(fmtCal(asOf)))?.xyz ?? moonGeo[28].xyz, 0);
+    for (const m of MOONS) {
+      try {
+        const v = await horizons(m.id, m.center, t0, t1, '1d');
+        out.moons[m.key] = { id: m.id, parent: m.parent, rel_km: round(v[0].xyz, 0) };
+        log(`  moon ${m.key.padEnd(9)} ok`);
+      } catch (e) { log(`  moon ${m.key} FAILED: ${e.message}`); }
+    }
     for (const s of SMALL) {
       try {
         const v = await horizons(s.id, '500@10', t0, t1, '1d');
