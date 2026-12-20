@@ -120,7 +120,7 @@
      "zh": "飞掠木星"
     },
     {
-     "date": "1981-08-25",
+     "date": "1981-08-26",
      "zh": "飞掠土星"
     },
     {
@@ -211,8 +211,8 @@
      "zh": "飞掠阿罗科斯"
     },
     {
-     "date": "2023-10-01",
-     "zh": "开始第二次扩展任务"
+     "date": "2022-10-01",
+     "zh": "开始第二次扩展任务（KEM2）"
     },
     {
      "date": "2026-06-23",
@@ -238,6 +238,10 @@
     {
      "title": "NASA — New Horizons 发射新闻资料包（2006）（发射质量）",
      "url": "https://www.nasa.gov/pdf/139889main_PressKit12_05.pdf"
+    },
+    {
+     "title": "NASA PDS: New Horizons Kuiper Belt Extended Mission 2 (start 2022-10-01)",
+     "url": "https://pds.nasa.gov/ds-view/pds/viewContext.jsp?identifier=urn%3Anasa%3Apds%3Acontext%3Ainvestigation%3Amission.new_horizons_kem2&version=1.0"
     }
    ],
    "status_note_zh": "FY2026 拨款保住任务；2026-06-23 结束 321 天休眠，状态良好。"
@@ -257,7 +261,7 @@
    "target_zh": "木星",
    "target_body": "jupiter",
    "status": "extended",
-   "status_note_zh": "2026 年仍在返回科学数据（2026-05-01 飞掠木卫五 Thebe，2026-10-11 飞掠木卫十六 Metis），国会 FY2026 拨款 2720 万美元；NASA 是否正式延长至 2028 年仅见二手报道，待核实。",
+   "status_note_zh": "2026 年仍在返回科学数据（2026-05-01 飞掠木卫十四 Thebe，2026-10-11 与 11-13 两次飞掠木卫十六 Metis），国会 FY2026 拨款 2720 万美元；NASA 是否正式延长至 2028 年仅见二手报道，待核实。",
    "phase_zh": "环木星极轨道，第二次扩展任务（内卫星 / 光环近木点）",
    "orbit_zh": "环木星高偏心率极轨道，周期约 33 天，近木点逐渐向北半球迁移并多次飞掠木卫一、木卫二、木卫三。",
    "description_zh": "首个以太阳能供电抵达木星的探测器，研究木星内部结构、磁场、极光与大气深层。扩展任务中近距离飞掠木卫三、木卫二与木卫一，拍摄了木卫一火山的高分辨率图像。",
@@ -296,11 +300,15 @@
     },
     {
      "date": "2026-05-01",
-     "zh": "飞掠木卫五（Thebe）"
+     "zh": "飞掠木卫十四（Thebe）"
     },
     {
      "date": "2026-10-11",
-     "zh": "飞掠木卫十六（Metis）"
+     "zh": "远距离飞掠木卫十六（Metis，约 11 万公里）"
+    },
+    {
+     "date": "2026-11-13",
+     "zh": "近距离飞掠木卫十六（Metis，约 1.1 万公里）"
     }
    ],
    "wiki": "Juno (spacecraft)",
@@ -322,6 +330,14 @@
     {
      "title": "NASA/JPL — Juno 发射新闻资料包（2011）（发射质量）",
      "url": "https://www.jpl.nasa.gov/news/press_kits/JunoLaunch.pdf"
+    },
+    {
+     "title": "NASA Photojournal: Juno captures Jupiter moon Thebe (2026-05-01)",
+     "url": "https://science.nasa.gov/photojournal/nasas-juno-misson-captures-jupiter-moon-thebe/"
+    },
+    {
+     "title": "JPL Horizons（Juno -61 相对 Metis 516 的距离，Metis 飞掠距离按此计算）",
+     "url": "https://ssd.jpl.nasa.gov/horizons/app.html#/"
     }
    ]
   },
@@ -411,7 +427,8 @@
    "target_zh": "木卫三及木星系",
    "target_body": [
     "ganymede",
-    "jupiter"
+    "jupiter",
+    "europa"
    ],
    "status": "active",
    "phase_zh": "巡航：2026-09-28 地球飞掠（约 8640 km）完成，下一站 2029 年 1 月地球飞掠",
@@ -435,8 +452,12 @@
      "zh": "阿丽亚娜 5 发射"
     },
     {
+     "date": "2024-08-19",
+     "zh": "飞掠月球"
+    },
+    {
      "date": "2024-08-20",
-     "zh": "月球–地球双重引力辅助"
+     "zh": "飞掠地球（全球首次月球–地球双重引力辅助）"
     },
     {
      "date": "2025-08-31",
@@ -507,7 +528,7 @@
      "zh": "发射"
     },
     {
-     "date": "2018-11-05",
+     "date": "2018-11-06",
      "zh": "首次近日点"
     },
     {
@@ -520,7 +541,7 @@
     },
     {
      "date": "2024-12-24",
-     "zh": "首次 6.1 × 10⁶ km 级最近近日点"
+     "zh": "首次最近近日点：距太阳表面约 620 万公里"
     },
     {
      "date": "2025-06-19",
@@ -542,6 +563,10 @@
     {
      "title": "NASA Science — Parker Solar Probe",
      "url": "https://science.nasa.gov/mission/parker-solar-probe/"
+    },
+    {
+     "title": "NASA Parker blog: first mission milestones (perihelion 2018-11-06 03:27 UTC)",
+     "url": "https://science.nasa.gov/blogs/parker-solar-probe/2018/08/17/parker-solar-probe-marks-first-mission-milestones-on-voyage-to-sun/"
     }
    ],
    "status_note_zh": "2026 年持续完成近日点（第 27–30 次），参加 NASA 2026 日球物理高级评审。"
@@ -649,8 +674,8 @@
      "zh": "STEREO-B 失联"
     },
     {
-     "date": "2023-08-12",
-     "zh": "近地点经过地球附近"
+     "date": "2023-08-17",
+     "zh": "最接近地球"
     }
    ],
    "wiki": "STEREO",
@@ -668,6 +693,10 @@
     {
      "title": "NASA — STEREO 发射新闻资料包（2006）（发射质量）",
      "url": "https://www.nasa.gov/wp-content/uploads/2015/03/161401main_stereopresskit10-23b.pdf"
+    },
+    {
+     "title": "STEREO Science Center: 2023 schedule（Ahead closest approach to Earth, Aug 17）",
+     "url": "https://stereo-ssc.nascom.nasa.gov/plans/plans2023.shtml"
     }
    ],
    "status_note_zh": "CNES 2026 年 4 月页面称运行正常；未找到 NASA 2026 年专门新闻。"
@@ -725,8 +754,8 @@
      "zh": "进入水星轨道"
     },
     {
-     "date": "2026-12-10",
-     "zh": "MPO 与 Mio 分离（约 12 月 9–10 日）"
+     "date": "2026-12-09",
+     "zh": "MPO 与 Mio 分离（22:47 UTC，日本时间 12-10）"
     },
     {
      "date": "2027-04",
@@ -748,6 +777,10 @@
     {
      "title": "ESA — BepiColombo factsheet（发射质量）",
      "url": "https://www.esa.int/Science_Exploration/Space_Science/BepiColombo/BepiColombo_factsheet"
+    },
+    {
+     "title": "ISAS/JAXA: Mio separates in orbit around Mercury (10 Dec 07:47 JST)",
+     "url": "https://www.isas.jaxa.jp/en/topics/004721.html"
     }
    ],
    "status_note_zh": "入轨点火因软件故障提前中止并进入安全模式，随后恢复（初始轨道周期 75 小时而非 58 小时）。星历 -121 为欧方 MPO；日方 Mio 的 Horizons ID 未找到。"
@@ -785,7 +818,7 @@
      "zh": "飞掠丁基内什"
     },
     {
-     "date": "2024-12-12",
+     "date": "2024-12-13",
      "zh": "第二次地球飞掠"
     },
     {
@@ -793,16 +826,20 @@
      "zh": "飞掠唐纳德约翰森"
     },
     {
-     "date": "2027-08-12",
-     "zh": "飞掠特洛伊小行星尤里巴特斯"
-    },
-    {
-     "date": "2033-03-02",
-     "zh": "飞掠帕特洛克洛斯双星"
-    },
-    {
      "date": "2026-10-28",
      "zh": "进入木星特洛伊群区域"
+    },
+    {
+     "date": "2027-08-11",
+     "zh": "飞掠特洛伊小行星尤里巴特斯（计划）"
+    },
+    {
+     "date": "2027-09-15",
+     "zh": "飞掠特洛伊小行星波吕墨勒（计划）"
+    },
+    {
+     "date": "2033-02-27",
+     "zh": "飞掠帕特洛克洛斯 / 墨诺提俄斯双星（计划）"
     }
    ],
    "wiki": "Lucy (spacecraft)",
@@ -820,6 +857,10 @@
     {
      "title": "NASA — Lucy 发射新闻资料包（2021）（发射质量）",
      "url": "https://planetary.s3.amazonaws.com/assets/pdfs/lucy_press_kit.pdf"
+    },
+    {
+     "title": "JPL Horizons: Lucy (-49) flight plan, revised 2026-12-01",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27-49%27&MAKE_EPHEM=NO"
     }
    ]
   },
@@ -838,7 +879,7 @@
    "target_zh": "(16) 灵神星",
    "target_body": "psyche",
    "status": "active",
-   "phase_zh": "电推进巡航；2026-05-15 火星引力辅助成功（约 4500 km），2029 年抵达灵神星",
+   "phase_zh": "电推进巡航；2026-05-15 火星引力辅助成功（约 4609 km），2029 年抵达灵神星",
    "orbit_zh": "霍尔推力器电推进日心轨道，2026 年 5 月火星飞掠，2029 年 8 月抵达金属小行星灵神星。",
    "description_zh": "探访可能是原行星金属核残骸的 M 型小行星灵神星；同时搭载深空光通信（DSOC）技术验证，实现深空激光通信。",
    "instruments": [
@@ -859,11 +900,15 @@
     },
     {
      "date": "2026-05-15",
-     "zh": "火星引力辅助（高度约 4500 km）"
+     "zh": "火星引力辅助（高度约 4609 km）"
+    },
+    {
+     "date": "2029-07",
+     "zh": "被灵神星引力捕获（计划）"
     },
     {
      "date": "2029-08",
-     "zh": "抵达灵神星"
+     "zh": "开始环绕灵神星的轨道运行（计划）"
     }
    ],
    "wiki": "Psyche (spacecraft)",
@@ -881,6 +926,10 @@
     {
      "title": "NASA/JPL — Psyche 发射新闻资料包（2023）（发射质量）",
      "url": "https://d2pn8kiwq2w21t.cloudfront.net/documents/psyche-press-kit.pdf"
+    },
+    {
+     "title": "NASA Photojournal: Psyche's Mission Plan (capture July 2029, orbit ops Aug 2029)",
+     "url": "https://science.nasa.gov/photojournal/psyches-mission-plan/"
     }
    ]
   },
@@ -930,8 +979,8 @@
      "zh": "阿波菲斯近地飞掠（约 3.2 万公里）"
     },
     {
-     "date": "2029-04",
-     "zh": "与阿波菲斯会合"
+     "date": "2029-06",
+     "zh": "抵达阿波菲斯，开始约 18 个月探测（计划）"
     }
    ],
    "wiki": "OSIRIS-REx",
@@ -949,6 +998,10 @@
     {
      "title": "NASA — OSIRIS-REx 发射新闻资料包（2016）（发射质量）",
      "url": "https://www.nasa.gov/wp-content/uploads/2016/06/osiris-rex_press_kit_0.pdf"
+    },
+    {
+     "title": "NASA Science: Apophis Exploration (arrive June 2029, 18-month campaign)",
+     "url": "https://science.nasa.gov/solar-system/asteroids/apophis-exploration/"
     }
    ],
    "status_note_zh": "2026-10 亚利桑那大学通报航天器健康、处于平静巡航。FY26 预算提案曾建议终止，国会大体恢复科学经费，但未见 APEX 专项条目。"
@@ -968,7 +1021,7 @@
    "target_zh": "迪蒂莫斯 / 迪莫弗斯双小行星",
    "target_body": "didymos",
    "status": "active",
-   "phase_zh": "2026 年 11 月初抵达迪蒂莫斯系统，12-02 起开始详细测绘；2027 年 1 月释放立方星",
+   "phase_zh": "2026 年 11 月初抵达迪蒂莫斯系统，12 月起开始详细测绘；2027 年 1 月释放立方星",
    "orbit_zh": "2025 年 3 月飞掠火星与火卫二，随后飞往迪蒂莫斯双小行星系统，计划 2026 年底抵达并开展约 6 个月的近距离探测。",
    "description_zh": "行星防御任务：详细测量 2022 年被 NASA DART 撞击的小卫星迪莫弗斯，评估动能撞击偏转小行星的效果；携带两颗立方星 Milani 与 Juventas。",
    "instruments": [
@@ -989,11 +1042,11 @@
      "zh": "飞掠火星，拍摄火卫二"
     },
     {
-     "date": "2026-11-05",
-     "zh": "抵达迪蒂莫斯系统（来源日期不一）"
+     "date": "2026-11",
+     "zh": "上旬抵达迪蒂莫斯系统"
     },
     {
-     "date": "2026-12-02",
+     "date": "2026-12",
      "zh": "开始详细测绘"
     },
     {
@@ -1062,7 +1115,7 @@
      "zh": "第二次着陆采样"
     },
     {
-     "date": "2020-12-06",
+     "date": "2020-12-05",
      "zh": "样本舱返回地球"
     },
     {
@@ -1120,12 +1173,12 @@
    ],
    "timeline": [
     {
-     "date": "2025-05-28",
-     "zh": "长征三号乙发射（北京时间 5 月 29 日）"
+     "date": "2025-05-29",
+     "zh": "长征三号乙发射"
     },
     {
-     "date": "2026-07-04",
-     "zh": "抵达 2016 HO3（约 7 月初）"
+     "date": "2026-07-01",
+     "zh": "与小行星 2016 HO3 交会"
     },
     {
      "date": "2026-12-05",
@@ -1136,8 +1189,8 @@
      "zh": "离开小行星（计划）"
     },
     {
-     "date": "2027-11",
-     "zh": "样本返回地球（计划）"
+     "date": "2027",
+     "zh": "样本返回地球（计划，约 2027 年底）"
     },
     {
      "date": "2035",
@@ -1166,9 +1219,13 @@
     {
      "title": "中国航天科技集团 — 天问二号探测器入选 2025 年度“十大国之重器”（发射质量）",
      "url": "https://www.spacechina.com/n25/n2014789/n2014804/c4522510/content.html"
+    },
+    {
+     "title": "国家航天局：天问二号探测器首次成功开展小行星采样（2026-12-05）",
+     "url": "https://www.cnsa.gov.cn/n6758823/n6758838/c10820602/content.html"
     }
    ],
-   "status_note_zh": "发射为北京时间 2025-05-29（UTC 05-28）。2026 年 6–7 月抵达；采样细节来自媒体报道，CNSA 未公开轨道数据。"
+   "status_note_zh": "发射为北京时间 2025-05-29（UTC 05-28）。2026-07-01 与小行星交会；2026-12-05 首次采样由国家航天局官方确认，CNSA 未公开轨道数据。"
   },
   {
    "id": "mro",
@@ -1845,8 +1902,8 @@
      "zh": "首次快速数据发布（Q1）"
     },
     {
-     "date": "2026-10",
-     "zh": "首个正式数据发布 DR1（计划）"
+     "date": "2026-11-12",
+     "zh": "发布 DR1-Foundation（首个主要数据发布；完整 DR1 预计 2027 年中）"
     }
    ],
    "wiki": "Euclid (spacecraft)",
@@ -1859,6 +1916,10 @@
     {
      "title": "ESA Sci&Tech — Euclid spacecraft（发射质量）",
      "url": "https://sci.esa.int/web/euclid/-/spacecraft"
+    },
+    {
+     "title": "ESA: Euclid lays the foundation for its best-ever 3D map of the Universe (12 Nov 2026)",
+     "url": "https://www.esa.int/articles/about-us/directorates/science/euclid/euclid-lays-the-foundation-for-its-best-ever-3d-map-of-the-universe"
     }
    ]
   },
@@ -2190,7 +2251,7 @@
     },
     {
      "date": "2026-02-01",
-     "zh": "开始科学运行（计划）"
+     "zh": "开始两年主科学任务"
     }
    ],
    "wiki": "Interstellar Mapping and Acceleration Probe",
@@ -2211,6 +2272,10 @@
     {
      "title": "NASA — IMAP 新闻资料包（发射质量）",
      "url": "https://assets.science.nasa.gov/content/dam/science/missions/imap/IMAP%20Press%20Kit.pdf"
+    },
+    {
+     "title": "NASA IMAP blog: IMAP begins primary science mission (Feb. 1)",
+     "url": "https://science.nasa.gov/blogs/imap/2026/02/02/nasas-imap-begins-primary-science-mission/"
     }
    ]
   },
@@ -2303,8 +2368,8 @@
      "zh": "公布首光图像"
     },
     {
-     "date": "2026-01-14",
-     "zh": "进入 L1 轨道"
+     "date": "2026-01-08",
+     "zh": "进入 L1 晕轨道"
     },
     {
      "date": "2026-03-01",
@@ -2321,6 +2386,10 @@
     {
      "title": "NASA Science — Carruthers",
      "url": "https://science.nasa.gov/mission/carruthers-geocorona-observatory/"
+    },
+    {
+     "title": "NASA Carruthers blog: reaches target orbit (final maneuver Jan. 8)",
+     "url": "https://science.nasa.gov/blogs/carruthers-geocorona-observatory/2026/01/12/nasas-carruthers-geocorona-observatory-reaches-target-orbit/"
     }
    ]
   },
@@ -2362,8 +2431,12 @@
      "zh": "进入月球轨道"
     },
     {
-     "date": "2011-09",
-     "zh": "转入科学扩展任务"
+     "date": "2010-09-16",
+     "zh": "探索任务结束，转入科学任务"
+    },
+    {
+     "date": "2012-09-15",
+     "zh": "进入扩展科学任务"
     }
    ],
    "wiki": "Lunar Reconnaissance Orbiter",
@@ -2376,6 +2449,10 @@
     {
      "title": "NASA — LRO/LCROSS 发射新闻资料包（2009）（发射质量）",
      "url": "https://web.archive.org/web/20230425142751/http://www.nasa.gov/pdf/360020main_LRO_LCROSS_presskit2.pdf"
+    },
+    {
+     "title": "PDS Geosciences: LRO mission description (mission phases)",
+     "url": "https://pds-geosciences.wustl.edu/missions/lro/docs/lro_mission.txt"
     }
    ]
   },
@@ -2536,8 +2613,8 @@
      "zh": "着陆月球背面"
     },
     {
-     "date": "2024-03-20",
-     "zh": "鹊桥二号发射，接替中继"
+     "date": "2024-04-06",
+     "zh": "鹊桥二号与嫦娥四号完成对通测试，接替中继"
     }
    ],
    "wiki": "Chang'e 4",
@@ -2564,6 +2641,10 @@
     {
      "title": "国家空间科学数据中心 — 嫦娥四号（发射质量）",
      "url": "https://www.nssdc.ac.cn/mobile/nssdc_zh/html/task/change4.html"
+    },
+    {
+     "title": "国家航天局：鹊桥二号中继星任务取得圆满成功（4 月 6 日与嫦娥四号对通）",
+     "url": "https://www.cnsa.gov.cn/n6758823/n6758844/n10518102/n10518147/c10503942/content.html"
     }
    ]
   },
@@ -2878,7 +2959,7 @@
    ],
    "timeline": [
     {
-     "date": "2018-05-20",
+     "date": "2018-05-21",
      "zh": "长征四号丙发射"
     },
     {
@@ -2939,8 +3020,12 @@
      "zh": "发射（上面级故障后自主救援）"
     },
     {
-     "date": "2024-08",
-     "zh": "进入 DRO 轨道"
+     "date": "2024-07-15",
+     "zh": "DRO-A/B 组合体进入 DRO 轨道"
+    },
+    {
+     "date": "2024-08-28",
+     "zh": "DRO-A、DRO-B 分离"
     },
     {
      "date": "2026-03",
@@ -2963,6 +3048,10 @@
     {
      "title": "Gunter's Space Page — DRO A, B",
      "url": "https://space.skyrocket.de/doc_sdat/dro-a.htm"
+    },
+    {
+     "title": "中科院空间应用中心：DRO-A/B 卫星入轨与分离",
+     "url": "http://www.csu.cas.cn/gb/zyxw/202504/t20250418_7604406.html"
     }
    ]
   },
@@ -2982,7 +3071,7 @@
    "target_body": "moon",
    "system": "moon",
    "status": "active",
-   "status_note_zh": "2025 年 3 月由 DRO 转入地月共振轨道；2026 年 3 月报道仍在运行。",
+   "status_note_zh": "2025 年 3 月底开始由 DRO 向地月共振轨道转移；2026 年 3 月报道仍在运行。",
    "phase_zh": "地月共振轨道技术试验",
    "orbit_zh": "地月共振轨道（大范围地月空间椭圆轨道）。",
    "description_zh": "与 DRO-A 组成星座，开展地月空间轨道转移与星间链路试验。",
@@ -2996,7 +3085,7 @@
     },
     {
      "date": "2025-03",
-     "zh": "转入地月共振轨道"
+     "zh": "月底开始向地月共振轨道转移"
     }
    ],
    "wiki": null,
@@ -3011,6 +3100,10 @@
     {
      "title": "CAS — Experimental satellite constellation (2026-03)",
      "url": "https://english.cas.cn/newsroom/cas-in-media/202603/t20260326_1153818.shtml"
+    },
+    {
+     "title": "中国科学院：我国成功构建地月空间三星星座（DRO-B 3 月底开始转移）",
+     "url": "https://www.cas.cn/cm/202504/t20250417_5064418.shtml"
     }
    ]
   },

@@ -222,7 +222,7 @@ function renderDetail(m) {
     <div class="d-sec"><h3>任务简介</h3><p>${esc(m.description_zh)}</p></div>
     <div class="d-sec"><h3>轨道与轨迹</h3><p>${esc(m.orbit_zh)}</p></div>
     <div class="d-sec"><h3>主要载荷</h3><div class="inst">${(m.instruments ?? []).map((i) => `<span>${esc(i)}</span>`).join('')}</div></div>
-    <div class="d-sec"><h3>任务时间线</h3><ul class="timeline">${tl}</ul></div>
+    <div class="d-sec"><h3>任务时间线 <small>${m.agency.some((a) => a === 'CNSA' || a === 'CAS') ? '日期为北京时间' : '日期为 UTC'}</small></h3><ul class="timeline">${tl}</ul></div>
     <div class="d-sec sources"><h3>资料来源</h3>
       ${(m.sources ?? []).map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">↗ ${esc(s.title)}</a>`).join('')}
       ${p.method === 'horizons' ? `<a href="https://ssd.jpl.nasa.gov/horizons/app.html#/" target="_blank" rel="noopener">↗ JPL Horizons（目标 ID ${esc(p.horizons_id)}）</a>` : ''}
@@ -258,7 +258,7 @@ function sbdbStats(b) {
   const st = (k, val, u, f) => ({ k, v: val, u, src: 'sbdb', auto: auto.has(f) });
   const key = [], more = [];
   if (v.diameter_km != null && !hasHandSize) key.push(st('直径', fmtSize(v.diameter_km), '等效直径', 'diameter'));
-  if (v.rot_h != null) { const [a, u] = fmtRot(v.rot_h); key.push(st('自转周期', a, u, 'rot')); }
+  if (v.rot_h != null) { const [a, u] = fmtRot(v.rot_h); const n = b.sbdb_notes?.rot; key.push(st('自转周期', a, [u, n].filter(Boolean).join('；'), 'rot')); }
   if (v.per_d != null) { const [a, u] = fmtPeriod(v.per_d); key.push(st('公转周期', a, u, 'per')); }
   if (v.i != null) key.push(st('轨道倾角（对黄道）', `${round(v.i, 2)}°`, '', 'i'));
   if (v.neo != null) key.push(st('近地 / 潜在威胁', `${v.neo ? '是' : '否'} / ${v.pha ? '是' : '否'}`, v.pha ? '潜在威胁小行星（PHA）' : v.neo ? '近地天体（NEO）' : '', 'pha'));
@@ -269,9 +269,12 @@ function sbdbStats(b) {
   return { key, more };
 }
 
+// `src` is one source id or an array of them; each becomes a [n] link to the card's source list.
 function srcRef(b, x) {
-  const i = (b.sources ?? []).findIndex((s) => s.id === x?.src);
-  return i < 0 ? '' : `<sup><a href="#src-${esc(b.id)}-${i + 1}" data-src="${i + 1}" title="${esc(b.sources[i].title)}">[${i + 1}]</a></sup>`;
+  return [x?.src ?? []].flat().map((id) => {
+    const i = (b.sources ?? []).findIndex((s) => s.id === id);
+    return i < 0 ? '' : `<sup><a href="#src-${esc(b.id)}-${i + 1}" data-src="${i + 1}" title="${esc(b.sources[i].title)}">[${i + 1}]</a></sup>`;
+  }).join('');
 }
 function statHTML(b, x, wide = false) {
   const tag = x.auto ? `<span class="tag" title="由 JPL SBDB 自动更新${b.sbdb?.fetchedAt ? '（' + esc(b.sbdb.fetchedAt.slice(0, 10)) + '）' : ''}">SBDB</span>` : '';
@@ -302,7 +305,7 @@ function renderBody(b) {
       <div class="stats">${stats.map((x) => statHTML(b, x)).join('')}</div>
       ${b.targets ? `<div class="kvs targets">${b.targets.map((t) => {
         const d = t.sbdbData?.values?.diameter_km;
-        return `<div class="kv"><span>${esc(t.name_zh)}<small>${esc(t.name_en)}${d ? ' · 约 ' + round(d, 0) + ' km' : ''}</small></span><b class="${t.date > today ? 'future' : ''}">${esc(t.date)}${t.date > today ? ' · 计划' : ''}</b></div>`;
+        return `<div class="kv"><span>${esc(t.name_zh)}<small>${esc(t.name_en)}${t.size_zh ? ' · ' + esc(t.size_zh) : d ? ' · 约 ' + round(d, 0) + ' km' : ''}</small></span><b class="${t.date > today ? 'future' : ''}">${esc(t.date)}${t.date > today ? ' · 计划' : ''}</b></div>`;
       }).join('')}</div>` : ''}
       ${b.note_zh ? `<div class="note" style="margin-top:12px">${esc(b.note_zh)}</div>` : ''}
     </div>
@@ -311,7 +314,7 @@ function renderBody(b) {
     ${env ? `<div class="d-sec"><h3>环境特点</h3><ul class="env">${env}</ul></div>` : ''}
     ${(b.sections ?? []).map((sec) => `<div class="d-sec"><h3>${esc(sec.h)}</h3><div class="kvs orbits">${sec.items.map((it) => `<div class="orbit-item"><b>${esc(it.k)}</b>${srcRef(b, it)}<p>${esc(it.zh)}</p>${it.body && bodyById.has(it.body) ? `<button class="link-btn" data-body="${esc(it.body)}">${esc(bodyById.get(it.body).name_zh)} 资料卡 ›</button>` : ''}</div>`).join('')}</div></div>`).join('')}
     ${more.length ? `<div class="d-sec"><details class="more"><summary>更多参数 <span>${more.length}</span></summary><div class="kvs">${more.map((x) => kvHTML(b, x)).join('')}</div></details></div>` : ''}
-    <div class="d-sec"><h3>在这里工作的探测器 <small>${probes.length}</small></h3>
+    <div class="d-sec"><h3>相关探测器（含已飞掠及计划到访） <small>${probes.length}</small></h3>
       ${probes.length ? `<ul class="plist">${probes.map((m) => `<li><button data-probe="${esc(m.id)}"><span class="nm">${esc(m.name_zh)}</span><span class="meta">${esc(m.agency.join(' / '))} · ${esc(m.target_zh)}</span><span class="badges">${statusBadges(m)}</span></button></li>`).join('')}</ul>`
         : `<p class="dim">${b.id === 'earth' ? '本站只收录深空与月球探测器；绕地卫星不在其列。地球附近的日地 L1、L2 点见对应资料卡。' : '本站目前没有收录在这里工作的探测器。'}</p>${b.id === 'earth' ? `<div class="link-row"><button class="link-btn" data-body="sel1">日地 L1 点 ›</button><button class="link-btn" data-body="sel2">日地 L2 点 ›</button><button class="link-btn" data-body="moon">月球 ›</button></div>` : ''}`}
     </div>

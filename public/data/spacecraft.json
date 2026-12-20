@@ -1,6 +1,6 @@
 {
  "asOf": "2026-12-20",
- "generatedAt": "2026-12-20T08:33:22.954Z",
+ "generatedAt": "2026-12-20T09:09:23.748Z",
  "positionsFetchedAt": "2026-12-20T08:21:57.230Z",
  "rosterReviewedAt": "2026-12-13",
  "frame": "Heliocentric ecliptic J2000; helio in AU, geo/moon-relative in km",
@@ -1939,7 +1939,7 @@
      {
       "k": "日冕温度",
       "v": "可达约 200 万 °C",
-      "u": "比光球热数百倍",
+      "u": "比光球热数百倍；耀斑日冕环更热",
       "src": "nasa"
      },
      {
@@ -1963,9 +1963,14 @@
     ],
     "more": [
      {
-      "k": "自转轴相对黄道倾角",
+      "k": "太阳赤道面与黄道面夹角",
       "v": "7.25°",
-      "src": "nssdc"
+      "src": "omni"
+     },
+     {
+      "k": "耀斑中的日冕环温度",
+      "v": "可达约 1000 万 K",
+      "src": "smm"
      },
      {
       "k": "光度",
@@ -1979,7 +1984,7 @@
      },
      {
       "k": "最新 13 个月平滑黑子数",
-      "v": "84.7（2026-05，SILSO 截至 2026-12 发布）",
+      "v": "84.7（2026-05，SILSO 暂定值）",
       "src": "silso"
      },
      {
@@ -1995,11 +2000,11 @@
     },
     "environment": [
      {
-      "zh": "日冕离表面越远反而越热，最高可达约 200 万 °C，远高于约 5500 °C 的光球，这是太阳物理最大的谜团之一。",
+      "zh": "日冕离表面越远反而越热，可达约 200 万 °C，远高于约 5500 °C 的光球，这是太阳物理最大的谜团之一。",
       "src": "nasa"
      },
      {
-      "zh": "日珥、耀斑和日冕物质抛射（CME）都发生在日冕中；它们和持续吹出的太阳风一起决定地球附近的空间天气。",
+      "zh": "日珥、耀斑和日冕物质抛射（CME）等太阳活动出现在色球和日冕这些外层大气中；它们和持续吹出的太阳风一起决定地球附近的空间天气。",
       "src": "nasa"
      },
      {
@@ -2007,8 +2012,11 @@
       "src": "silso"
      },
      {
-      "zh": "帕克太阳探测器每约 88 天以约 690 万公里的近日点穿过日冕直接取样；太阳轨道飞行器则逐步抬高轨道倾角，从高纬度观测太阳极区。",
-      "src": "missions"
+      "zh": "帕克太阳探测器约每 88 天过一次近日点（距光球约 620 万公里），穿过日冕直接取样；太阳轨道飞行器则逐步抬高轨道倾角，从高纬度观测太阳极区。",
+      "src": [
+       "parker24",
+       "missions"
+      ]
      }
     ],
     "sources": [
@@ -2031,6 +2039,21 @@
       "id": "missions",
       "title": "本站任务数据：帕克太阳探测器 / 太阳轨道飞行器（见各探测器资料来源）",
       "url": "https://science.nasa.gov/mission/parker-solar-probe/"
+     },
+     {
+      "id": "omni",
+      "title": "NASA OMNIWeb: Description of Heliospheric Coordinate Systems（太阳赤道面与黄道面夹角 7.25°）",
+      "url": "https://omniweb.gsfc.nasa.gov/coho/helios/plan_des.html"
+     },
+     {
+      "id": "smm",
+      "title": "NASA/Marshall Solar Physics: Solar Maximum Mission（日冕环可达 1000 万 K）",
+      "url": "https://solarscience.msfc.nasa.gov/SMM.shtml"
+     },
+     {
+      "id": "parker24",
+      "title": "NASA Parker blog: 24th close approach（距太阳表面 620 万公里）",
+      "url": "https://science.nasa.gov/blogs/parker-solar-probe/2025/06/23/parker-solar-probe-completes-24th-close-approach-to-sun/"
      }
     ]
    },
@@ -2129,8 +2152,8 @@
       "src": "nasa"
      },
      {
-      "zh": "两极深坑的永久阴影区可能冷到足以保存水冰。",
-      "src": "nasa"
+      "zh": "信使号在两极终年不见阳光的深坑中发现了水冰存在的证据。",
+      "src": "messenger"
      },
      {
       "zh": "磁场很弱，与太阳风相互作用时会形成“磁龙卷”，把高速炽热的太阳风等离子体直接导向地表。",
@@ -2152,6 +2175,11 @@
       "id": "moons",
       "title": "NASA Science: Moons – Facts（截至 2026-10）",
       "url": "https://science.nasa.gov/solar-system/moons/facts/"
+     },
+     {
+      "id": "messenger",
+      "title": "NASA Science: MESSENGER（两极水冰证据）",
+      "url": "https://science.nasa.gov/mission/messenger/"
      }
     ]
    },
@@ -2254,7 +2282,7 @@
       "src": "nasa"
      },
      {
-      "zh": "厚厚的云层由硫酸组成，遮住了整个表面，只能靠雷达或红外窗口观测地形。",
+      "zh": "厚厚的硫酸云层遮住了整个表面；从轨道上主要靠能穿透云层的雷达测绘地形（苏联金星号着陆器曾在地表直接拍照）。",
       "src": "nasa"
      },
      {
@@ -2362,12 +2390,20 @@
       "k": "表面气压",
       "v": "1014 hPa",
       "src": "nssdc"
+     },
+     {
+      "k": "大气二氧化碳",
+      "v": "425.14 ppm（2026-09 全球月均）",
+      "src": "noaa"
      }
     ],
     "atmosphere": {
      "kind": "thick",
-     "zh": "按体积（干空气）78.08% 氮、20.95% 氧、约 0.93% 氩、二氧化碳约 420 ppm；水汽变化大，通常约 1%。表面气压 1014 hPa。",
-     "src": "nssdc"
+     "zh": "按体积（干空气）78.08% 氮、20.95% 氧、约 0.93% 氩，二氧化碳约 425 ppm（NOAA 2026-09 全球月均）；水汽变化大，通常约 1%。表面气压 1014 hPa。",
+     "src": [
+      "nssdc",
+      "noaa"
+     ]
     },
     "environment": [
      {
@@ -2398,6 +2434,11 @@
       "id": "moons",
       "title": "NASA Science: Moons – Facts（截至 2026-10）",
       "url": "https://science.nasa.gov/solar-system/moons/facts/"
+     },
+     {
+      "id": "noaa",
+      "title": "NOAA GML: Global monthly mean CO₂（co2_mm_gl）",
+      "url": "https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_mm_gl.txt"
      }
     ]
    },
@@ -2426,8 +2467,11 @@
      {
       "k": "自转周期",
       "v": "27.32 天",
-      "u": "同步自转，始终一面朝向地球",
-      "src": "nssdc"
+      "u": "同步自转；因天平动，地球上累计可看到约 59% 的月面",
+      "src": [
+       "nssdc",
+       "libr"
+      ]
      },
      {
       "k": "赤道半径",
@@ -2467,7 +2511,7 @@
       "src": "nssdc"
      },
      {
-      "k": "自转轴相对轨道倾角",
+      "k": "自转轴与轨道面法线夹角",
       "v": "6.68°",
       "src": "nssdc"
      },
@@ -2493,7 +2537,7 @@
       "src": "nasa"
      },
      {
-      "zh": "两极的永久阴影区内有高浓度水冰，是未来载人基地最看重的资源。",
+      "zh": "两极部分永久阴影区内探测到水冰，分布和含量因地而异；这是未来载人基地看重的资源。",
       "src": "nasa"
      },
      {
@@ -2507,29 +2551,38 @@
       "items": [
        {
         "k": "环月轨道",
-        "zh": "月球勘测轨道飞行器、赏月号、月船 2 号等在低环月轨道测绘月面；天都二号也在环月轨道。",
-        "src": "missions"
+        "zh": "月球勘测轨道飞行器、赏月号、月船 2 号等在低环月轨道测绘月面；天都一号、二号 2024 年 3 月进入环月使命轨道（天都二号目前状态待核实）。",
+        "src": "cnsaqq2"
        },
        {
         "k": "大椭圆冻结轨道",
-        "zh": "鹊桥二号：近月点约 200 km、远月点约 16,000 km、周期 24 小时，长时间停留在南半球上空，为月球背面中继。",
-        "src": "missions"
+        "zh": "鹊桥二号 2024-04-02 进入周期 24 小时的环月大椭圆使命轨道（近月点约 200 km、远月点约 16,000 km），为月球背面任务中继。",
+        "src": [
+         "cnsaqq2",
+         "missions"
+        ]
        },
        {
         "k": "远距离逆行轨道（DRO）",
-        "zh": "DRO-A：距月球约 7–10 万公里，长期稳定、几乎不需要维持。",
-        "src": "missions"
+        "zh": "DRO-A：2024-07-15 进入 DRO，距月球约 7–10 万公里，长期稳定、几乎不需要维持。",
+        "src": [
+         "casdroa",
+         "missions"
+        ]
        },
        {
         "k": "地月共振轨道",
-        "zh": "DRO-B、天都一号：在大范围地月空间椭圆轨道上运行，天都一号为 3:1 共振轨道。",
-        "src": "missions"
+        "zh": "DRO-B 于 2025 年 3 月底开始向地月共振轨道转移；天都一号于 2025 年 5 月转入 3:1 地月共振轨道。",
+        "src": [
+         "casdro",
+         "scio"
+        ]
        },
        {
         "k": "地月 L2 晕轨道",
-        "zh": "鹊桥中继星位于月球背面上空约 6.5 万公里处，见“地月 L2 点”资料卡。",
+        "zh": "鹊桥中继星 2018 年进入月球背面上空约 6.5 万公里处的晕轨道，见“地月 L2 点”资料卡。",
         "body": "eml2",
-        "src": "missions"
+        "src": "cnsaqq1"
        }
       ]
      }
@@ -2547,8 +2600,38 @@
      },
      {
       "id": "missions",
-      "title": "本站任务数据：鹊桥二号、DRO-A/B、天都一号的轨道说明（见各探测器资料来源）",
+      "title": "中国科学院：DRO 星座运行两年（DRO-A 轨道距离）",
       "url": "https://english.cas.cn/newsroom/cas-in-media/202603/t20260326_1153818.shtml"
+     },
+     {
+      "id": "libr",
+      "title": "NASA GSFC: Librations of the Moon（约 59% 月面可见）",
+      "url": "https://pwg.gsfc.nasa.gov/stargaze/Smoon4.htm"
+     },
+     {
+      "id": "cnsaqq2",
+      "title": "国家航天局：鹊桥二号中继星任务取得圆满成功（24 小时环月使命轨道）",
+      "url": "https://www.cnsa.gov.cn/n6758823/n6758844/n10518102/n10518147/c10503942/content.html"
+     },
+     {
+      "id": "casdroa",
+      "title": "中科院空间应用中心：DRO-A/B 7 月 15 日 DRO 入轨",
+      "url": "http://www.csu.cas.cn/gb/zyxw/202504/t20250418_7604406.html"
+     },
+     {
+      "id": "casdro",
+      "title": "中国科学院：我国成功构建地月空间三星星座（DRO-B 2025 年 3 月底开始转移）",
+      "url": "https://www.cas.cn/cm/202504/t20250417_5064418.shtml"
+     },
+     {
+      "id": "scio",
+      "title": "SCIO: Tiandu-1 enters 3:1 Earth-Moon resonance orbit (2025-05)",
+      "url": "http://english.scio.gov.cn/chinavoices/2025-05/28/content_117900045.html"
+     },
+     {
+      "id": "cnsaqq1",
+      "title": "CNSA: Relay satellite for Chang'e-4 lunar probe enters planned orbit",
+      "url": "https://www.cnsa.gov.cn/english/n6465652/n6465653/c6801923/content.html"
      }
     ]
    },
@@ -2599,8 +2682,11 @@
      {
       "k": "全球磁场",
       "v": "无",
-      "u": "南半球地壳保留古老磁化",
-      "src": "nasa"
+      "u": "古老地壳磁化主要集中在南半球",
+      "src": [
+       "nasa",
+       "ntrs"
+      ]
      },
      {
       "k": "已知卫星",
@@ -2656,8 +2742,15 @@
       "src": "nasa"
      },
      {
-      "zh": "如今没有全球磁场，只有南半球地壳保留约 40 亿年前的磁化痕迹；希望号、ESCAPADE 等任务专门研究火星上层大气和磁层环境。",
-      "src": "nasa"
+      "zh": "如今没有全球磁场；约 40 亿年前留下的地壳磁化主要集中在南半球，北半球只有较弱的局部磁异常。",
+      "src": [
+       "nasa",
+       "ntrs"
+      ]
+     },
+     {
+      "zh": "ESCAPADE 双星研究太阳风与火星“混合型”磁层的相互作用及大气逃逸；希望号则专注火星大气。",
+      "src": "escapade"
      }
     ],
     "sources": [
@@ -2675,6 +2768,16 @@
       "id": "moons",
       "title": "NASA Science: Moons – Facts（截至 2026-10）",
       "url": "https://science.nasa.gov/solar-system/moons/facts/"
+     },
+     {
+      "id": "ntrs",
+      "title": "NASA NTRS: Mapping Weak Crustal Magnetic Fields on Mars with Electron Reflectometry（北半球弱磁异常）",
+      "url": "https://ntrs.nasa.gov/citations/20040062161"
+     },
+     {
+      "id": "escapade",
+      "title": "NASA Science: ESCAPADE",
+      "url": "https://science.nasa.gov/mission/escapade/"
      }
     ]
    },
@@ -2696,9 +2799,8 @@
      },
      {
       "k": "轨道倾角（对火星赤道）",
-      "v": "约 1.1°",
-      "u": "JPL 局地拉普拉斯面，与火星赤道夹角 0.0°",
-      "src": "jplsat"
+      "v": "1.08°",
+      "src": "nssdc"
      },
      {
       "k": "轨道半长轴",
@@ -2719,9 +2821,9 @@
       "src": "nssdc"
      },
      {
-      "k": "表面重力",
+      "k": "引力加速度（估算）",
       "v": "约 0.0006 g",
-      "u": "约 0.0058 m/s²，由 JPL GM 与平均半径计算",
+      "u": "约 0.0058 m/s²，按平均半径由 JPL GM 计算；形状不规则，各处差别大",
       "src": "jplphys"
      }
     ],
@@ -2775,11 +2877,6 @@
       "id": "nssdc",
       "title": "NASA NSSDCA Mars Fact Sheet（含火卫一、火卫二）",
       "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html"
-     },
-     {
-      "id": "jplsat",
-      "title": "JPL SSD Planetary Satellite Mean Elements",
-      "url": "https://ssd.jpl.nasa.gov/sats/elem/"
      },
      {
       "id": "jplphys",
@@ -2837,9 +2934,9 @@
       "src": "nssdc"
      },
      {
-      "k": "云顶温度",
+      "k": "1 bar 气压层温度",
       "v": "约 -108 °C",
-      "u": "1 bar 处 165 K",
+      "u": "165 K",
       "src": "nssdc"
      },
      {
@@ -2893,11 +2990,14 @@
       "src": "nasa"
      },
      {
-      "zh": "大红斑是一个比地球还大的风暴，已被持续观测 300 多年，深入云顶以下数百公里。",
-      "src": "nasa"
+      "zh": "大红斑是一个比地球还大的风暴：1831 年已有确切记录，1878 年起每年都有观测；它向云顶以下延伸数百公里。",
+      "src": [
+       "grs",
+       "nasa"
+      ]
      },
      {
-      "zh": "朱诺号的重力与磁场测量显示，木星内核比预想的大得多，而且不是固态的。",
+      "zh": "朱诺号的重力与磁场测量显示，木星内核比预想的大得多且不是固态，而是部分溶解、与周围没有清晰边界。",
       "src": "nasa"
      }
     ],
@@ -2916,6 +3016,11 @@
       "id": "moons",
       "title": "NASA Science: Jupiter Moons（115 颗，2026）/ Moons – Facts（截至 2026-10）",
       "url": "https://science.nasa.gov/jupiter/jupiter-moons/"
+     },
+     {
+      "id": "grs",
+      "title": "NASA: Jupiter's Great Red Spot Getting Taller as it Shrinks（1831 年首次确认，1878 年起连续记录）",
+      "url": "https://science.nasa.gov/solar-system/planets/jupiter/jupiters-great-red-spot-getting-taller-as-it-shrinks/"
      }
     ]
    },
@@ -2937,9 +3042,8 @@
      },
      {
       "k": "轨道倾角（对木星赤道）",
-      "v": "约 0.5°",
-      "u": "JPL 局地拉普拉斯面，与木星赤道夹角 0.0°",
-      "src": "jplsat"
+      "v": "0.47°",
+      "src": "nssdc"
      },
      {
       "k": "轨道半长轴",
@@ -2973,7 +3077,7 @@
      {
       "k": "全球磁场",
       "v": "无自身磁场",
-      "u": "木星磁场在其地下海洋中感应出磁场",
+      "u": "观测到感应磁场，支持冰下存在导电咸水海洋的解释",
       "src": "nasa"
      }
     ],
@@ -2990,8 +3094,11 @@
      },
      {
       "k": "冰壳厚度（估计）",
-      "v": "约 15–25 km",
-      "src": "nasa"
+      "v": "传统估计约 15–25 km；朱诺号测得 2022 年飞掠区域平均约 29 km",
+      "src": [
+       "nasa",
+       "juno"
+      ]
      },
      {
       "k": "海洋深度（估计）",
@@ -3006,8 +3113,11 @@
     },
     "environment": [
      {
-      "zh": "冰壳估计厚 15–25 km，下面可能是深 60–150 km 的咸水海洋，水量或为地球海洋的两倍，是寻找地外生命最有希望的地方之一。",
-      "src": "nasa"
+      "zh": "冰壳传统估计厚 15–25 km（朱诺号测得 2022 年飞掠区域平均约 29 km），下面可能是深 60–150 km 的咸水海洋，水量或为地球海洋的两倍，是寻找地外生命最有希望的地方之一。",
+      "src": [
+       "nasa",
+       "juno"
+      ]
      },
      {
       "zh": "表面持续受到木星强辐射轰击；辐射也可能为冰下海洋制造化学“燃料”。",
@@ -3029,11 +3139,6 @@
       "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/joviansatfact.html"
      },
      {
-      "id": "jplsat",
-      "title": "JPL SSD Planetary Satellite Mean Elements",
-      "url": "https://ssd.jpl.nasa.gov/sats/elem/"
-     },
-     {
       "id": "jplphys",
       "title": "JPL SSD Planetary Satellite Physical Parameters",
       "url": "https://ssd.jpl.nasa.gov/sats/phys_par/"
@@ -3052,6 +3157,11 @@
       "id": "missions",
       "title": "NASA Europa Clipper",
       "url": "https://science.nasa.gov/mission/europa-clipper/"
+     },
+     {
+      "id": "juno",
+      "title": "NASA: Juno measures thickness of Europa's ice shell（约 29 km）",
+      "url": "https://www.nasa.gov/missions/juno/nasas-juno-measures-thickness-of-europas-ice-shell/"
      }
     ]
    },
@@ -3073,9 +3183,8 @@
      },
      {
       "k": "轨道倾角（对木星赤道）",
-      "v": "约 0.2°",
-      "u": "JPL 局地拉普拉斯面，与木星赤道夹角 0.1°",
-      "src": "jplsat"
+      "v": "0.18°",
+      "src": "nssdc"
      },
      {
       "k": "轨道半长轴",
@@ -3102,6 +3211,12 @@
       "src": "jplphys"
      },
      {
+      "k": "白昼表面温度",
+      "v": "-183 ~ -113 °C",
+      "u": "90–160 K",
+      "src": "facts"
+     },
+     {
       "k": "全球磁场",
       "v": "有",
       "u": "铁核发电机产生，两极有极光",
@@ -3118,11 +3233,6 @@
       "k": "平均密度",
       "v": "1.942 g/cm³",
       "src": "jplphys"
-     },
-     {
-      "k": "表面温度",
-      "v": "未收录（本卡来源未给出）",
-      "src": "nasa"
      }
     ],
     "atmosphere": {
@@ -3155,11 +3265,6 @@
       "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/joviansatfact.html"
      },
      {
-      "id": "jplsat",
-      "title": "JPL SSD Planetary Satellite Mean Elements",
-      "url": "https://ssd.jpl.nasa.gov/sats/elem/"
-     },
-     {
       "id": "jplphys",
       "title": "JPL SSD Planetary Satellite Physical Parameters",
       "url": "https://ssd.jpl.nasa.gov/sats/phys_par/"
@@ -3173,6 +3278,11 @@
       "id": "missions",
       "title": "ESA Juice factsheet",
       "url": "https://www.esa.int/Science_Exploration/Space_Science/Juice/Juice_factsheet"
+     },
+     {
+      "id": "facts",
+      "title": "NASA Science: Ganymede Facts（白昼表面 90–160 K）",
+      "url": "https://science.nasa.gov/jupiter/jupiter-moons/ganymede/facts/"
      }
     ]
    },
@@ -3197,9 +3307,9 @@
       "src": "nssdc"
      },
      {
-      "k": "自转周期",
+      "k": "自转周期（传统 System III）",
       "v": "10 小时 39 分",
-      "u": "10.656 小时",
+      "u": "10.656 小时；环震学估计内部自转见更多参数",
       "src": "nssdc"
      },
      {
@@ -3215,16 +3325,20 @@
       "src": "nssdc"
      },
      {
-      "k": "云顶温度",
+      "k": "1 bar 气压层温度",
       "v": "约 -139 °C",
-      "u": "1 bar 处 134 K",
+      "u": "134 K",
       "src": "nssdc"
      },
      {
       "k": "全球磁场",
       "v": "有",
-      "u": "强度是地球的 578 倍",
-      "src": "nasa"
+      "u": "赤道表面磁场约为地球的 0.7 倍；体积巨大，磁矩为地球的数百倍",
+      "src": [
+       "nssdc",
+       "earthfs",
+       "nasa"
+      ]
      },
      {
       "k": "已知卫星",
@@ -3253,6 +3367,11 @@
       "k": "风速",
       "v": "低纬度最高约 400 m/s",
       "src": "nssdc"
+     },
+     {
+      "k": "内部自转周期（环震学估计）",
+      "v": "10 小时 33 分 38 秒",
+      "src": "jplrot"
      }
     ],
     "atmosphere": {
@@ -3262,16 +3381,25 @@
     },
     "environment": [
      {
-      "zh": "环系延伸到距土星约 28.2 万公里，但主环的厚度通常只有约 10 米。",
-      "src": "nasa"
+      "zh": "主环最外的 A 环外缘距土星中心约 13.68 万公里，F 环约 13.98 万公里，更暗的外环延伸得更远；主环厚度通常只有约 10 米。",
+      "src": [
+       "rings",
+       "nasa"
+      ]
      },
      {
-      "zh": "赤道上空风速可达约 500 m/s，北极有一个宽约 3 万公里的六边形急流。",
-      "src": "nasa"
+      "zh": "赤道上空风速可达约 400–500 m/s；北极有一个宽约 3 万公里的六边形急流。",
+      "src": [
+       "nssdc",
+       "nasa"
+      ]
      },
      {
-      "zh": "土卫六和土卫二都有地下海洋，土卫六表面还有甲烷、乙烷湖海。",
-      "src": "moonsfacts"
+      "zh": "土卫二有地下海洋；土卫六表面有甲烷、乙烷湖海，内部过去被认为有全球海洋，2025 年对卡西尼号数据的再分析认为更可能是冰层夹着冰泥和局部水囊，仍有争议。",
+      "src": [
+       "moonsfacts",
+       "titan"
+      ]
      }
     ],
     "sources": [
@@ -3294,6 +3422,26 @@
       "id": "moonsfacts",
       "title": "NASA Science: Moons – Facts",
       "url": "https://science.nasa.gov/solar-system/moons/facts/"
+     },
+     {
+      "id": "earthfs",
+      "title": "NASA NSSDCA Earth Fact Sheet（地球偶极磁场 0.306 G）",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html"
+     },
+     {
+      "id": "rings",
+      "title": "NASA NSSDCA Saturnian Rings Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/satringfact.html"
+     },
+     {
+      "id": "jplrot",
+      "title": "NASA/JPL: Scientists Finally Know What Time It Is on Saturn（10 h 33 m 38 s）",
+      "url": "https://www.jpl.nasa.gov/news/scientists-finally-know-what-time-it-is-on-saturn/"
+     },
+     {
+      "id": "titan",
+      "title": "NASA: Study Suggests Saturn's Moon Titan May Not Have Global Ocean (2025-12)",
+      "url": "https://www.nasa.gov/missions/cassini/nasa-study-suggests-saturns-moon-titan-may-not-have-global-ocean/"
      }
     ]
    },
@@ -3319,8 +3467,9 @@
      },
      {
       "k": "自转周期",
-      "v": "17.24 小时（逆向）",
-      "src": "nssdc"
+      "v": "17 小时 14 分 52 秒（逆向）",
+      "u": "哈勃 2025 年测定，比旅行者 2 号的旧值长 28 秒",
+      "src": "hubble"
      },
      {
       "k": "赤道半径",
@@ -3335,9 +3484,9 @@
       "src": "nssdc"
      },
      {
-      "k": "云顶温度",
+      "k": "1 bar 气压层温度",
       "v": "约 -197 °C",
-      "u": "1 bar 处 76 K",
+      "u": "76 K",
       "src": "nssdc"
      },
      {
@@ -3414,6 +3563,11 @@
       "id": "missions",
       "title": "NASA Voyager 2",
       "url": "https://science.nasa.gov/mission/voyager/voyager-2/"
+     },
+     {
+      "id": "hubble",
+      "title": "ESA/Hubble heic2503: Uranus' rotation rate（17 h 14 m 52 s）",
+      "url": "https://esahubble.org/news/heic2503/"
      }
     ]
    },
@@ -3455,9 +3609,9 @@
       "src": "nssdc"
      },
      {
-      "k": "云顶温度",
+      "k": "1 bar 气压层温度",
       "v": "约 -201 °C",
-      "u": "1 bar 处 72 K",
+      "u": "72 K",
       "src": "nssdc"
      },
      {
@@ -3476,7 +3630,7 @@
     "more": [
      {
       "k": "半长轴",
-      "v": "30.178 AU（45.150 亿 km）",
+      "v": "30.181 AU（45.150 亿 km）",
       "src": "nssdc"
      },
      {
@@ -3574,7 +3728,7 @@
      {
       "k": "表面温度",
       "v": "-240 ~ -226 °C",
-      "u": "平均约 -232 °C",
+      "u": "NASA Science 给出的典型范围；平均约 -232 °C",
       "src": "nasa"
      },
      {
@@ -3602,13 +3756,13 @@
      },
      {
       "k": "表面气压",
-      "v": "约 13 微巴",
+      "v": "约 13 微巴（代表性测量值）",
       "src": "nssdc"
      }
     ],
     "atmosphere": {
      "kind": "thin",
-     "zh": "稀薄：约 99% 氮，0.5% 甲烷、0.05% 一氧化碳，并有微量氰化氢和碳氢化合物；表面气压约 13 微巴，约为地球的十万分之一。",
+     "zh": "稀薄：约 99% 氮，0.5% 甲烷、0.05% 一氧化碳，并有微量氰化氢和碳氢化合物；表面气压约 13 微巴（代表性测量值），约为地球的十万分之一。",
      "src": "nssdc"
     },
     "environment": [
@@ -3725,8 +3879,8 @@
       "src": "nasa"
      },
      {
-      "zh": "NASA 灵神星探测器 2026-05 借火星引力加速，计划 2029 年 8 月抵达。",
-      "src": "missions"
+      "zh": "NASA 灵神星探测器 2026-05 借火星引力加速；预计 2029 年 7 月被灵神星引力捕获，8 月开始环绕观测。",
+      "src": "plan"
      }
     ],
     "sources": [
@@ -3744,6 +3898,11 @@
       "id": "missions",
       "title": "NASA Psyche mission",
       "url": "https://science.nasa.gov/mission/psyche/"
+     },
+     {
+      "id": "plan",
+      "title": "NASA Photojournal: Psyche's Mission Plan（2029 年 7 月捕获、8 月开始轨道运行）",
+      "url": "https://science.nasa.gov/photojournal/psyches-mission-plan/"
      }
     ]
    },
@@ -3784,6 +3943,9 @@
      },
      "url": "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=99942"
     },
+    "sbdb_notes": {
+     "rot": "主要光变周期；非主轴翻滚自转"
+    },
     "stats": [
      {
       "k": "光谱型",
@@ -3816,11 +3978,15 @@
       "src": "nasa"
      },
      {
-      "zh": "按轨道被列为潜在威胁小行星（PHA）；发现之初曾被认为可能在几十年内撞击地球，经持续跟踪，NASA 确信至少 100 年内没有撞击风险。",
+      "zh": "轨道与地球轨道的最近距离不超过 0.05 AU、且绝对星等不暗于 22.0，因此被归为潜在威胁小行星（PHA）。",
+      "src": "cneos"
+     },
+     {
+      "zh": "发现之初曾被认为可能在几十年内撞击地球；经持续跟踪，NASA 确信至少 100 年内没有撞击风险。",
       "src": "nasa"
      },
      {
-      "zh": "OSIRIS-APEX 将在这次近地飞越后与它会合，并环绕它约 18 个月。",
+      "zh": "OSIRIS-APEX 预计 2029 年 6 月抵达，开展约 18 个月的近距离探测，测绘表面并分析成分。",
       "src": "missions"
      }
     ],
@@ -3842,8 +4008,13 @@
      },
      {
       "id": "missions",
-      "title": "NASA OSIRIS-APEX",
-      "url": "https://science.nasa.gov/mission/osiris-apex/"
+      "title": "NASA Science: Apophis Exploration（2029 年 6 月抵达、18 个月探测）",
+      "url": "https://science.nasa.gov/solar-system/asteroids/apophis-exploration/"
+     },
+     {
+      "id": "cneos",
+      "title": "JPL CNEOS Glossary: PHA（MOID ≤ 0.05 AU 且 H ≤ 22.0）",
+      "url": "https://cneos.jpl.nasa.gov/glossary/PHA.html"
      }
     ]
    },
@@ -3897,9 +4068,9 @@
      },
      {
       "k": "迪莫弗斯绕转周期",
-      "v": "11 小时 23 分",
-      "u": "撞击前 11 小时 55 分",
-      "src": "dart"
+      "v": "约 11 小时 22 分",
+      "u": "撞击前 11 小时 55 分，现缩短 33 分 15 秒",
+      "src": "dartshape"
      },
      {
       "k": "两者平均间距",
@@ -3915,26 +4086,32 @@
      },
      {
       "k": "绕转周期缩短",
-      "v": "32 ± 2 分钟（初值）；NASA 后续给出 33 分钟",
-      "src": "dart"
+      "v": "33 分 15 秒（2024 年分析）；2022 年初值 32 ± 2 分钟",
+      "src": [
+       "dartshape",
+       "dart"
+      ]
      },
      {
-      "k": "密度（迪蒂莫斯，雷达）",
-      "v": "2.17 g/cm³",
-      "src": "sbdb"
+      "k": "迪蒂莫斯系统密度（DART 后）",
+      "v": "2.79 ± 0.14 g/cm³",
+      "src": "psj"
      }
     ],
     "environment": [
      {
-      "zh": "2022-09-26 NASA 的 DART 以约 6.1 km/s 撞击迪莫弗斯，把它绕迪蒂莫斯的周期从 11 小时 55 分缩短到约 11 小时 23 分——人类首次改变天体的运动。",
-      "src": "dart"
+      "zh": "2022-09-26 NASA 的 DART 以约 6.1 km/s 撞击迪莫弗斯，把它绕迪蒂莫斯的周期从 11 小时 55 分缩短了 33 分 15 秒——人类首次有意通过动能撞击改变小行星的轨道；迪莫弗斯的形状也被改变。",
+      "src": [
+       "dart",
+       "dartshape"
+      ]
      },
      {
       "zh": "2026-03 的研究显示，这次撞击还轻微改变了整个双星系统绕太阳的轨道。",
       "src": "nasa"
      },
      {
-      "zh": "欧空局赫拉号 2026 年 11 月抵达，测得撞击坑几乎和迪莫弗斯被撞的那一面一样宽；Juventas 立方星计划 2027 年 4 月登陆迪莫弗斯。",
+      "zh": "欧空局赫拉号 2026 年 11 月上旬抵达，图像显示撞击坑几乎和迪莫弗斯被撞的那一面一样宽；Juventas 立方星计划 2027 年 4 月登陆迪莫弗斯。",
       "src": "esa"
      }
     ],
@@ -3946,8 +4123,8 @@
      },
      {
       "id": "esa",
-      "title": "ESA Hera（Didymos 730 m、Dimorphos 151 m、间距约 1 km）",
-      "url": "https://www.esa.int/Space_Safety/Hera"
+      "title": "ESA: Hera closes in on worldlet in motion（Didymos 730 m、Dimorphos 151 m、间距约 1 km）",
+      "url": "https://www.esa.int/articles/about-us/directorates/operations/space-safety/hera/hera-closes-in-on-worldlet-in-motion"
      },
      {
       "id": "dart",
@@ -3958,6 +4135,16 @@
       "id": "nasa",
       "title": "NASA Science: Didymos & Dimorphos",
       "url": "https://science.nasa.gov/solar-system/asteroids/didymos/"
+     },
+     {
+      "id": "dartshape",
+      "title": "NASA/JPL: Asteroid's Orbit, Shape Changed After DART Impact（缩短 33 分 15 秒）",
+      "url": "https://www.jpl.nasa.gov/news/nasa-study-asteroids-orbit-shape-changed-after-dart-impact/"
+     },
+     {
+      "id": "psj",
+      "title": "Richardson et al. (2024), PSJ 5, 182（引 Naidu et al. 2024：系统密度 2790 ± 140 kg/m³）",
+      "url": "https://iopscience.iop.org/article/10.3847/PSJ/ad16e6"
      }
     ]
    },
@@ -4082,9 +4269,9 @@
     },
     "stats": [
      {
-      "k": "直径",
+      "k": "直径（地基估算）",
       "v": "约 46–58 m",
-      "u": "按反照率 0.10–0.16 估算",
+      "u": "等效直径，假设反照率 0.10–0.16",
       "src": "sharkey"
      },
      {
@@ -4098,6 +4285,11 @@
       "k": "准卫星状态",
       "v": "约 100 年前开始，还将持续约 300 年",
       "src": "sharkey"
+     },
+     {
+      "k": "近距离形状与大小",
+      "v": "天问二号已测得，官方尚未公布具体数值",
+      "src": "cnsa"
      }
     ],
     "environment": [
@@ -4106,12 +4298,16 @@
       "src": "sharkey"
      },
      {
-      "zh": "光谱很红，与阿波罗 14 号带回的月壤相似，可能是月球被撞击时溅出的碎块；也有研究认为它来自主带，起源仍有争议。",
+      "zh": "光谱很红，与阿波罗 14 号带回的月壤相似，可能是月球被撞击时溅出的碎块。",
       "src": "sharkey"
      },
      {
-      "zh": "天问二号 2026 年 7 月抵达，2026-12-05 完成首次采样，计划 2027 年底送样本回地球。",
-      "src": "missions"
+      "zh": "紫金山天文台 2026 年的研究则认为它更可能来自火星与木星之间的主小行星带，起源仍有争议。",
+      "src": "caskamo"
+     },
+     {
+      "zh": "天问二号 2026-07-01 与它交会，2026-12-05（北京时间）完成首次采样，计划 2027 年 4 月启程返回地球。",
+      "src": "cnsa"
      }
     ],
     "sources": [
@@ -4126,9 +4322,14 @@
       "url": "https://www.nature.com/articles/s43247-021-00303-7"
      },
      {
-      "id": "missions",
-      "title": "SpaceNews: Tianwen-2 arrives at asteroid Kamoʻoalewa",
-      "url": "https://spacenews.com/tianwen-2-arrives-at-asteroid-kamooalewa-first-image-revealed/"
+      "id": "cnsa",
+      "title": "国家航天局：天问二号探测器首次成功开展小行星采样（2026-12-05）",
+      "url": "https://www.cnsa.gov.cn/n6758823/n6758838/c10820602/content.html"
+     },
+     {
+      "id": "caskamo",
+      "title": "中国科学院/科技日报：天问二号或揭示地球“准卫星”起源于主小行星带（2026-03）",
+      "url": "https://www.cas.cn/cm/202603/t20260313_5104185.shtml"
      }
     ]
    },
@@ -4156,8 +4357,11 @@
      {
       "k": "露西号飞掠",
       "v": "8 颗特洛伊小行星",
-      "u": "另飞掠 3 颗主带小行星",
-      "src": "nasa"
+      "u": "另飞掠 3 颗主带小行星；日期见下表",
+      "src": [
+       "nasa",
+       "lucyjpl"
+      ]
      }
     ],
     "targets": [
@@ -4187,7 +4391,7 @@
      {
       "name_zh": "波吕墨勒 + 卫星",
       "name_en": "(15094) Polymele",
-      "date": "2027-09-14",
+      "date": "2027-09-15",
       "sbdb": "15094",
       "fallback": {
        "diameter_km": 21.075
@@ -4256,11 +4460,12 @@
      {
       "name_zh": "帕特洛克洛斯 / 墨诺提俄斯双星",
       "name_en": "(617) Patroclus & Menoetius",
-      "date": "2033-03-03",
+      "date": "2033-02-27",
       "sbdb": "617",
       "fallback": {
        "diameter_km": 140.362
       },
+      "size_zh": "两成员约 113 / 104 km（系统等效直径约 140 km）",
       "sbdbData": {
        "sstr": "617",
        "method": "sbdb",
@@ -4279,7 +4484,7 @@
     ],
     "environment": [
      {
-      "zh": "这些小行星与木星共用一条绕太阳的轨道，聚集在木星前后两个稳定的拉格朗日点附近。",
+      "zh": "这些小行星与木星处于 1:1 轨道共振，各自沿自己的轨道绕太阳运行，分别聚集在木星前后两个稳定的拉格朗日点 L4、L5 附近。",
       "src": "nasa"
      },
      {
@@ -4291,7 +4496,7 @@
       "src": "missions"
      }
     ],
-    "note_zh": "飞掠日期取自 NASA 露西号任务页；本站任务时间线中尤里巴特斯（2027-08-12）和帕特洛克洛斯（2033-03-02）的日期与之相差一天。目标直径为 NEOWISE 等效直径（经 JPL SBDB）。",
+    "note_zh": "飞掠日期为计划的最接近日期（UTC），取自 JPL 2026-12-01 版露西号飞行轨迹；目标直径为 NEOWISE 等效直径（经 JPL SBDB）。",
     "sources": [
      {
       "id": "nasa",
@@ -4307,6 +4512,11 @@
       "id": "missions",
       "title": "NASA Lucy blog: Lucy reaches Trojan asteroid region (2026-10-28)",
       "url": "https://science.nasa.gov/blogs/lucy/2026/10/28/nasas-lucy-reaches-trojan-asteroid-region-5-years-after-launch/"
+     },
+     {
+      "id": "lucyjpl",
+      "title": "JPL Horizons: Lucy (-49) 飞行计划（2026-12-01 修订）",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27-49%27&MAKE_EPHEM=NO"
      }
     ]
    },
@@ -4419,8 +4629,8 @@
      },
      {
       "k": "距地球",
-      "v": "约 29–49 AU 以外",
-      "u": "光要走 4 小时以上",
+      "v": "约 29–51 AU",
+      "u": "视地球位置而定；光要走 4 小时以上",
       "src": "nasa"
      },
      {
@@ -4436,7 +4646,7 @@
      }
     ],
     "what_zh": "海王星轨道以外一个甜甜圈形状的冰质小天体带，冥王星和阿罗科斯都在其中。",
-    "why_zh": "柯伊伯带天体自形成以来很少被加热，是太阳系形成时留下的冰冻样本。新视野号飞掠冥王星和阿罗科斯后，仍在这里测量尘埃和日球层。",
+    "why_zh": "柯伊伯带天体自形成以来很少被加热，是太阳系形成时留下的冰冻样本。新视野号飞掠冥王星和阿罗科斯后，已越过柯伊伯带主区（2026-12 距太阳约 66 AU，JPL Horizons），继续研究尘埃、海王星外天体和日球层。",
     "environment": [
      {
       "zh": "不要和更远的奥尔特云混淆：奥尔特云是包围整个太阳系的球状彗星库。",
@@ -4475,8 +4685,11 @@
      {
       "k": "旅行者 1 号进入星际空间",
       "v": "2012-08-25",
-      "u": "第一个进入星际空间的人造物体",
-      "src": "vim"
+      "u": "距太阳约 121.6 AU；第一个进入星际空间的人造物体",
+      "src": [
+       "vim",
+       "burlaga"
+      ]
      },
      {
       "k": "旅行者 2 号进入星际空间",
@@ -4485,7 +4698,7 @@
      }
     ],
     "what_zh": "太阳风在周围星际介质中吹出的巨大“气泡”。太阳风先在终端激波处减速，再在日球层顶与星际介质相遇；日球层顶之外就是星际空间。",
-    "why_zh": "旅行者 1、2 号先后进入星际空间，直接测量那里的等离子体、磁场和宇宙线；它们离开了日球层，但还远未离开太阳系（奥尔特云约从 1000 AU 开始）。",
+    "why_zh": "旅行者 1、2 号先后进入星际空间，直接测量那里的等离子体、磁场和宇宙线；它们离开了日球层，但还远未离开太阳系：奥尔特云的内缘位置并不确定，NASA 不同资料给出约 1000 AU 到 2000–5000 AU。",
     "environment": [
      {
       "zh": "越过日球层顶时，旅行者 2 号测到来自日球层内的低能离子骤降、来自银河系的宇宙线同时骤增。",
@@ -4511,6 +4724,16 @@
       "id": "v2jpl",
       "title": "NASA/JPL: Voyager 2 Illuminates Boundary of Interstellar Space",
       "url": "https://www.jpl.nasa.gov/news/voyager-2-illuminates-boundary-of-interstellar-space/"
+     },
+     {
+      "id": "burlaga",
+      "title": "Burlaga et al. (2019), Magnetic field and particle measurements made by Voyager 2 at and near the heliopause, Nature Astronomy 3（旅行者 1 号 121.6 AU）",
+      "url": "https://www.nature.com/articles/s41550-019-0920-y"
+     },
+     {
+      "id": "oort",
+      "title": "NASA Science: Oort Cloud Facts（内缘约 2000–5000 AU）",
+      "url": "https://science.nasa.gov/solar-system/oort-cloud/facts/"
      }
     ]
    },
@@ -4542,8 +4765,8 @@
       "src": "lagrange"
      }
     ],
-    "what_zh": "太阳与地球连线上、地球向阳一侧的引力平衡点。航天器在这里绕 L1 运行，与地球同步绕太阳公转。",
-    "why_zh": "这里可以不间断地看太阳，因此成为 SOHO、ACE、风号、DSCOVR、太阳神 L1、IMAP、SWFO-L1 等太阳、太阳风与空间天气观测台的聚集地。",
+    "what_zh": "太阳与地球连线上、地球向阳一侧的拉格朗日点：在这里，太阳和地球引力的合力恰好提供随地球一起绕太阳公转所需的向心力（在日地共转参考系中，引力与离心惯性力平衡）。航天器绕 L1 运行，与地球同步绕太阳公转。",
+    "why_zh": "这里可以不间断地看太阳，因此成为 SOHO、ACE、风号、DSCOVR、太阳神 L1、IMAP、SOLAR-1（原 SWFO-L1）、卡拉瑟斯等太阳、太阳风、空间天气与地冕观测台的聚集地。",
     "sources": [
      {
       "id": "soho",
@@ -4590,8 +4813,8 @@
       "src": "lagrange"
      }
     ],
-    "what_zh": "太阳与地球连线上、地球背阳一侧的引力平衡点。航天器绕 L2 运行，不是静止停在 L2 上。",
-    "why_zh": "太阳、地球和月球始终在同一方向，望远镜可以用一面遮阳板把三者的光和热都挡住，同时离地球足够近便于通信，因此是韦布、欧几里得、罗曼等天文望远镜的首选位置。",
+    "what_zh": "太阳与地球连线上、地球背阳一侧的拉格朗日点：太阳和地球引力的合力恰好提供随地球一起绕太阳公转所需的向心力。航天器绕 L2 运行，不是静止停在 L2 上。",
+    "why_zh": "从航天器看，太阳、地球和月球大致位于同一侧，望远镜可以用一面遮阳板把三者的光和热都挡住，同时离地球足够近便于通信，因此是韦布、欧几里得、罗曼等天文望远镜的首选位置。",
     "environment": [
      {
       "zh": "韦布从发射到抵达 L2 附近的轨道起点约用了 30 天，只需很少推力就能维持轨道。",
@@ -4639,11 +4862,11 @@
       "src": "cnsa"
      }
     ],
-    "what_zh": "地球与月球连线上、月球背面一侧的引力平衡点。鹊桥中继星 2018-06-14 进入这里的晕轨道。",
+    "what_zh": "地球与月球连线上、月球背面一侧的拉格朗日点：地球和月球引力的合力恰好提供随月球一起绕地球运行所需的向心力（在地月共转参考系中，引力与离心惯性力平衡）。鹊桥中继星 2018-06-14 进入这里的晕轨道。",
     "why_zh": "月球背面永远背对地球，着陆器无法直接与地面通信；在 L2 晕轨道上的中继星可以同时看到月背和地球，为嫦娥四号提供中继。",
     "environment": [
      {
-      "zh": "晕轨道是一条三维不规则曲线；地月引力相互平衡，中继星长期停留只需很少的燃料。",
+      "zh": "晕轨道是围绕 L2 附近的三维轨道，轨道维持难度大，需要定期修正（鹊桥计划约每 7 天维持一次）。",
       "src": "cnsa"
      }
     ],
@@ -5241,7 +5464,7 @@
      "zh": "飞掠木星"
     },
     {
-     "date": "1981-08-25",
+     "date": "1981-08-26",
      "zh": "飞掠土星"
     },
     {
@@ -5797,8 +6020,8 @@
      "zh": "飞掠阿罗科斯"
     },
     {
-     "date": "2023-10-01",
-     "zh": "开始第二次扩展任务"
+     "date": "2022-10-01",
+     "zh": "开始第二次扩展任务（KEM2）"
     },
     {
      "date": "2026-06-23",
@@ -5824,6 +6047,10 @@
     {
      "title": "NASA — New Horizons 发射新闻资料包（2006）（发射质量）",
      "url": "https://www.nasa.gov/pdf/139889main_PressKit12_05.pdf"
+    },
+    {
+     "title": "NASA PDS: New Horizons Kuiper Belt Extended Mission 2 (start 2022-10-01)",
+     "url": "https://pds.nasa.gov/ds-view/pds/viewContext.jsp?identifier=urn%3Anasa%3Apds%3Acontext%3Ainvestigation%3Amission.new_horizons_kem2&version=1.0"
     }
    ],
    "status_note_zh": "FY2026 拨款保住任务；2026-06-23 结束 321 天休眠，状态良好。",
@@ -6308,7 +6535,7 @@
    "target_zh": "木星",
    "target_body": "jupiter",
    "status": "extended",
-   "status_note_zh": "2026 年仍在返回科学数据（2026-05-01 飞掠木卫五 Thebe，2026-10-11 飞掠木卫十六 Metis），国会 FY2026 拨款 2720 万美元；NASA 是否正式延长至 2028 年仅见二手报道，待核实。",
+   "status_note_zh": "2026 年仍在返回科学数据（2026-05-01 飞掠木卫十四 Thebe，2026-10-11 与 11-13 两次飞掠木卫十六 Metis），国会 FY2026 拨款 2720 万美元；NASA 是否正式延长至 2028 年仅见二手报道，待核实。",
    "phase_zh": "环木星极轨道，第二次扩展任务（内卫星 / 光环近木点）",
    "orbit_zh": "环木星高偏心率极轨道，周期约 33 天，近木点逐渐向北半球迁移并多次飞掠木卫一、木卫二、木卫三。",
    "description_zh": "首个以太阳能供电抵达木星的探测器，研究木星内部结构、磁场、极光与大气深层。扩展任务中近距离飞掠木卫三、木卫二与木卫一，拍摄了木卫一火山的高分辨率图像。",
@@ -6347,11 +6574,15 @@
     },
     {
      "date": "2026-05-01",
-     "zh": "飞掠木卫五（Thebe）"
+     "zh": "飞掠木卫十四（Thebe）"
     },
     {
      "date": "2026-10-11",
-     "zh": "飞掠木卫十六（Metis）"
+     "zh": "远距离飞掠木卫十六（Metis，约 11 万公里）"
+    },
+    {
+     "date": "2026-11-13",
+     "zh": "近距离飞掠木卫十六（Metis，约 1.1 万公里）"
     }
    ],
    "wiki": "Juno (spacecraft)",
@@ -6373,6 +6604,14 @@
     {
      "title": "NASA/JPL — Juno 发射新闻资料包（2011）（发射质量）",
      "url": "https://www.jpl.nasa.gov/news/press_kits/JunoLaunch.pdf"
+    },
+    {
+     "title": "NASA Photojournal: Juno captures Jupiter moon Thebe (2026-05-01)",
+     "url": "https://science.nasa.gov/photojournal/nasas-juno-misson-captures-jupiter-moon-thebe/"
+    },
+    {
+     "title": "JPL Horizons（Juno -61 相对 Metis 516 的距离，Metis 飞掠距离按此计算）",
+     "url": "https://ssd.jpl.nasa.gov/horizons/app.html#/"
     }
    ],
    "position": {
@@ -7552,7 +7791,8 @@
    "target_zh": "木卫三及木星系",
    "target_body": [
     "ganymede",
-    "jupiter"
+    "jupiter",
+    "europa"
    ],
    "status": "active",
    "phase_zh": "巡航：2026-09-28 地球飞掠（约 8640 km）完成，下一站 2029 年 1 月地球飞掠",
@@ -7576,8 +7816,12 @@
      "zh": "阿丽亚娜 5 发射"
     },
     {
+     "date": "2024-08-19",
+     "zh": "飞掠月球"
+    },
+    {
      "date": "2024-08-20",
-     "zh": "月球–地球双重引力辅助"
+     "zh": "飞掠地球（全球首次月球–地球双重引力辅助）"
     },
     {
      "date": "2025-08-31",
@@ -8118,7 +8362,7 @@
      "zh": "发射"
     },
     {
-     "date": "2018-11-05",
+     "date": "2018-11-06",
      "zh": "首次近日点"
     },
     {
@@ -8131,7 +8375,7 @@
     },
     {
      "date": "2024-12-24",
-     "zh": "首次 6.1 × 10⁶ km 级最近近日点"
+     "zh": "首次最近近日点：距太阳表面约 620 万公里"
     },
     {
      "date": "2025-06-19",
@@ -8153,6 +8397,10 @@
     {
      "title": "NASA Science — Parker Solar Probe",
      "url": "https://science.nasa.gov/mission/parker-solar-probe/"
+    },
+    {
+     "title": "NASA Parker blog: first mission milestones (perihelion 2018-11-06 03:27 UTC)",
+     "url": "https://science.nasa.gov/blogs/parker-solar-probe/2018/08/17/parker-solar-probe-marks-first-mission-milestones-on-voyage-to-sun/"
     }
    ],
    "status_note_zh": "2026 年持续完成近日点（第 27–30 次），参加 NASA 2026 日球物理高级评审。",
@@ -9190,8 +9438,8 @@
      "zh": "STEREO-B 失联"
     },
     {
-     "date": "2023-08-12",
-     "zh": "近地点经过地球附近"
+     "date": "2023-08-17",
+     "zh": "最接近地球"
     }
    ],
    "wiki": "STEREO",
@@ -9209,6 +9457,10 @@
     {
      "title": "NASA — STEREO 发射新闻资料包（2006）（发射质量）",
      "url": "https://www.nasa.gov/wp-content/uploads/2015/03/161401main_stereopresskit10-23b.pdf"
+    },
+    {
+     "title": "STEREO Science Center: 2023 schedule（Ahead closest approach to Earth, Aug 17）",
+     "url": "https://stereo-ssc.nascom.nasa.gov/plans/plans2023.shtml"
     }
    ],
    "status_note_zh": "CNES 2026 年 4 月页面称运行正常；未找到 NASA 2026 年专门新闻。",
@@ -9711,8 +9963,8 @@
      "zh": "进入水星轨道"
     },
     {
-     "date": "2026-12-10",
-     "zh": "MPO 与 Mio 分离（约 12 月 9–10 日）"
+     "date": "2026-12-09",
+     "zh": "MPO 与 Mio 分离（22:47 UTC，日本时间 12-10）"
     },
     {
      "date": "2027-04",
@@ -9734,6 +9986,10 @@
     {
      "title": "ESA — BepiColombo factsheet（发射质量）",
      "url": "https://www.esa.int/Science_Exploration/Space_Science/BepiColombo/BepiColombo_factsheet"
+    },
+    {
+     "title": "ISAS/JAXA: Mio separates in orbit around Mercury (10 Dec 07:47 JST)",
+     "url": "https://www.isas.jaxa.jp/en/topics/004721.html"
     }
    ],
    "status_note_zh": "入轨点火因软件故障提前中止并进入安全模式，随后恢复（初始轨道周期 75 小时而非 58 小时）。星历 -121 为欧方 MPO；日方 Mio 的 Horizons ID 未找到。",
@@ -10241,7 +10497,7 @@
      "zh": "飞掠丁基内什"
     },
     {
-     "date": "2024-12-12",
+     "date": "2024-12-13",
      "zh": "第二次地球飞掠"
     },
     {
@@ -10249,16 +10505,20 @@
      "zh": "飞掠唐纳德约翰森"
     },
     {
-     "date": "2027-08-12",
-     "zh": "飞掠特洛伊小行星尤里巴特斯"
-    },
-    {
-     "date": "2033-03-02",
-     "zh": "飞掠帕特洛克洛斯双星"
-    },
-    {
      "date": "2026-10-28",
      "zh": "进入木星特洛伊群区域"
+    },
+    {
+     "date": "2027-08-11",
+     "zh": "飞掠特洛伊小行星尤里巴特斯（计划）"
+    },
+    {
+     "date": "2027-09-15",
+     "zh": "飞掠特洛伊小行星波吕墨勒（计划）"
+    },
+    {
+     "date": "2033-02-27",
+     "zh": "飞掠帕特洛克洛斯 / 墨诺提俄斯双星（计划）"
     }
    ],
    "wiki": "Lucy (spacecraft)",
@@ -10276,6 +10536,10 @@
     {
      "title": "NASA — Lucy 发射新闻资料包（2021）（发射质量）",
      "url": "https://planetary.s3.amazonaws.com/assets/pdfs/lucy_press_kit.pdf"
+    },
+    {
+     "title": "JPL Horizons: Lucy (-49) flight plan, revised 2026-12-01",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27-49%27&MAKE_EPHEM=NO"
     }
    ],
    "position": {
@@ -10764,7 +11028,7 @@
    "target_zh": "(16) 灵神星",
    "target_body": "psyche",
    "status": "active",
-   "phase_zh": "电推进巡航；2026-05-15 火星引力辅助成功（约 4500 km），2029 年抵达灵神星",
+   "phase_zh": "电推进巡航；2026-05-15 火星引力辅助成功（约 4609 km），2029 年抵达灵神星",
    "orbit_zh": "霍尔推力器电推进日心轨道，2026 年 5 月火星飞掠，2029 年 8 月抵达金属小行星灵神星。",
    "description_zh": "探访可能是原行星金属核残骸的 M 型小行星灵神星；同时搭载深空光通信（DSOC）技术验证，实现深空激光通信。",
    "instruments": [
@@ -10785,11 +11049,15 @@
     },
     {
      "date": "2026-05-15",
-     "zh": "火星引力辅助（高度约 4500 km）"
+     "zh": "火星引力辅助（高度约 4609 km）"
+    },
+    {
+     "date": "2029-07",
+     "zh": "被灵神星引力捕获（计划）"
     },
     {
      "date": "2029-08",
-     "zh": "抵达灵神星"
+     "zh": "开始环绕灵神星的轨道运行（计划）"
     }
    ],
    "wiki": "Psyche (spacecraft)",
@@ -10807,6 +11075,10 @@
     {
      "title": "NASA/JPL — Psyche 发射新闻资料包（2023）（发射质量）",
      "url": "https://d2pn8kiwq2w21t.cloudfront.net/documents/psyche-press-kit.pdf"
+    },
+    {
+     "title": "NASA Photojournal: Psyche's Mission Plan (capture July 2029, orbit ops Aug 2029)",
+     "url": "https://science.nasa.gov/photojournal/psyches-mission-plan/"
     }
    ],
    "position": {
@@ -11326,8 +11598,8 @@
      "zh": "阿波菲斯近地飞掠（约 3.2 万公里）"
     },
     {
-     "date": "2029-04",
-     "zh": "与阿波菲斯会合"
+     "date": "2029-06",
+     "zh": "抵达阿波菲斯，开始约 18 个月探测（计划）"
     }
    ],
    "wiki": "OSIRIS-REx",
@@ -11345,6 +11617,10 @@
     {
      "title": "NASA — OSIRIS-REx 发射新闻资料包（2016）（发射质量）",
      "url": "https://www.nasa.gov/wp-content/uploads/2016/06/osiris-rex_press_kit_0.pdf"
+    },
+    {
+     "title": "NASA Science: Apophis Exploration (arrive June 2029, 18-month campaign)",
+     "url": "https://science.nasa.gov/solar-system/asteroids/apophis-exploration/"
     }
    ],
    "status_note_zh": "2026-10 亚利桑那大学通报航天器健康、处于平静巡航。FY26 预算提案曾建议终止，国会大体恢复科学经费，但未见 APEX 专项条目。",
@@ -11834,7 +12110,7 @@
    "target_zh": "迪蒂莫斯 / 迪莫弗斯双小行星",
    "target_body": "didymos",
    "status": "active",
-   "phase_zh": "2026 年 11 月初抵达迪蒂莫斯系统，12-02 起开始详细测绘；2027 年 1 月释放立方星",
+   "phase_zh": "2026 年 11 月初抵达迪蒂莫斯系统，12 月起开始详细测绘；2027 年 1 月释放立方星",
    "orbit_zh": "2025 年 3 月飞掠火星与火卫二，随后飞往迪蒂莫斯双小行星系统，计划 2026 年底抵达并开展约 6 个月的近距离探测。",
    "description_zh": "行星防御任务：详细测量 2022 年被 NASA DART 撞击的小卫星迪莫弗斯，评估动能撞击偏转小行星的效果；携带两颗立方星 Milani 与 Juventas。",
    "instruments": [
@@ -11855,11 +12131,11 @@
      "zh": "飞掠火星，拍摄火卫二"
     },
     {
-     "date": "2026-11-05",
-     "zh": "抵达迪蒂莫斯系统（来源日期不一）"
+     "date": "2026-11",
+     "zh": "上旬抵达迪蒂莫斯系统"
     },
     {
-     "date": "2026-12-02",
+     "date": "2026-12",
      "zh": "开始详细测绘"
     },
     {
@@ -12398,7 +12674,7 @@
      "zh": "第二次着陆采样"
     },
     {
-     "date": "2020-12-06",
+     "date": "2020-12-05",
      "zh": "样本舱返回地球"
     },
     {
@@ -12926,12 +13202,12 @@
    ],
    "timeline": [
     {
-     "date": "2025-05-28",
-     "zh": "长征三号乙发射（北京时间 5 月 29 日）"
+     "date": "2025-05-29",
+     "zh": "长征三号乙发射"
     },
     {
-     "date": "2026-07-04",
-     "zh": "抵达 2016 HO3（约 7 月初）"
+     "date": "2026-07-01",
+     "zh": "与小行星 2016 HO3 交会"
     },
     {
      "date": "2026-12-05",
@@ -12942,8 +13218,8 @@
      "zh": "离开小行星（计划）"
     },
     {
-     "date": "2027-11",
-     "zh": "样本返回地球（计划）"
+     "date": "2027",
+     "zh": "样本返回地球（计划，约 2027 年底）"
     },
     {
      "date": "2035",
@@ -12972,9 +13248,13 @@
     {
      "title": "中国航天科技集团 — 天问二号探测器入选 2025 年度“十大国之重器”（发射质量）",
      "url": "https://www.spacechina.com/n25/n2014789/n2014804/c4522510/content.html"
+    },
+    {
+     "title": "国家航天局：天问二号探测器首次成功开展小行星采样（2026-12-05）",
+     "url": "https://www.cnsa.gov.cn/n6758823/n6758838/c10820602/content.html"
     }
    ],
-   "status_note_zh": "发射为北京时间 2025-05-29（UTC 05-28）。2026 年 6–7 月抵达；采样细节来自媒体报道，CNSA 未公开轨道数据。",
+   "status_note_zh": "发射为北京时间 2025-05-29（UTC 05-28）。2026-07-01 与小行星交会；2026-12-05 首次采样由国家航天局官方确认，CNSA 未公开轨道数据。",
    "position": {
     "method": "estimated",
     "note_zh": "CNSA 未公开星历；按任务计划视为与目标小行星 2016 HO3 同位置（该小行星位置来自 JPL Horizons）。",
@@ -17618,8 +17898,8 @@
      "zh": "首次快速数据发布（Q1）"
     },
     {
-     "date": "2026-10",
-     "zh": "首个正式数据发布 DR1（计划）"
+     "date": "2026-11-12",
+     "zh": "发布 DR1-Foundation（首个主要数据发布；完整 DR1 预计 2027 年中）"
     }
    ],
    "wiki": "Euclid (spacecraft)",
@@ -17632,6 +17912,10 @@
     {
      "title": "ESA Sci&Tech — Euclid spacecraft（发射质量）",
      "url": "https://sci.esa.int/web/euclid/-/spacecraft"
+    },
+    {
+     "title": "ESA: Euclid lays the foundation for its best-ever 3D map of the Universe (12 Nov 2026)",
+     "url": "https://www.esa.int/articles/about-us/directorates/science/euclid/euclid-lays-the-foundation-for-its-best-ever-3d-map-of-the-universe"
     }
    ],
    "position": {
@@ -19919,7 +20203,7 @@
     },
     {
      "date": "2026-02-01",
-     "zh": "开始科学运行（计划）"
+     "zh": "开始两年主科学任务"
     }
    ],
    "wiki": "Interstellar Mapping and Acceleration Probe",
@@ -19940,6 +20224,10 @@
     {
      "title": "NASA — IMAP 新闻资料包（发射质量）",
      "url": "https://assets.science.nasa.gov/content/dam/science/missions/imap/IMAP%20Press%20Kit.pdf"
+    },
+    {
+     "title": "NASA IMAP blog: IMAP begins primary science mission (Feb. 1)",
+     "url": "https://science.nasa.gov/blogs/imap/2026/02/02/nasas-imap-begins-primary-science-mission/"
     }
    ],
    "position": {
@@ -20684,8 +20972,8 @@
      "zh": "公布首光图像"
     },
     {
-     "date": "2026-01-14",
-     "zh": "进入 L1 轨道"
+     "date": "2026-01-08",
+     "zh": "进入 L1 晕轨道"
     },
     {
      "date": "2026-03-01",
@@ -20702,6 +20990,10 @@
     {
      "title": "NASA Science — Carruthers",
      "url": "https://science.nasa.gov/mission/carruthers-geocorona-observatory/"
+    },
+    {
+     "title": "NASA Carruthers blog: reaches target orbit (final maneuver Jan. 8)",
+     "url": "https://science.nasa.gov/blogs/carruthers-geocorona-observatory/2026/01/12/nasas-carruthers-geocorona-observatory-reaches-target-orbit/"
     }
    ],
    "position": {
@@ -21069,8 +21361,12 @@
      "zh": "进入月球轨道"
     },
     {
-     "date": "2011-09",
-     "zh": "转入科学扩展任务"
+     "date": "2010-09-16",
+     "zh": "探索任务结束，转入科学任务"
+    },
+    {
+     "date": "2012-09-15",
+     "zh": "进入扩展科学任务"
     }
    ],
    "wiki": "Lunar Reconnaissance Orbiter",
@@ -21083,6 +21379,10 @@
     {
      "title": "NASA — LRO/LCROSS 发射新闻资料包（2009）（发射质量）",
      "url": "https://web.archive.org/web/20230425142751/http://www.nasa.gov/pdf/360020main_LRO_LCROSS_presskit2.pdf"
+    },
+    {
+     "title": "PDS Geosciences: LRO mission description (mission phases)",
+     "url": "https://pds-geosciences.wustl.edu/missions/lro/docs/lro_mission.txt"
     }
    ],
    "position": {
@@ -21315,8 +21615,8 @@
      "zh": "着陆月球背面"
     },
     {
-     "date": "2024-03-20",
-     "zh": "鹊桥二号发射，接替中继"
+     "date": "2024-04-06",
+     "zh": "鹊桥二号与嫦娥四号完成对通测试，接替中继"
     }
    ],
    "wiki": "Chang'e 4",
@@ -21343,6 +21643,10 @@
     {
      "title": "国家空间科学数据中心 — 嫦娥四号（发射质量）",
      "url": "https://www.nssdc.ac.cn/mobile/nssdc_zh/html/task/change4.html"
+    },
+    {
+     "title": "国家航天局：鹊桥二号中继星任务取得圆满成功（4 月 6 日与嫦娥四号对通）",
+     "url": "https://www.cnsa.gov.cn/n6758823/n6758844/n10518102/n10518147/c10503942/content.html"
     }
    ],
    "position": {
@@ -21974,7 +22278,7 @@
    ],
    "timeline": [
     {
-     "date": "2018-05-20",
+     "date": "2018-05-21",
      "zh": "长征四号丙发射"
     },
     {
@@ -22058,8 +22362,12 @@
      "zh": "发射（上面级故障后自主救援）"
     },
     {
-     "date": "2024-08",
-     "zh": "进入 DRO 轨道"
+     "date": "2024-07-15",
+     "zh": "DRO-A/B 组合体进入 DRO 轨道"
+    },
+    {
+     "date": "2024-08-28",
+     "zh": "DRO-A、DRO-B 分离"
     },
     {
      "date": "2026-03",
@@ -22082,6 +22390,10 @@
     {
      "title": "Gunter's Space Page — DRO A, B",
      "url": "https://space.skyrocket.de/doc_sdat/dro-a.htm"
+    },
+    {
+     "title": "中科院空间应用中心：DRO-A/B 卫星入轨与分离",
+     "url": "http://www.csu.cas.cn/gb/zyxw/202504/t20250418_7604406.html"
     }
    ],
    "position": {
@@ -22124,7 +22436,7 @@
    "target_body": "moon",
    "system": "moon",
    "status": "active",
-   "status_note_zh": "2025 年 3 月由 DRO 转入地月共振轨道；2026 年 3 月报道仍在运行。",
+   "status_note_zh": "2025 年 3 月底开始由 DRO 向地月共振轨道转移；2026 年 3 月报道仍在运行。",
    "phase_zh": "地月共振轨道技术试验",
    "orbit_zh": "地月共振轨道（大范围地月空间椭圆轨道）。",
    "description_zh": "与 DRO-A 组成星座，开展地月空间轨道转移与星间链路试验。",
@@ -22138,7 +22450,7 @@
     },
     {
      "date": "2025-03",
-     "zh": "转入地月共振轨道"
+     "zh": "月底开始向地月共振轨道转移"
     }
    ],
    "wiki": null,
@@ -22153,6 +22465,10 @@
     {
      "title": "CAS — Experimental satellite constellation (2026-03)",
      "url": "https://english.cas.cn/newsroom/cas-in-media/202603/t20260326_1153818.shtml"
+    },
+    {
+     "title": "中国科学院：我国成功构建地月空间三星星座（DRO-B 3 月底开始转移）",
+     "url": "https://www.cas.cn/cm/202504/t20250417_5064418.shtml"
     }
    ],
    "position": {
