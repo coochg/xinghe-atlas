@@ -1,6 +1,6 @@
 {
  "asOf": "2026-12-20",
- "generatedAt": "2026-12-20T10:47:57.028Z",
+ "generatedAt": "2026-12-20T11:08:53.523Z",
  "positionsFetchedAt": "2026-12-20T10:47:57.029Z",
  "rosterReviewedAt": "2026-12-13",
  "frame": "Heliocentric ecliptic J2000; helio in AU, geo/moon-relative in km",
@@ -2174,7 +2174,7 @@
     "type": "star",
     "type_zh": "恒星 · G2V",
     "swatch": "sun",
-    "summary_zh": "G2V 恒星 · 光球约 5772 K · 日冕可达约 200 万 °C",
+    "summary_zh": "G2V 恒星 · 光球约 5772 K · 日冕超过 100 万 °C",
     "stats": [
      {
       "k": "光谱型",
@@ -2202,9 +2202,13 @@
      },
      {
       "k": "日冕温度",
-      "v": "可达约 200 万 °C",
-      "u": "比光球热数百倍；耀斑日冕环更热",
-      "src": "nasa"
+      "v": "超过 100 万 °C",
+      "u": "NASA 科普页称最高约 200 万 °C；大型日冕环可达约 1000 万 K",
+      "src": [
+       "msfc",
+       "nasa",
+       "smm"
+      ]
      },
      {
       "k": "自转周期",
@@ -2232,7 +2236,7 @@
       "src": "omni"
      },
      {
-      "k": "耀斑中的日冕环温度",
+      "k": "大型日冕环温度（SMM 观测）",
       "v": "可达约 1000 万 K",
       "src": "smm"
      },
@@ -2264,8 +2268,11 @@
     },
     "environment": [
      {
-      "zh": "日冕离表面越远反而越热，可达约 200 万 °C，远高于约 5500 °C 的光球，这是太阳物理最大的谜团之一。",
-      "src": "nasa"
+      "zh": "日冕离表面越远反而越热：日冕气体温度超过 100 万 °C（NASA 科普页称最高约 200 万 °C），远高于约 5500 °C 的光球，这是太阳物理最大的谜团之一。",
+      "src": [
+       "msfc",
+       "nasa"
+      ]
      },
      {
       "zh": "日珥、耀斑和日冕物质抛射（CME）等太阳活动出现在色球和日冕这些外层大气中；它们和持续吹出的太阳风一起决定地球附近的空间天气。",
@@ -2313,6 +2320,11 @@
       "id": "smm",
       "title": "NASA/Marshall Solar Physics: Solar Maximum Mission（日冕环可达 1000 万 K）",
       "url": "https://solarscience.msfc.nasa.gov/SMM.shtml"
+     },
+     {
+      "id": "msfc",
+      "title": "NASA/Marshall Solar Physics: The Corona（日冕气体超过 100 万 °C）",
+      "url": "https://solarscience.msfc.nasa.gov/corona.shtml"
      },
      {
       "id": "parker24",
