@@ -235,7 +235,7 @@ function renderDetail(m) {
 const targetsOf = (m) => [m.target_body ?? []].flat();
 const probesAt = (bodyId) => data.missions.filter((m) => targetsOf(m).includes(bodyId));
 // Where the map should fly for a card that has no marker of its own.
-const FOCUS = { phobos: 'mars', europa: 'jupiter', ganymede: 'jupiter', eml2: 'moon', kuiper: 'arrokoth', heliosphere: 'voyager-1' };
+const FOCUS = { phobos: 'mars', europa: 'jupiter', ganymede: 'jupiter', callisto: 'jupiter', titan: 'saturn', eml2: 'moon', kuiper: 'arrokoth', heliosphere: 'voyager-1' };
 const KIND_ZH = { none: '无大气', exosphere: '外逸层（近乎真空）', thin: '稀薄大气', thick: '浓密大气', giant: '无固体表面', star: '恒星大气' };
 const CLASS_ZH = { 'Apollo': '阿波罗型近地小行星', 'Aten': '阿登型近地小行星', 'Main-belt Asteroid': '主带小行星', 'TransNeptunian Object': '海王星外天体', 'Jupiter Trojan': '木星特洛伊小行星' };
 
@@ -291,6 +291,9 @@ function renderBody(b) {
   const today = data.asOf;
   const parent = b.parent && bodyById.get(b.parent);
   const isRegion = b.type === 'region';
+  const moonCards = (b.moon_cards ?? []).map((id) => bodyById.get(id)).filter(Boolean);
+  // Past and planned visits (sourced); shown instead of an empty probe list.
+  const history = (b.history ?? []).map((e) => `<li class="${e.date > today ? 'future' : ''}"><time>${esc(e.date)}${e.date > today ? ' · 计划' : ''}</time>${esc(e.zh)}${srcRef(b, e)}</li>`).join('');
   $('#detail').setAttribute('aria-label', '天体资料卡');
   $('#detailBody').innerHTML = `
     <div class="hero body-hero"><div class="d-grip" aria-hidden="true"><span></span></div>${orb(b, 'big')}</div>
@@ -309,15 +312,17 @@ function renderBody(b) {
       }).join('')}</div>` : ''}
       ${b.note_zh ? `<div class="note" style="margin-top:12px">${esc(b.note_zh)}</div>` : ''}
     </div>
+    ${moonCards.length ? `<div class="d-sec moon-cards"><h3>有资料卡的卫星 <small>${moonCards.length}</small></h3><div class="link-row">${moonCards.map((x) => `<button class="link-btn" data-body="${esc(x.id)}">${orb(x, 'mini')}${esc(x.name_zh)} ›</button>`).join('')}</div></div>` : ''}
     ${b.atmosphere ? `<div class="d-sec"><h3>大气 <small>${esc(KIND_ZH[b.atmosphere.kind] ?? '')}</small></h3><p>${esc(b.atmosphere.zh)}${srcRef(b, b.atmosphere)}</p></div>` : ''}
     ${isRegion && b.why_zh ? `<div class="d-sec"><h3>为什么去这里</h3><p>${esc(b.why_zh)}</p></div>` : ''}
     ${env ? `<div class="d-sec"><h3>环境特点</h3><ul class="env">${env}</ul></div>` : ''}
     ${(b.sections ?? []).map((sec) => `<div class="d-sec"><h3>${esc(sec.h)}</h3><div class="kvs orbits">${sec.items.map((it) => `<div class="orbit-item"><b>${esc(it.k)}</b>${srcRef(b, it)}<p>${esc(it.zh)}</p>${it.body && bodyById.has(it.body) ? `<button class="link-btn" data-body="${esc(it.body)}">${esc(bodyById.get(it.body).name_zh)} 资料卡 ›</button>` : ''}</div>`).join('')}</div></div>`).join('')}
     ${more.length ? `<div class="d-sec"><details class="more"><summary>更多参数 <span>${more.length}</span></summary><div class="kvs">${more.map((x) => kvHTML(b, x)).join('')}</div></details></div>` : ''}
-    <div class="d-sec"><h3>相关探测器（含已飞掠及计划到访） <small>${probes.length}</small></h3>
+    ${history ? `<div class="d-sec"><h3>探测历史</h3><ul class="timeline">${history}</ul></div>` : ''}
+    ${!probes.length && history ? '' : `<div class="d-sec"><h3>相关探测器（含已飞掠及计划到访） <small>${probes.length}</small></h3>
       ${probes.length ? `<ul class="plist">${probes.map((m) => `<li><button data-probe="${esc(m.id)}"><span class="nm">${esc(m.name_zh)}</span><span class="meta">${esc(m.agency.join(' / '))} · ${esc(m.target_zh)}</span><span class="badges">${statusBadges(m)}</span></button></li>`).join('')}</ul>`
-        : `<p class="dim">${b.id === 'earth' ? '本站只收录深空与月球探测器；绕地卫星不在其列。地球附近的日地 L1、L2 点见对应资料卡。' : '本站目前没有收录在这里工作的探测器。'}</p>${b.id === 'earth' ? `<div class="link-row"><button class="link-btn" data-body="sel1">日地 L1 点 ›</button><button class="link-btn" data-body="sel2">日地 L2 点 ›</button><button class="link-btn" data-body="moon">月球 ›</button></div>` : ''}`}
-    </div>
+        : `<p class="dim">${b.id === 'earth' ? '本站只收录深空与月球探测器；绕地卫星不在其列。地球附近的日地 L1、L2 点见对应资料卡。' : '本站目前没有收录在这里工作的探测器。'}</p>${b.id === 'earth' ? `<div class="link-row"><button class="link-btn" data-body="sel1">日地 L1 点 ›</button><button class="link-btn" data-body="sel2">日地 L2 点 ›</button></div>` : ''}`}
+    </div>`}
     <div class="d-sec sources"><h3>资料来源</h3>
       <ol class="srcs">${(b.sources ?? []).map((s, i) => `<li id="src-${esc(b.id)}-${i + 1}"><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a></li>`).join('')}</ol>
       ${b.sbdb ? `<div class="credit">标 SBDB 的数值由同步脚本从 JPL 小天体数据库自动获取${b.sbdb.fetchedAt ? `（${esc(b.sbdb.fetchedAt.slice(0, 10))}）` : '（当前为离线备用值）'}；其余为人工录入，资料核对于 ${esc(data.bodyInfo.reviewedAt ?? '')}。</div>` : `<div class="credit">数值为人工录入，每项右上角的编号对应上面的来源；资料核对于 ${esc(data.bodyInfo.reviewedAt ?? '')}。</div>`}

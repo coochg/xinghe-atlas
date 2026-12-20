@@ -1,7 +1,7 @@
 {
  "asOf": "2026-12-20",
- "generatedAt": "2026-12-20T09:09:23.748Z",
- "positionsFetchedAt": "2026-12-20T08:21:57.230Z",
+ "generatedAt": "2026-12-20T10:16:35.957Z",
+ "positionsFetchedAt": "2026-12-20T10:16:35.958Z",
  "rosterReviewedAt": "2026-12-13",
  "frame": "Heliocentric ecliptic J2000; helio in AU, geo/moon-relative in km",
  "source": "JPL Horizons API (https://ssd.jpl.nasa.gov/horizons/) + hand-edited data/missions.json",
@@ -1395,6 +1395,223 @@
     ]
    ]
   },
+  "ceres": {
+   "id": "1",
+   "name_zh": "谷神星",
+   "body": "ceres",
+   "helio": [
+    -0.5594933,
+    2.549132,
+    0.1837592
+   ],
+   "trail": [
+    [
+     2.7415132,
+     0.8710453,
+     -0.4774831
+    ],
+    [
+     2.7063013,
+     0.9620841,
+     -0.4681142
+    ],
+    [
+     2.6678402,
+     1.0519672,
+     -0.4581832
+    ],
+    [
+     2.626156,
+     1.1405789,
+     -0.4476986
+    ],
+    [
+     2.5812788,
+     1.2278034,
+     -0.4366696
+    ],
+    [
+     2.5332423,
+     1.3135248,
+     -0.4251062
+    ],
+    [
+     2.4820842,
+     1.3976272,
+     -0.4130189
+    ],
+    [
+     2.427846,
+     1.4799949,
+     -0.400419
+    ],
+    [
+     2.3705733,
+     1.5605124,
+     -0.3873187
+    ],
+    [
+     2.3103157,
+     1.6390647,
+     -0.3737306
+    ],
+    [
+     2.2471272,
+     1.7155373,
+     -0.3596684
+    ],
+    [
+     2.1810659,
+     1.7898163,
+     -0.3451464
+    ],
+    [
+     2.1121943,
+     1.8617888,
+     -0.3301797
+    ],
+    [
+     2.0405794,
+     1.9313428,
+     -0.3147841
+    ],
+    [
+     1.9662924,
+     1.9983674,
+     -0.2989764
+    ],
+    [
+     1.8894092,
+     2.0627532,
+     -0.2827738
+    ],
+    [
+     1.8100104,
+     2.1243921,
+     -0.2661948
+    ],
+    [
+     1.728181,
+     2.1831781,
+     -0.2492583
+    ],
+    [
+     1.6440108,
+     2.2390068,
+     -0.2319842
+    ],
+    [
+     1.5575943,
+     2.291776,
+     -0.2143931
+    ],
+    [
+     1.4690309,
+     2.3413861,
+     -0.1965066
+    ],
+    [
+     1.3784246,
+     2.38774,
+     -0.1783468
+    ],
+    [
+     1.2858841,
+     2.4307435,
+     -0.1599367
+    ],
+    [
+     1.1915229,
+     2.4703057,
+     -0.1413003
+    ],
+    [
+     1.0954594,
+     2.5063388,
+     -0.122462
+    ],
+    [
+     0.9978163,
+     2.538759,
+     -0.1034471
+    ],
+    [
+     0.8987214,
+     2.5674861,
+     -0.0842818
+    ],
+    [
+     0.7983068,
+     2.5924446,
+     -0.0649928
+    ],
+    [
+     0.6967091,
+     2.6135631,
+     -0.0456075
+    ],
+    [
+     0.5940694,
+     2.6307754,
+     -0.0261541
+    ],
+    [
+     0.4905332,
+     2.6440204,
+     -0.0066613
+    ],
+    [
+     0.3862497,
+     2.6532424,
+     0.0128417
+    ],
+    [
+     0.2813725,
+     2.6583916,
+     0.0323249
+    ],
+    [
+     0.1760586,
+     2.6594242,
+     0.051758
+    ],
+    [
+     0.0704687,
+     2.6563029,
+     0.0711102
+    ],
+    [
+     -0.0352332,
+     2.6489969,
+     0.0903504
+    ],
+    [
+     -0.1408804,
+     2.6374828,
+     0.109447
+    ],
+    [
+     -0.246303,
+     2.621744,
+     0.1283682
+    ],
+    [
+     -0.351329,
+     2.6017719,
+     0.147082
+    ],
+    [
+     -0.4557843,
+     2.5775655,
+     0.1655564
+    ],
+    [
+     -0.5594933,
+     2.549132,
+     0.1837592
+    ]
+   ]
+  },
   "eurybates": {
    "id": "3548",
    "name_zh": "尤里巴特斯 · 特洛伊群",
@@ -2315,6 +2532,9 @@
     "type": "planet",
     "type_zh": "类地行星 · 对比基准",
     "swatch": "earth_daymap",
+    "moon_cards": [
+     "moon"
+    ],
     "summary_zh": "公转 365.26 天 · 氮氧大气 1014 hPa · 本站对比基准",
     "stats": [
      {
@@ -2642,6 +2862,9 @@
     "type": "planet",
     "type_zh": "类地行星",
     "swatch": "mars",
+    "moon_cards": [
+     "phobos"
+    ],
     "summary_zh": "公转 687 天 · 稀薄 CO₂ 大气 · 重力 0.38 g",
     "stats": [
      {
@@ -2902,6 +3125,11 @@
     "type": "planet",
     "type_zh": "气态巨行星",
     "swatch": "jupiter",
+    "moon_cards": [
+     "europa",
+     "ganymede",
+     "callisto"
+    ],
     "summary_zh": "公转 11.86 年 · 氢氦大气 · 强辐射带",
     "stats": [
      {
@@ -3287,12 +3515,205 @@
     ]
    },
    {
+    "id": "callisto",
+    "name_zh": "木卫四（卡利斯托）",
+    "name_en": "Callisto",
+    "type": "moon",
+    "type_zh": "木星的卫星",
+    "parent": "jupiter",
+    "tint": "#7d725f",
+    "summary_zh": "绕木星 16.7 天 · 稀薄 CO₂ 外逸层 · 撞击坑最密集的表面之一",
+    "stats": [
+     {
+      "k": "公转周期",
+      "v": "16.69 天",
+      "u": "16.689017 天",
+      "src": "nssdc"
+     },
+     {
+      "k": "轨道倾角（对木星赤道）",
+      "v": "0.19°",
+      "src": "nssdc"
+     },
+     {
+      "k": "轨道半长轴",
+      "v": "188.27 万 km",
+      "u": "距木星中心",
+      "src": "nssdc"
+     },
+     {
+      "k": "自转周期",
+      "v": "16.69 天",
+      "u": "同步自转",
+      "src": "nssdc"
+     },
+     {
+      "k": "平均半径",
+      "v": "2410.3 km",
+      "u": "与水星大小相近；太阳系第三大卫星",
+      "src": [
+       "nssdc",
+       "facts"
+      ]
+     },
+     {
+      "k": "表面重力",
+      "v": "0.126 g",
+      "u": "约 1.24 m/s²，由 JPL GM 与半径计算",
+      "src": "jplphys"
+     },
+     {
+      "k": "全球磁场",
+      "v": "无自身磁场",
+      "u": "伽利略号测到感应磁场；成因可能是地下咸水层，也可能部分来自电离层",
+      "src": "esa"
+     },
+     {
+      "k": "辐射环境",
+      "v": "较弱",
+      "u": "位于木星主辐射带之外，辐射低于木卫二、木卫三",
+      "src": "esa"
+     }
+    ],
+    "more": [
+     {
+      "k": "轨道偏心率",
+      "v": "0.007",
+      "src": "nssdc"
+     },
+     {
+      "k": "平均密度",
+      "v": "1.834 g/cm³",
+      "src": "jplphys"
+     },
+     {
+      "k": "质量",
+      "v": "1.0759 × 10²³ kg",
+      "src": "nssdc"
+     },
+     {
+      "k": "亚毫米波全盘亮温（ALMA）",
+      "v": "116 ± 5 K（反映表层以下，不是表面温度）",
+      "src": "alma"
+     },
+     {
+      "k": "表面温度",
+      "v": "未收录（本卡来源未给出）",
+      "src": "facts"
+     },
+     {
+      "k": "可能的地下海洋深度",
+      "v": "约 250 km 以下（估计）",
+      "src": "facts"
+     }
+    ],
+    "atmosphere": {
+     "kind": "exosphere",
+     "zh": "只有极稀薄的二氧化碳外逸层：伽利略号 1997 年观测到，1999 年公布。",
+     "src": "facts"
+    },
+    "environment": [
+     {
+      "zh": "表面是太阳系中最古老、撞击坑最密集的之一；撞击坑完整保留，说明几乎没有火山或板块运动等地质活动。",
+      "src": "facts"
+     },
+     {
+      "zh": "伽利略号测到感应磁场，提示冰层下约 250 km 深处可能有咸水海洋；但证据弱于木卫二、木卫三，感应磁场也可能部分来自导电的电离层，海洋也可能更深甚至不存在。",
+      "src": [
+       "esa",
+       "facts"
+      ]
+     },
+     {
+      "zh": "距木星约 188 万公里，在木星主辐射带之外，受到的辐射和木星磁层影响比木卫三、木卫二小，潮汐加热也不明显，地质上非常稳定。",
+      "src": "esa"
+     },
+     {
+      "zh": "Juice 将在环绕木星期间多次飞掠木卫四；欧罗巴快船计划 9 次飞掠木卫四来调整轨道。",
+      "src": [
+       "juice",
+       "clipper"
+      ]
+     }
+    ],
+    "history": [
+     {
+      "date": "1995-12",
+      "zh": "伽利略号进入木星轨道，多次飞掠木卫四（任务于 2003-09-21 结束）",
+      "src": "galileo"
+     },
+     {
+      "date": "2030-04",
+      "zh": "欧罗巴快船进入木星轨道，计划 9 次飞掠木卫四（计划）",
+      "src": [
+       "missionsclipper",
+       "clipper"
+      ]
+     },
+     {
+      "date": "2031-07",
+      "zh": "Juice 抵达木星，此后多次飞掠木卫四（计划）",
+      "src": "juice"
+     }
+    ],
+    "sources": [
+     {
+      "id": "nssdc",
+      "title": "NASA NSSDCA Jovian Satellite Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/joviansatfact.html"
+     },
+     {
+      "id": "jplphys",
+      "title": "JPL SSD Planetary Satellite Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/"
+     },
+     {
+      "id": "facts",
+      "title": "NASA Science: Callisto Facts",
+      "url": "https://science.nasa.gov/jupiter/jupiter-moons/callisto/facts/"
+     },
+     {
+      "id": "esa",
+      "title": "ESA: JUICE's secondary target: Callisto（主辐射带之外、感应磁场）",
+      "url": "https://sci.esa.int/web/juice/-/59907-juice-s-secondary-target-callisto"
+     },
+     {
+      "id": "alma",
+      "title": "Camarca et al. (2023), Thermal Properties of the Leading Hemisphere of Callisto Inferred from ALMA Observations, PSJ",
+      "url": "https://doi.org/10.3847/PSJ/aceb68"
+     },
+     {
+      "id": "juice",
+      "title": "ESA Juice factsheet（飞掠木卫二、木卫三、木卫四；2031 年 7 月抵达木星）",
+      "url": "https://www.esa.int/Science_Exploration/Space_Science/Juice/Juice_factsheet"
+     },
+     {
+      "id": "clipper",
+      "title": "NASA Europa Clipper Press Kit（9 次飞掠木卫四）",
+      "url": "https://d2pn8kiwq2w21t.cloudfront.net/documents/europa-clipper-press-kit.pdf"
+     },
+     {
+      "id": "missionsclipper",
+      "title": "NASA Europa Clipper（2030-04 进入木星轨道）",
+      "url": "https://science.nasa.gov/mission/europa-clipper/"
+     },
+     {
+      "id": "galileo",
+      "title": "NASA Science: Galileo",
+      "url": "https://science.nasa.gov/mission/galileo/"
+     }
+    ]
+   },
+   {
     "id": "saturn",
     "name_zh": "土星",
     "name_en": "Saturn",
     "type": "planet",
     "type_zh": "气态巨行星",
     "swatch": "saturn",
+    "moon_cards": [
+     "titan"
+    ],
     "summary_zh": "公转 29.45 年 · 氢氦大气 · 宏伟光环",
     "stats": [
      {
@@ -3442,6 +3863,190 @@
       "id": "titan",
       "title": "NASA: Study Suggests Saturn's Moon Titan May Not Have Global Ocean (2025-12)",
       "url": "https://www.nasa.gov/missions/cassini/nasa-study-suggests-saturns-moon-titan-may-not-have-global-ocean/"
+     }
+    ]
+   },
+   {
+    "id": "titan",
+    "name_zh": "土卫六（泰坦）",
+    "name_en": "Titan",
+    "type": "moon",
+    "type_zh": "土星的卫星 · 有浓密大气",
+    "parent": "saturn",
+    "tint": "#c9963f",
+    "summary_zh": "绕土星约 16 天 · 浓密氮大气约 1.5 bar · 甲烷湖与甲烷雨",
+    "stats": [
+     {
+      "k": "公转周期",
+      "v": "15.95 天",
+      "u": "15.945421 天，约 15 天 22.7 小时",
+      "src": "nssdc"
+     },
+     {
+      "k": "轨道倾角（对土星赤道）",
+      "v": "0.33°",
+      "src": "nssdc"
+     },
+     {
+      "k": "轨道半长轴",
+      "v": "122.19 万 km",
+      "u": "距土星中心",
+      "src": "nssdc"
+     },
+     {
+      "k": "自转周期",
+      "v": "15.95 天",
+      "u": "同步自转",
+      "src": "nssdc"
+     },
+     {
+      "k": "平均半径",
+      "v": "2575 km",
+      "u": "比水星还大；太阳系第二大卫星",
+      "src": [
+       "nssdc",
+       "facts"
+      ]
+     },
+     {
+      "k": "表面重力",
+      "v": "0.138 g",
+      "u": "约 1.35 m/s²，由 JPL GM 与半径计算",
+      "src": "jplphys"
+     },
+     {
+      "k": "表面温度",
+      "v": "约 -179 °C",
+      "u": "惠更斯号着陆点实测 93.65 K",
+      "src": [
+       "facts",
+       "hasi"
+      ]
+     },
+     {
+      "k": "表面气压",
+      "v": "1467 hPa",
+      "u": "约 1.5 bar，为地球的约 1.45 倍（惠更斯号实测）",
+      "src": "hasi"
+     }
+    ],
+    "more": [
+     {
+      "k": "轨道偏心率",
+      "v": "0.0292",
+      "src": "nssdc"
+     },
+     {
+      "k": "平均密度",
+      "v": "1.881 g/cm³",
+      "src": "jplphys"
+     },
+     {
+      "k": "质量",
+      "v": "1.3455 × 10²³ kg",
+      "src": "nssdc"
+     },
+     {
+      "k": "全球磁场",
+      "v": "未收录（本卡来源未给出）",
+      "src": "facts"
+     }
+    ],
+    "atmosphere": {
+     "kind": "thick",
+     "zh": "浓密：主要成分是氮，另有少量甲烷（惠更斯号质谱仪证实），还有乙烷等有机分子；金黄色的雾霾完全遮住了地表。它是太阳系唯一拥有浓密大气的卫星，表面气压约 1.5 bar。",
+     "src": [
+      "facts",
+      "gcms",
+      "hasi"
+     ]
+    },
+    "environment": [
+     {
+      "zh": "除地球外，唯一已知表面有稳定液体的天体：有云、雨、河流、湖泊和海洋，但液体是甲烷、乙烷等碳氢化合物；表面约 -179 °C，水冰在这里扮演岩石的角色。",
+      "src": "facts"
+     },
+     {
+      "zh": "阳光会不断分解大气中的甲烷，因此必须有来源补充，可能是喷出冰水的冰火山，但尚无定论。",
+      "src": "facts"
+     },
+     {
+      "zh": "卡西尼号的重力测量曾被解读为冰下有全球液态水海洋；2025 年对卡西尼号数据的再分析认为内部更可能是冰层夹着冰泥和局部水囊，仍有争议。",
+      "src": [
+       "facts",
+       "titan2025"
+      ]
+     },
+     {
+      "zh": "2005-01-14 约 11:30 UTC，惠更斯号在土卫六着陆，是迄今最遥远的着陆，在地表坚持了 72 分钟。",
+      "src": "huygens"
+     }
+    ],
+    "history": [
+     {
+      "date": "2005-01-14",
+      "zh": "惠更斯号着陆土卫六（卡西尼–惠更斯任务，1997 年发射，2017-09-15 结束）",
+      "src": [
+       "huygens",
+       "cassini"
+      ]
+     },
+     {
+      "date": "2028-07",
+      "zh": "蜻蜓号旋翼机最早发射（NET，计划）",
+      "src": "dragonfly"
+     },
+     {
+      "date": "2034",
+      "zh": "蜻蜓号年底抵达土卫六（计划）",
+      "src": "dragonfly"
+     }
+    ],
+    "sources": [
+     {
+      "id": "nssdc",
+      "title": "NASA NSSDCA Saturnian Satellite Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturniansatfact.html"
+     },
+     {
+      "id": "jplphys",
+      "title": "JPL SSD Planetary Satellite Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/"
+     },
+     {
+      "id": "facts",
+      "title": "NASA Science: Titan Facts",
+      "url": "https://science.nasa.gov/saturn/moons/titan/facts/"
+     },
+     {
+      "id": "hasi",
+      "title": "Fulchignoni et al. (2005), In situ measurements of the physical characteristics of Titan's environment, Nature 438（地表 93.65 K、1467 hPa）",
+      "url": "https://www.nature.com/articles/nature04314"
+     },
+     {
+      "id": "gcms",
+      "title": "Niemann et al. (2005), The abundances of constituents of Titan's atmosphere from the GCMS instrument on the Huygens probe, Nature 438",
+      "url": "https://www.nature.com/articles/nature04122"
+     },
+     {
+      "id": "titan2025",
+      "title": "NASA: Study Suggests Saturn's Moon Titan May Not Have Global Ocean (2025-12)",
+      "url": "https://www.nasa.gov/missions/cassini/nasa-study-suggests-saturns-moon-titan-may-not-have-global-ocean/"
+     },
+     {
+      "id": "huygens",
+      "title": "NASA Science: Huygens Probe（2005-01-14 约 11:30 UTC 着陆）",
+      "url": "https://science.nasa.gov/mission/cassini/spacecraft/huygens-probe/"
+     },
+     {
+      "id": "cassini",
+      "title": "NASA Science: Cassini-Huygens",
+      "url": "https://science.nasa.gov/mission/cassini/"
+     },
+     {
+      "id": "dragonfly",
+      "title": "NASA Science: Dragonfly（NET 2028 年 7 月发射，2034 年底抵达）",
+      "url": "https://science.nasa.gov/mission/dragonfly/"
      }
     ]
    },
@@ -3803,6 +4408,158 @@
     ]
    },
    {
+    "id": "ceres",
+    "name_zh": "谷神星",
+    "name_en": "1 Ceres",
+    "type": "dwarf",
+    "type_zh": "矮行星 · 主带最大天体",
+    "tint": "#8a8578",
+    "summary_zh": "主带最大天体 · 奥卡托亮斑为碳酸钠 · 黎明号 2015–2018 年环绕探测",
+    "sbdb": {
+     "sstr": "1",
+     "method": "sbdb",
+     "fetchedAt": "2026-12-20T10:16:48.318Z",
+     "auto": [
+      "a",
+      "e",
+      "i",
+      "per",
+      "diameter",
+      "rot",
+      "neo",
+      "pha"
+     ],
+     "values": {
+      "a": 2.765552595034094,
+      "e": 0.07969229514816586,
+      "i": 10.58802780183462,
+      "per_d": 1679.853119758983,
+      "diameter_km": 939.4,
+      "rot_h": 9.07417,
+      "neo": false,
+      "pha": false,
+      "class": "Main-belt Asteroid",
+      "fullname": "1 Ceres (A801 AA)",
+      "epoch_jd": 2461200.5
+     },
+     "url": "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=1"
+    },
+    "stats": [
+     {
+      "k": "光谱型",
+      "v": "C 型（Bus）/ G 型（Tholen）",
+      "src": "sbdb"
+     },
+     {
+      "k": "三轴尺寸",
+      "v": "964.4 × 964.2 × 891.8 km",
+      "src": "sbdb"
+     },
+     {
+      "k": "表面重力",
+      "v": "约 0.029 g",
+      "u": "约 0.28 m/s²，由 SBDB 的 GM 与直径计算",
+      "src": "sbdb"
+     },
+     {
+      "k": "自转轴倾角",
+      "v": "约 4°",
+      "u": "几乎直立自转",
+      "src": "nasa"
+     }
+    ],
+    "more": [
+     {
+      "k": "平均密度",
+      "v": "2.162 g/cm³",
+      "src": "sbdb"
+     },
+     {
+      "k": "含水量（估计）",
+      "v": "可达约 25%",
+      "src": "nasa"
+     },
+     {
+      "k": "几何反照率",
+      "v": "0.090",
+      "src": "sbdb"
+     },
+     {
+      "k": "表面温度",
+      "v": "未收录（本卡来源未给出）",
+      "src": "nasa"
+     }
+    ],
+    "atmosphere": {
+     "kind": "exosphere",
+     "zh": "只有极稀薄的大气，有证据显示含水汽。2014 年赫歇尔空间望远镜首次在主带天体周围明确探测到水汽，估计约每秒 6 kg，几乎都来自表面两处地点。",
+     "src": [
+      "nasa",
+      "herschel"
+     ]
+    },
+    "environment": [
+     {
+      "zh": "小行星主带中最大的天体，也是内太阳系唯一的矮行星；2006 年由小行星改归为矮行星。",
+      "src": "nasa"
+     },
+     {
+      "zh": "奥卡托撞击坑中的亮斑（Cerealia、Vinalia 光斑）主要由碳酸钠构成；黎明号重力数据显示其下方约 40 km 深处有一个宽数百公里的卤水库。",
+      "src": "brine"
+     },
+     {
+      "zh": "地壳多岩石和尘土，含大量盐类沉积（如硫酸镁），内部可能有冰幔，含水量可达约 25%。",
+      "src": "nasa"
+     },
+     {
+      "zh": "黎明号 2015-03-06 进入环绕轨道，是首个环绕矮行星的探测器；2018 年 10 月底燃料耗尽后失联，任务结束，探测器仍留在环绕轨道上。",
+      "src": [
+       "nasa",
+       "dawnend"
+      ]
+     }
+    ],
+    "history": [
+     {
+      "date": "2015-03-06",
+      "zh": "黎明号进入环绕谷神星的轨道",
+      "src": "nasa"
+     },
+     {
+      "date": "2018-11-01",
+      "zh": "NASA 宣布黎明号任务结束（10-31、11-01 两次通信未联系上）",
+      "src": "dawnend"
+     }
+    ],
+    "sources": [
+     {
+      "id": "sbdb",
+      "title": "JPL Small-Body Database: 1 Ceres（尺寸、GM、密度、自转引自 Park et al. 2016, Nature 537）",
+      "url": "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=1"
+     },
+     {
+      "id": "nasa",
+      "title": "NASA Science: Ceres Facts",
+      "url": "https://science.nasa.gov/dwarf-planets/ceres/facts/"
+     },
+     {
+      "id": "herschel",
+      "title": "ESA: Herschel discovers water vapour around dwarf planet Ceres (2014-01-22)",
+      "url": "https://www.esa.int/Science_Exploration/Space_Science/Herschel/Herschel_discovers_water_vapour_around_dwarf_planet_Ceres"
+     },
+     {
+      "id": "brine",
+      "title": "NASA/JPL: Mystery Solved: Bright Areas on Ceres Come From Salty Water Below (2020-08-10)",
+      "url": "https://www.jpl.nasa.gov/news/mystery-solved-bright-areas-on-ceres-come-from-salty-water-below/"
+     },
+     {
+      "id": "dawnend",
+      "title": "NASA/JPL: NASA's Dawn Mission to Asteroid Belt Comes to End (2018-11-01)",
+      "url": "https://www.jpl.nasa.gov/news/nasas-dawn-mission-to-asteroid-belt-comes-to-end/"
+     }
+    ]
+   },
+   {
     "id": "psyche",
     "name_zh": "灵神星（16 Psyche）",
     "name_en": "16 Psyche",
@@ -3813,7 +4570,7 @@
     "sbdb": {
      "sstr": "16",
      "method": "sbdb",
-     "fetchedAt": "2026-12-20T08:22:05.085Z",
+     "fetchedAt": "2026-12-20T10:16:48.318Z",
      "auto": [
       "a",
       "e",
@@ -3917,7 +4674,7 @@
     "sbdb": {
      "sstr": "99942",
      "method": "sbdb",
-     "fetchedAt": "2026-12-20T08:22:05.085Z",
+     "fetchedAt": "2026-12-20T10:16:48.318Z",
      "auto": [
       "a",
       "e",
@@ -4029,7 +4786,7 @@
     "sbdb": {
      "sstr": "65803",
      "method": "sbdb",
-     "fetchedAt": "2026-12-20T08:22:05.085Z",
+     "fetchedAt": "2026-12-20T10:16:48.318Z",
      "auto": [
       "a",
       "e",
@@ -4159,7 +4916,7 @@
     "sbdb": {
      "sstr": "1998 KY26",
      "method": "sbdb",
-     "fetchedAt": "2026-12-20T08:22:05.085Z",
+     "fetchedAt": "2026-12-20T10:16:48.318Z",
      "auto": [
       "a",
       "e",
@@ -4243,7 +5000,7 @@
     "sbdb": {
      "sstr": "469219",
      "method": "sbdb",
-     "fetchedAt": "2026-12-20T08:22:05.085Z",
+     "fetchedAt": "2026-12-20T10:16:48.318Z",
      "auto": [
       "a",
       "e",
@@ -4376,7 +5133,7 @@
       "sbdbData": {
        "sstr": "3548",
        "method": "sbdb",
-       "fetchedAt": "2026-12-20T08:22:05.085Z",
+       "fetchedAt": "2026-12-20T10:16:48.318Z",
        "auto": [
         "diameter"
        ],
@@ -4399,7 +5156,7 @@
       "sbdbData": {
        "sstr": "15094",
        "method": "sbdb",
-       "fetchedAt": "2026-12-20T08:22:05.085Z",
+       "fetchedAt": "2026-12-20T10:16:48.318Z",
        "auto": [
         "diameter"
        ],
@@ -4422,7 +5179,7 @@
       "sbdbData": {
        "sstr": "11351",
        "method": "sbdb",
-       "fetchedAt": "2026-12-20T08:22:05.085Z",
+       "fetchedAt": "2026-12-20T10:16:48.318Z",
        "auto": [
         "diameter"
        ],
@@ -4445,7 +5202,7 @@
       "sbdbData": {
        "sstr": "21900",
        "method": "sbdb",
-       "fetchedAt": "2026-12-20T08:22:05.085Z",
+       "fetchedAt": "2026-12-20T10:16:48.318Z",
        "auto": [
         "diameter"
        ],
@@ -4469,7 +5226,7 @@
       "sbdbData": {
        "sstr": "617",
        "method": "sbdb",
-       "fetchedAt": "2026-12-20T08:22:05.085Z",
+       "fetchedAt": "2026-12-20T10:16:48.318Z",
        "auto": [
         "diameter"
        ],
@@ -4531,7 +5288,7 @@
     "sbdb": {
      "sstr": "486958",
      "method": "sbdb",
-     "fetchedAt": "2026-12-20T08:22:05.085Z",
+     "fetchedAt": "2026-12-20T10:16:48.318Z",
      "auto": [
       "a",
       "e",
@@ -7250,7 +8007,8 @@
    "target_zh": "木卫二（欧罗巴）",
    "target_body": [
     "europa",
-    "jupiter"
+    "jupiter",
+    "callisto"
    ],
    "status": "active",
    "phase_zh": "巡航：2026-12-03 完成地球引力辅助（最近距离 3228 km），飞往木星",
@@ -7792,7 +8550,8 @@
    "target_body": [
     "ganymede",
     "jupiter",
-    "europa"
+    "europa",
+    "callisto"
    ],
    "status": "active",
    "phase_zh": "巡航：2026-09-28 地球飞掠（约 8640 km）完成，下一站 2029 年 1 月地球飞掠",

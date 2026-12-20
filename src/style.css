@@ -279,8 +279,8 @@ body:has(.detail-panel.open) .legend,body:has(.detail-panel.open) .map-note { di
 .link-btn:hover { border-color:var(--accent) }
 .tlinks { display:flex; flex-wrap:wrap }
 .tsum { margin-top:7px; line-height:1.6 }
-.stat sup,.kv sup,.env sup,.d-sec p sup,.orbit-item sup { font-size:10px; line-height:0; margin-left:2px }
-.stat sup a,.kv sup a,.env sup a,.d-sec p sup a,.orbit-item sup a { color:#7f93ad; text-decoration:none }
+.stat sup,.kv sup,.env sup,.d-sec p sup,.orbit-item sup,.timeline sup { font-size:10px; line-height:0; margin-left:2px }
+.stat sup a,.kv sup a,.env sup a,.d-sec p sup a,.orbit-item sup a,.timeline sup a { color:#7f93ad; text-decoration:none }
 .tag { display:inline-block; margin-left:5px; padding:0 4px; border:1px solid #73eed455; border-radius:4px; color:var(--accent); font:9px/14px var(--mono); vertical-align:1px; letter-spacing:.04em }
 .env { list-style:none; padding:0; margin:0 }
 .env li { position:relative; padding-left:16px; font-size:15px; line-height:1.8; color:#d0dcec; margin-bottom:9px }

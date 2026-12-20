@@ -42,6 +42,7 @@ const SMALL = [
   { key: 'arrokoth', id: '486958;', name_zh: '阿罗科斯 (486958)', body: 'arrokoth' },
   { key: 'psyche', id: '16;', name_zh: '灵神星 (16)', body: 'psyche' },
   { key: 'ky26', id: 'DES=1998 KY26;', name_zh: '1998 KY26', body: 'ky26' },
+  { key: 'ceres', id: '1;', name_zh: '谷神星', body: 'ceres' },
   // Lucy's next Trojan target (flyby 2027-08); stands in for the Jupiter Trojans card.
   { key: 'eurybates', id: '3548;', name_zh: '尤里巴特斯 · 特洛伊群', body: 'trojans' },
 ];

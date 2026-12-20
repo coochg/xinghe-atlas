@@ -356,7 +356,8 @@
    "target_zh": "木卫二（欧罗巴）",
    "target_body": [
     "europa",
-    "jupiter"
+    "jupiter",
+    "callisto"
    ],
    "status": "active",
    "phase_zh": "巡航：2026-12-03 完成地球引力辅助（最近距离 3228 km），飞往木星",
@@ -428,7 +429,8 @@
    "target_body": [
     "ganymede",
     "jupiter",
-    "europa"
+    "europa",
+    "callisto"
    ],
    "status": "active",
    "phase_zh": "巡航：2026-09-28 地球飞掠（约 8640 km）完成，下一站 2029 年 1 月地球飞掠",
