@@ -182,6 +182,15 @@ scripts/serve.mjs           tiny static server     src/                Three.js 
 
 ## Phone
 
-- Tap 探测器列表 to open the mission list. Search by name, ID, agency, or destination and combine the three filter menus. The sliders button controls trails, labels and automatic rotation. The buttons along the right edge zoom and reset the view.
+**Compact phone layout (≤ 820 px).** Browsers such as Edge on Android, with the address bar on top and a nav bar below, leave only about 412 × 760 CSS px.
+- **Header:** one 50 px row. The title sits on the left with the data date underneath, and the 太阳系 / 地月系统 toggle is on the right. If the row would overflow, on a narrow screen or with enlarged browser text, `fitHeader()` in `src/main.js` drops the toggle icons, then the logo, then shortens 地月系统 to 地月.
+- **Bottom:** a 44 px list bar, and above it a single row with the info button, the card pill and the locate button. The map legend lives in the info popover. On touch screens the +/- buttons are hidden because pinch zooms.
+- **Planet chips:** tapping a chip such as 火星 7 zooms in and docks a 火星 资料卡 › pill in that bottom row. Tapping the chip again opens the card.
+- **Texture loading:** shown as a 2 px bar under the header. It fades out when the textures are done or after 10 s, whichever comes first. Phones load half-size maps from `public/textures/sm/` (about 160 KB instead of 640 KB), built by `npm run webp`.
+- **Labels:** labels that would sit under the header, the pill or the controls are hidden by the declutter pass.
+
+The map gets 76–80 % of the visible height, up from 46–54 %. Before and after, at 412 × 760 and at 360 × 640 with 130 % text: [before](docs/screenshots/declutter-before-412x760-default.png) / [after](docs/screenshots/declutter-after-412x760-default.png) · [chip, before](docs/screenshots/declutter-before-412x760-chip.png) / [after](docs/screenshots/declutter-after-412x760-chip.png) · [360 × 640, 130 % text, before](docs/screenshots/declutter-before-360x640-text130-chip.png) / [after](docs/screenshots/declutter-after-360x640-text130-chip.png).
+
+- Tap 探测器 · 天体 to open the list. Search by name, ID, agency, or destination and combine the three filter menus. The sliders button controls trails, labels and automatic rotation. The buttons along the right edge zoom and reset the view.
 - The detail view opens full screen. Close it with ✕, by swiping the image down, or with the Android back button. Back also closes the list sheet.
 - Pinch zooms toward the pinch point, two-finger drag pans, and one finger rotates. Portrait screens start with an inclined view framed on the inner solar system.

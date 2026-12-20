@@ -20,12 +20,16 @@ Promise.race([texturesReady, new Promise((r) => setTimeout(r, 6000))]).then(() =
   thumbsOn = true;
   document.querySelectorAll('#probeList img[data-src]').forEach((im) => { im.src = im.dataset.src; im.removeAttribute('data-src'); });
 });
+// The texture loader fades out when done, or after 10 s at most (slow phone connections):
+// planets already show their base colour and the maps keep fading in on their own.
+let texUiExpired = false;
+setTimeout(() => { texUiExpired = true; $('#texProgress')?.classList.add('done'); }, 10000);
 onTextureProgress(({ loaded, total }) => {
   const el = $('#texProgress');
   if (!el) return;
   el.querySelector('i').style.width = `${(100 * loaded) / total}%`;
   el.querySelector('.txt').textContent = `载入星图贴图 ${loaded}/${total}`;
-  el.classList.toggle('done', loaded >= total);
+  el.classList.toggle('done', loaded >= total || texUiExpired);
 });
 
 // Fit the app to the visible viewport. With viewport-fit=cover, some Android browsers (seen on
@@ -47,7 +51,22 @@ function fitViewport() {
   r.setProperty('--sab', `${app ? bottom : Math.min(bottom, cap)}px`);
   r.setProperty('--app-h', `${innerHeight}px`);
 }
+// Phone header: if the title + toggle row would overflow (narrow screen or enlarged browser text),
+// drop the toggle icons, then the logo, then shorten 地月系统 to 地月.
+function fitHeader() {
+  const root = document.documentElement, bar = document.querySelector('.topbar'), h1 = document.querySelector('.brand h1');
+  if (!bar || !h1) return;
+  root.classList.remove('tight-1', 'tight-2', 'tight-3');
+  if (innerWidth > 820) return;
+  const stamp = document.querySelector('.stamp'), sw = document.querySelector('.view-switch');
+  const over = () => h1.scrollWidth > h1.clientWidth + 1 || bar.scrollWidth > bar.clientWidth + 1 ||
+    stamp.getBoundingClientRect().right > sw.getBoundingClientRect().left - 8;
+  for (const c of ['tight-1', 'tight-2', 'tight-3']) { if (!over()) break; root.classList.add(c); }
+}
 fitViewport();
+fitHeader();
+document.fonts?.ready.then(fitHeader);
+addEventListener('resize', () => requestAnimationFrame(fitHeader));
 addEventListener('resize', fitViewport);
 addEventListener('orientationchange', () => setTimeout(fitViewport, 300));
 window.visualViewport?.addEventListener('resize', fitViewport);
@@ -368,6 +387,8 @@ function targetLinks(m) {
 let pillTimer;
 function showBodyPill(k) {
   const b = bodyById.get(k), el = $('#bodyPill');
+  // Second tap on the same chip opens the card directly.
+  if (b && !el.hidden && el.dataset.body === k) { select('body:' + k); return; }
   clearTimeout(pillTimer);
   if (!b) { el.hidden = true; return; }
   el.dataset.body = k;

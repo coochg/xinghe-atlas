@@ -51,8 +51,13 @@ export function buildVariants(force = process.argv.includes('--force')) {
     const src = path.join(texSrc, f), out = path.join(texOut, f.replace(/\.\w+$/, '.webp'));
     if (force || !fs.existsSync(out) || fs.statSync(out).mtimeMs < fs.statSync(src).mtimeMs)
       execFileSync('cwebp', ['-quiet', '-q', '80', '-m', '6', src, '-o', out]);
+    // half-size copies for phones (materials.js picks textures/sm/ at ≤ 820 px)
+    const sm = path.join(texOut, 'sm', path.basename(out)), w = Number(execFileSync('sips', ['-g', 'pixelWidth', src], { encoding: 'utf8' }).match(/pixelWidth: (\d+)/)?.[1] ?? 0);
+    fs.mkdirSync(path.dirname(sm), { recursive: true });
+    if (force || !fs.existsSync(sm) || fs.statSync(sm).mtimeMs < fs.statSync(src).mtimeMs)
+      execFileSync('cwebp', ['-quiet', '-q', '78', '-m', '6', '-resize', String(Math.round(w / 2)), '0', src, '-o', sm]);
   }
-  const total = (dir) => fs.readdirSync(dir).reduce((s, f) => s + fs.statSync(path.join(dir, f)).size, 0);
+  const total = (dir) => fs.readdirSync(dir).reduce((s, f) => s + (fs.statSync(path.join(dir, f)).isFile() ? fs.statSync(path.join(dir, f)).size : 0), 0);
   const kb = (d) => `${(total(path.join(ROOT, d)) / 1024).toFixed(0)} KB`;
   console.log(`thumb ${kb('public/img/thumb')} · md ${kb('public/img/md')} · textures ${kb('public/textures')}`);
 }

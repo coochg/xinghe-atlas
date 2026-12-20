@@ -39,7 +39,7 @@
     </div>
     <div class="view-switch glass" role="group" aria-label="切换星图">
       <button data-view="solar" class="on"><svg><use href="#solar"/></svg>太阳系</button>
-      <button data-view="earth"><svg><use href="#earth"/></svg>地月系统</button>
+      <button data-view="earth"><svg><use href="#earth"/></svg><span class="long">地月系统</span><span class="short">地月</span></button>
     </div>
     <div class="stamp"><svg><use href="#calendar"/></svg><div id="stamp">数据加载中…</div></div>
   </header>
@@ -72,7 +72,7 @@
       <button id="mapInfo" aria-label="星图说明" aria-expanded="false"><svg><use href="#info"/></svg></button>
     </div>
     <div class="map-note glass" hidden>
-      <b>星图说明</b><p id="scaleNote"></p>
+      <b>星图说明</b><p class="legend-copy"><span><i></i>星历位置</span><span><i class="est"></i>估算位置</span></p><p id="scaleNote"></p>
       <p id="coverage"></p>
       <small>天体与星空贴图经缩放与调色，来自 <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></small>
     </div>

@@ -18,11 +18,13 @@ export const texturesReady = new Promise((r) => { markReady = r; });
 const maps = new Map();     // name -> { tex, fade:{value} }
 const fading = new Set();
 const loader = new THREE.TextureLoader();
+// Phones get half-size maps (public/textures/sm/, built by scripts/webp.mjs): about a third of the bytes.
+const SMALL = matchMedia('(max-width: 820px)').matches || navigator.connection?.saveData === true;
 function texture(name) {
   if (!maps.has(name)) {
     const entry = { fade: { value: 0 }, tex: null };
     const done = () => { progress.loaded++; emit(); if (progress.loaded === progress.total) markReady(); };
-    entry.tex = loader.load(`./textures/${name}.webp`, () => { entry.start = performance.now(); fading.add(entry); done(); },
+    entry.tex = loader.load(`./textures/${SMALL ? 'sm/' : ''}${name}.webp`, () => { entry.start = performance.now(); fading.add(entry); done(); },
       undefined, () => { progress.failed++; done(); });
     maps.set(name, entry);
   }

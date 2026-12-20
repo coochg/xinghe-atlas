@@ -123,7 +123,7 @@ export class SpaceScene {
 
     container.appendChild(r.domElement);
     this.labelsEl = labelsEl;
-    this.mapControls = document.querySelectorAll('.topbar,.view-switch,.mbar,.legend,.hud-bottom,.zoom,.map-note');
+    this.mapControls = document.querySelectorAll('.topbar,.view-switch,.mbar,.legend,.hud-bottom,.zoom,.map-note,.body-pill');
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.01, 20000);
     this.controls = new OrbitControls(this.camera, r.domElement);
