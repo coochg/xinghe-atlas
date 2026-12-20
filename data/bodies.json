@@ -360,7 +360,7 @@
    ]
   },
   {
-   "id": "callisto", "name_zh": "木卫四（卡利斯托）", "name_en": "Callisto", "type": "moon", "type_zh": "木星的卫星", "parent": "jupiter", "tint": "#7d725f", "summary_zh": "绕木星 16.7 天 · 稀薄 CO₂ 外逸层 · 撞击坑最密集的表面之一",
+   "id": "callisto", "name_zh": "木卫四（卡利斯托）", "name_en": "Callisto", "type": "moon", "type_zh": "木星的卫星", "parent": "jupiter", "tint": "#7d725f", "summary_zh": "绕木星 16.7 天 · 极稀薄外逸层（CO₂、氧、氢）· 撞击坑最密集的表面之一",
    "stats": [
     { "k": "公转周期", "v": "16.69 天", "u": "16.689017 天", "src": "nssdc" },
     { "k": "轨道倾角（对木星赤道）", "v": "0.19°", "src": "nssdc" },
@@ -368,7 +368,7 @@
     { "k": "自转周期", "v": "16.69 天", "u": "同步自转", "src": "nssdc" },
     { "k": "平均半径", "v": "2410.3 km", "u": "与水星大小相近；太阳系第三大卫星", "src": ["nssdc", "facts"] },
     { "k": "表面重力", "v": "0.126 g", "u": "约 1.24 m/s²，由 JPL GM 与半径计算", "src": "jplphys" },
-    { "k": "全球磁场", "v": "无自身磁场", "u": "伽利略号测到感应磁场；成因可能是地下咸水层，也可能部分来自电离层", "src": "esa" },
+    { "k": "全球磁场", "v": "未探测到明确的内禀磁场", "u": "已探测到感应磁场；2025 年分析认为更可能来自海洋与电离层共同作用", "src": ["esa", "agu2025"] },
     { "k": "辐射环境", "v": "较弱", "u": "位于木星主辐射带之外，辐射低于木卫二、木卫三", "src": "esa" }
    ],
    "more": [
@@ -376,20 +376,22 @@
     { "k": "平均密度", "v": "1.834 g/cm³", "src": "jplphys" },
     { "k": "质量", "v": "1.0759 × 10²³ kg", "src": "nssdc" },
     { "k": "亚毫米波全盘亮温（ALMA）", "v": "116 ± 5 K（反映表层以下，不是表面温度）", "src": "alma" },
-    { "k": "表面温度", "v": "未收录（本卡来源未给出）", "src": "facts" },
-    { "k": "可能的地下海洋深度", "v": "约 250 km 以下（估计）", "src": "facts" }
+    { "k": "表面温度", "v": "赤道黎明前约 80 ± 5 K（-193 °C）；日下点约 165 K（-108 °C）", "src": "moore" },
+    { "k": "冰壳厚度（2026 年再分析）", "v": "约 10–120 km，其下可能有约 300 km 厚的海洋", "src": "grl2026" },
+    { "k": "地下海洋深度（早期模型估计）", "v": "约 250 km 以下", "src": "facts" }
    ],
-   "atmosphere": { "kind": "exosphere", "zh": "只有极稀薄的二氧化碳外逸层：伽利略号 1997 年观测到，1999 年公布。", "src": "facts" },
+   "atmosphere": { "kind": "exosphere", "zh": "只有极稀薄的外逸层：伽利略号 1997 年观测到二氧化碳（1999 年公布），后来的研究又检测到氧和氢。", "src": "facts" },
    "environment": [
-    { "zh": "表面是太阳系中最古老、撞击坑最密集的之一；撞击坑完整保留，说明几乎没有火山或板块运动等地质活动。", "src": "facts" },
-    { "zh": "伽利略号测到感应磁场，提示冰层下约 250 km 深处可能有咸水海洋；但证据弱于木卫二、木卫三，感应磁场也可能部分来自导电的电离层，海洋也可能更深甚至不存在。", "src": ["esa", "facts"] },
+    { "zh": "表面是太阳系中最古老、撞击坑最密集的之一；大量古老撞击坑得以保存（部分已明显退化），说明几乎没有火山或板块运动等地质活动。", "src": ["facts", "pia01632"] },
+    { "zh": "地下海洋尚未证实：伽利略号测到感应磁场，但导电的电离层也会产生感应信号。2025 年的分析认为更可能是厚海洋加电离层共同作用；2026 年对伽利略号数据的再分析支持约 10–120 km 厚的冰壳下存在海洋。", "src": ["esa", "agu2025", "grl2026"] },
     { "zh": "距木星约 188 万公里，在木星主辐射带之外，受到的辐射和木星磁层影响比木卫三、木卫二小，潮汐加热也不明显，地质上非常稳定。", "src": "esa" },
-    { "zh": "Juice 将在环绕木星期间多次飞掠木卫四；欧罗巴快船计划 9 次飞掠木卫四来调整轨道。", "src": ["juice", "clipper"] }
+    { "zh": "按 2026 年的基线方案，Juice 将在 2032-06 至 2034-06 间飞掠木卫四 23 次；欧罗巴快船计划 9 次飞掠木卫四来调整轨道。", "src": ["juice2026", "clipper"] }
    ],
    "history": [
     { "date": "1995-12", "zh": "伽利略号进入木星轨道，多次飞掠木卫四（任务于 2003-09-21 结束）", "src": "galileo" },
     { "date": "2030-04", "zh": "欧罗巴快船进入木星轨道，计划 9 次飞掠木卫四（计划）", "src": ["missionsclipper", "clipper"] },
-    { "date": "2031-07", "zh": "Juice 抵达木星，此后多次飞掠木卫四（计划）", "src": "juice" }
+    { "date": "2031-07", "zh": "Juice 抵达木星（计划）", "src": "juice" },
+    { "date": "2032-06-21", "zh": "Juice 首次飞掠木卫四，至 2034-06-24 共 23 次（计划）", "src": "juice2026" }
    ],
    "sources": [
     { "id": "nssdc", "title": "NASA NSSDCA Jovian Satellite Fact Sheet", "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/joviansatfact.html" },
@@ -400,7 +402,12 @@
     { "id": "juice", "title": "ESA Juice factsheet（飞掠木卫二、木卫三、木卫四；2031 年 7 月抵达木星）", "url": "https://www.esa.int/Science_Exploration/Space_Science/Juice/Juice_factsheet" },
     { "id": "clipper", "title": "NASA Europa Clipper Press Kit（9 次飞掠木卫四）", "url": "https://d2pn8kiwq2w21t.cloudfront.net/documents/europa-clipper-press-kit.pdf" },
     { "id": "missionsclipper", "title": "NASA Europa Clipper（2030-04 进入木星轨道）", "url": "https://science.nasa.gov/mission/europa-clipper/" },
-    { "id": "galileo", "title": "NASA Science: Galileo", "url": "https://science.nasa.gov/mission/galileo/" }
+    { "id": "galileo", "title": "NASA Science: Galileo", "url": "https://science.nasa.gov/mission/galileo/" },
+    { "id": "agu2025", "title": "Cochrane et al. (2025), Stronger Evidence of a Subsurface Ocean Within Callisto From a Multifrequency Investigation of Its Induced Magnetic Field, AGU Advances", "url": "https://doi.org/10.1029/2024AV001237" },
+    { "id": "grl2026", "title": "Cascioli et al. (2026), Updated Interior Structure of Callisto From A Reanalysis of Galileo Data, GRL（冰壳约 10–120 km）", "url": "https://ntrs.nasa.gov/citations/20260006965" },
+    { "id": "pia01632", "title": "NASA/JPL PIA01632: Callisto's Varied Crater Landscape（新鲜到严重退化的撞击坑）", "url": "https://www.jpl.nasa.gov/images/pia01632-callistos-varied-crater-landscape/" },
+    { "id": "moore", "title": "Moore et al. (2004), Callisto, in Jupiter: The Planet, Satellites and Magnetosphere, ch. 17（日下点约 165 K、黎明前 80 ± 5 K）", "url": "https://lasp.colorado.edu/mop/files/2015/08/jupiter_ch17-1.pdf" },
+    { "id": "juice2026", "title": "JUICE Mission: Post-Launch overview (2026), Space Sci. Rev. 222:85（23 次木卫四飞掠）", "url": "https://doi.org/10.1007/s11214-026-01336-0" }
    ]
   },
   {
@@ -457,14 +464,14 @@
     { "k": "轨道偏心率", "v": "0.0292", "src": "nssdc" },
     { "k": "平均密度", "v": "1.881 g/cm³", "src": "jplphys" },
     { "k": "质量", "v": "1.3455 × 10²³ kg", "src": "nssdc" },
-    { "k": "全球磁场", "v": "未收录（本卡来源未给出）", "src": "facts" }
+    { "k": "全球磁场", "v": "未探测到内禀全球磁场", "u": "卡西尼号 2004-10-26 首次近距离飞掠", "src": "backes" }
    ],
-   "atmosphere": { "kind": "thick", "zh": "浓密：主要成分是氮，另有少量甲烷（惠更斯号质谱仪证实），还有乙烷等有机分子；金黄色的雾霾完全遮住了地表。它是太阳系唯一拥有浓密大气的卫星，表面气压约 1.5 bar。", "src": ["facts", "gcms", "hasi"] },
+   "atmosphere": { "kind": "thick", "zh": "浓密：主要成分是氮；惠更斯号测得近地表甲烷约 5.65%（其余约 94% 几乎全是氮），平流层下部甲烷约 1.48%，即甲烷比例随高度降低；另有乙烷等有机分子。金黄色雾霾在可见光下几乎遮住地表，但几个红外“窗口”可以穿透。它是太阳系唯一拥有浓密大气的卫星，表面气压约 1.5 bar。", "src": ["facts", "gcms2010", "ir", "hasi"] },
    "environment": [
     { "zh": "除地球外，唯一已知表面有稳定液体的天体：有云、雨、河流、湖泊和海洋，但液体是甲烷、乙烷等碳氢化合物；表面约 -179 °C，水冰在这里扮演岩石的角色。", "src": "facts" },
     { "zh": "阳光会不断分解大气中的甲烷，因此必须有来源补充，可能是喷出冰水的冰火山，但尚无定论。", "src": "facts" },
     { "zh": "卡西尼号的重力测量曾被解读为冰下有全球液态水海洋；2025 年对卡西尼号数据的再分析认为内部更可能是冰层夹着冰泥和局部水囊，仍有争议。", "src": ["facts", "titan2025"] },
-    { "zh": "2005-01-14 约 11:30 UTC，惠更斯号在土卫六着陆，是迄今最遥远的着陆，在地表坚持了 72 分钟。", "src": "huygens" }
+    { "zh": "2005-01-14 约 11:30 UTC，惠更斯号在土卫六着陆，是迄今最遥远的着陆；着陆后继续向卡西尼号发送数据 72 分钟，直到卡西尼号落到地平线以下。", "src": ["huygens", "esadescent"] }
    ],
    "history": [
     { "date": "2005-01-14", "zh": "惠更斯号着陆土卫六（卡西尼–惠更斯任务，1997 年发射，2017-09-15 结束）", "src": ["huygens", "cassini"] },
@@ -476,11 +483,14 @@
     { "id": "jplphys", "title": "JPL SSD Planetary Satellite Physical Parameters", "url": "https://ssd.jpl.nasa.gov/sats/phys_par/" },
     { "id": "facts", "title": "NASA Science: Titan Facts", "url": "https://science.nasa.gov/saturn/moons/titan/facts/" },
     { "id": "hasi", "title": "Fulchignoni et al. (2005), In situ measurements of the physical characteristics of Titan's environment, Nature 438（地表 93.65 K、1467 hPa）", "url": "https://www.nature.com/articles/nature04314" },
-    { "id": "gcms", "title": "Niemann et al. (2005), The abundances of constituents of Titan's atmosphere from the GCMS instrument on the Huygens probe, Nature 438", "url": "https://www.nature.com/articles/nature04122" },
     { "id": "titan2025", "title": "NASA: Study Suggests Saturn's Moon Titan May Not Have Global Ocean (2025-12)", "url": "https://www.nasa.gov/missions/cassini/nasa-study-suggests-saturns-moon-titan-may-not-have-global-ocean/" },
     { "id": "huygens", "title": "NASA Science: Huygens Probe（2005-01-14 约 11:30 UTC 着陆）", "url": "https://science.nasa.gov/mission/cassini/spacecraft/huygens-probe/" },
     { "id": "cassini", "title": "NASA Science: Cassini-Huygens", "url": "https://science.nasa.gov/mission/cassini/" },
-    { "id": "dragonfly", "title": "NASA Science: Dragonfly（NET 2028 年 7 月发射，2034 年底抵达）", "url": "https://science.nasa.gov/mission/dragonfly/" }
+    { "id": "dragonfly", "title": "NASA Science: Dragonfly（NET 2028 年 7 月发射，2034 年底抵达）", "url": "https://science.nasa.gov/mission/dragonfly/" },
+    { "id": "gcms2010", "title": "Niemann et al. (2010), Composition of Titan's lower atmosphere… Huygens GCMS, JGR Planets（近地表甲烷 5.65%）", "url": "https://doi.org/10.1029/2010JE003659" },
+    { "id": "backes", "title": "Backes et al. (2005), Titan's magnetic field signature during the first Cassini encounter, Science 308（未发现内禀磁场）", "url": "https://pubmed.ncbi.nlm.nih.gov/15890875/" },
+    { "id": "ir", "title": "NASA Science: Seeing Titan with Infrared Eyes（红外窗口）", "url": "https://science.nasa.gov/resource/seeing-titan-with-infrared-eyes/" },
+    { "id": "esadescent", "title": "ESA: Descent to Titan（向卡西尼号发送 72 分钟）", "url": "https://www.esa.int/About_Us/ESAC/Descent_to_Titan" }
    ]
   },
   {
@@ -590,15 +600,15 @@
    ],
    "more": [
     { "k": "平均密度", "v": "2.162 g/cm³", "src": "sbdb" },
-    { "k": "含水量（估计）", "v": "可达约 25%", "src": "nasa" },
+    { "k": "含冰量（按质量估计）", "v": "约 25%", "src": "dawnsci" },
     { "k": "几何反照率", "v": "0.090", "src": "sbdb" },
-    { "k": "表面温度", "v": "未收录（本卡来源未给出）", "src": "nasa" }
+    { "k": "白昼表面温度", "v": "约 180–240 K（-93 ~ -33 °C），赤道附近最高", "src": "thermal" }
    ],
-   "atmosphere": { "kind": "exosphere", "zh": "只有极稀薄的大气，有证据显示含水汽。2014 年赫歇尔空间望远镜首次在主带天体周围明确探测到水汽，估计约每秒 6 kg，几乎都来自表面两处地点。", "src": ["nasa", "herschel"] },
+   "atmosphere": { "kind": "exosphere", "zh": "可能存在短暂、极稀薄、随太阳活动变化的外逸层：太阳高能粒子可把表面水分子释放出来。赫歇尔空间望远镜在 2011–2013 年的观测中探测到水汽（成果 2014 年发表），这是在主带天体周围首次明确探测到水汽，估计约每秒 6 kg，几乎都来自两处地点。", "src": ["transient", "herschel"] },
    "environment": [
     { "zh": "小行星主带中最大的天体，也是内太阳系唯一的矮行星；2006 年由小行星改归为矮行星。", "src": "nasa" },
-    { "zh": "奥卡托撞击坑中的亮斑（Cerealia、Vinalia 光斑）主要由碳酸钠构成；黎明号重力数据显示其下方约 40 km 深处有一个宽数百公里的卤水库。", "src": "brine" },
-    { "zh": "地壳多岩石和尘土，含大量盐类沉积（如硫酸镁），内部可能有冰幔，含水量可达约 25%。", "src": "nasa" },
+    { "zh": "奥卡托撞击坑中的亮斑（Cerealia、Vinalia 光斑）主要由碳酸钠构成，还发现含铵盐；黎明号的重力数据支持其下方约 40 km 深处可能存在一个宽数百公里的卤水库。", "src": ["brine", "hydro"] },
+    { "zh": "地壳多岩石和尘土，含大量盐类沉积（如碳酸钠、硫酸镁），内部可能有冰幔；按低密度估计，冰按质量可达约 25%。", "src": ["nasa", "hydro", "dawnsci"] },
     { "zh": "黎明号 2015-03-06 进入环绕轨道，是首个环绕矮行星的探测器；2018 年 10 月底燃料耗尽后失联，任务结束，探测器仍留在环绕轨道上。", "src": ["nasa", "dawnend"] }
    ],
    "history": [
@@ -610,7 +620,11 @@
     { "id": "nasa", "title": "NASA Science: Ceres Facts", "url": "https://science.nasa.gov/dwarf-planets/ceres/facts/" },
     { "id": "herschel", "title": "ESA: Herschel discovers water vapour around dwarf planet Ceres (2014-01-22)", "url": "https://www.esa.int/Science_Exploration/Space_Science/Herschel/Herschel_discovers_water_vapour_around_dwarf_planet_Ceres" },
     { "id": "brine", "title": "NASA/JPL: Mystery Solved: Bright Areas on Ceres Come From Salty Water Below (2020-08-10)", "url": "https://www.jpl.nasa.gov/news/mystery-solved-bright-areas-on-ceres-come-from-salty-water-below/" },
-    { "id": "dawnend", "title": "NASA/JPL: NASA's Dawn Mission to Asteroid Belt Comes to End (2018-11-01)", "url": "https://www.jpl.nasa.gov/news/nasas-dawn-mission-to-asteroid-belt-comes-to-end/" }
+    { "id": "dawnend", "title": "NASA/JPL: NASA's Dawn Mission to Asteroid Belt Comes to End (2018-11-01)", "url": "https://www.jpl.nasa.gov/news/nasas-dawn-mission-to-asteroid-belt-comes-to-end/" },
+    { "id": "transient", "title": "NASA/JPL: Ceres' Temporary Atmosphere Linked to Solar Activity (2017)", "url": "https://www.jpl.nasa.gov/news/ceres-temporary-atmosphere-linked-to-solar-activity/" },
+    { "id": "hydro", "title": "NASA/JPL: Recent Hydrothermal Activity May Explain Ceres' Brightest Area（碳酸钠、含铵盐）", "url": "https://www.jpl.nasa.gov/news/recent-hydrothermal-activity-may-explain-ceres-brightest-area/" },
+    { "id": "dawnsci", "title": "NASA Science: Dawn – Ceres science（按质量约 25% 为冰）", "url": "https://science.nasa.gov/mission/dawn/science/ceres/" },
+    { "id": "thermal", "title": "NASA/JPL: New Clues to Ceres' Bright Spots and Origins（白昼 180–240 K）", "url": "https://www.jpl.nasa.gov/news/new-clues-to-ceres-bright-spots-and-origins/" }
    ]
   },
   {
