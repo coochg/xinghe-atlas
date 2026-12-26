@@ -39,15 +39,15 @@
     </div>
     <div class="view-switch glass" role="group" aria-label="切换星图">
       <button data-view="solar" class="on"><svg><use href="#solar"/></svg>太阳系</button>
-      <button data-view="earth"><svg><use href="#earth"/></svg><span class="long">地月系统</span><span class="short">地月</span></button>
+      <button data-view="earth" aria-label="地月系统"><svg><use href="#earth"/></svg><span class="long">地月系统</span><span class="short">地月</span></button>
     </div>
     <div class="stamp"><svg><use href="#calendar"/></svg><div id="stamp">数据加载中…</div></div>
   </header>
 
-  <aside class="panel list-panel" id="listPanel" aria-label="探测器列表">
+  <aside class="panel list-panel" id="listPanel" aria-labelledby="listTitle">
     <div class="sheet-head">
       <div class="grip"></div>
-      <div class="sheet-title"><svg><use href="#sat"/></svg><span id="listTitle">探测器列表</span><b id="count"></b><button class="icon-btn" id="closeSheet" aria-label="关闭列表"><svg><use href="#cross"/></svg></button></div>
+      <div class="sheet-title"><svg><use href="#sat"/></svg><span id="listTitle">探测器列表</span><b id="count" aria-live="polite"></b><button class="icon-btn" id="closeSheet" aria-label="关闭列表"><svg><use href="#cross"/></svg></button></div>
     </div>
     <div class="panel-head">
       <div class="list-tabs" role="tablist" aria-label="列表内容"><button data-tab="probes" class="on" role="tab" aria-selected="true">探测器</button><button data-tab="bodies" role="tab" aria-selected="false">天体资料</button></div>
@@ -69,29 +69,30 @@
   <div class="map-ui">
     <div class="legend">
       <span><i></i>星历位置</span><span><i class="est"></i>估算位置</span>
-      <button id="mapInfo" aria-label="星图说明" aria-expanded="false"><svg><use href="#info"/></svg></button>
+      <button id="mapInfo" aria-label="星图说明" aria-expanded="false" aria-controls="mapNote"><svg><use href="#info"/></svg></button>
     </div>
-    <div class="map-note glass" hidden>
+    <div class="map-note glass" id="mapNote" role="region" aria-label="星图说明" tabindex="-1" hidden>
       <b>星图说明</b><p class="legend-copy"><span><i></i>星历位置</span><span><i class="est"></i>估算位置</span></p><p id="scaleNote"></p>
       <p id="coverage"></p>
       <small>天体与星空贴图经缩放与调色，来自 <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></small>
     </div>
-    <div class="hud-bottom glass">
+    <div class="hud-bottom glass" id="options">
       <label><input type="checkbox" id="tTrails" checked /><svg><use href="#path"/></svg>轨迹</label>
       <label><input type="checkbox" id="tLabels" checked /><svg><use href="#tag"/></svg>标签</label>
       <label><input type="checkbox" id="tRotate" checked /><svg><use href="#rotate"/></svg>自动旋转</label>
     </div>
     <div class="zoom">
-      <div class="glass">
+      <div class="zoom-buttons glass">
         <button id="zoomIn" title="放大" aria-label="放大"><svg><use href="#plus"/></svg></button>
         <button id="zoomOut" title="缩小" aria-label="缩小"><svg><use href="#minus"/></svg></button>
       </div>
       <button class="glass" id="resetView" title="复位视角" aria-label="复位视角"><svg><use href="#focus"/></svg></button>
     </div>
   </div>
-  <nav class="mbar" aria-label="快捷操作">
-    <button class="mbar-list glass" id="mobileListBtn" aria-expanded="false"><svg><use href="#sat"/></svg>探测器 · 天体 <b></b><svg><use href="#down"/></svg></button>
-    <button class="icon-btn glass" id="mMoreBtn" aria-label="显示选项" aria-expanded="false" title="显示选项"><svg><use href="#sliders"/></svg></button>
+  <nav class="mbar glass" aria-label="快捷操作">
+    <button class="mbar-list" id="mobileListBtn" data-list="probes" aria-expanded="false" aria-controls="listPanel"><svg><use href="#sat"/></svg>探测器 <b></b></button>
+    <button class="mbar-list" id="mobileBodiesBtn" data-list="bodies" aria-expanded="false" aria-controls="listPanel"><svg><use href="#path"/></svg>天体 <b></b></button>
+    <button class="icon-btn" id="mMoreBtn" aria-label="显示选项" aria-expanded="false" aria-controls="options" title="显示选项"><svg><use href="#sliders"/></svg></button>
   </nav>
   <div class="tex-progress glass" id="texProgress" role="status" aria-live="polite"><span class="bar"><i></i></span><span class="txt">载入星图贴图…</span></div>
   <button class="body-pill glass" id="bodyPill" hidden></button>

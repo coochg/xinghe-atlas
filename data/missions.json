@@ -17,7 +17,7 @@
    "target_zh": "星际空间",
    "target_body": "heliosphere",
    "status": "extended",
-   "phase_zh": "星际空间；从 2026 年 11 月数据中断中恢复，科学数据暂停",
+   "phase_zh": "星际空间探测，已恢复科学数据回传",
    "orbit_zh": "双曲线逃逸轨迹，相对太阳约 17 km/s 向蛇夫座方向飞行；2012 年穿越日球层顶，是距地球最远的人造物体。",
    "description_zh": "1979–1980 年飞掠木星与土星（含土卫六近距离飞掠），之后进入星际空间。为节省日益衰减的核电源，团队自 2024–2025 年起逐个关闭科学仪器，仍保留少数仪器工作。",
    "instruments": [
@@ -61,13 +61,25 @@
     },
     {
      "date": "2026-12-08",
-     "zh": "恢复工程数据下传"
+     "zh": "恢复工程遥测数据回传"
+    },
+    {
+     "date": "2026-12-17",
+     "zh": "任务团队发出恢复科学数据回传的指令"
+    },
+    {
+     "date": "2026-12-19",
+     "zh": "NASA 深空网络收到恢复传输后的首批科学数据"
     }
    ],
    "wiki": "Voyager 1",
    "horizons_id": "-31",
    "trail_days": 3650,
    "sources": [
+    {
+     "title": "NASA — Voyager 1 Returns Science Data to Earth Again (2026-12-22)",
+     "url": "https://science.nasa.gov/blogs/voyager/2026/12/22/nasas-voyager-1-returns-science-data-to-earth-again/"
+    },
     {
      "title": "NASA — Voyager 1 Sending Data to Earth Again (2026-12-10)",
      "url": "https://science.nasa.gov/blogs/voyager/2026/12/10/nasas-voyager-1-sending-data-to-earth-again/"
@@ -85,7 +97,7 @@
      "url": "https://planetary.s3.amazonaws.com/assets/presskit/voyager-launch.pdf"
     }
    ],
-   "status_note_zh": "2026-11-14 因飞行数据子系统设置故障中断数据；2026-12-08 恢复工程数据，科学数据暂停待健康检查。LECP 已于 2026-04-17 关闭，仅 MAG、PWS 仍开机。2026-11-18 距地球达 1 光日。"
+   "status_note_zh": "2026-11-14 因飞行数据子系统设置故障中断数据，12 月 8 日恢复工程遥测。据 NASA 12 月 22 日通报，任务团队于 12 月 17 日发出恢复科学数据回传的指令，深空网络于 12 月 19 日收到首批科学数据。团队仍在检查机载计算机。LECP 已于 2026-04-17 关闭，仅 MAG、PWS 仍开机。2026-11-18 距地球达 1 光日。"
   },
   {
    "id": "voyager-2",
@@ -592,8 +604,9 @@
    "target_zh": "太阳（含极区）",
    "target_body": "sun",
    "status": "active",
-   "phase_zh": "科学阶段：2026-12-24 第五次金星飞掠后轨道倾角由约 17° 升至约 24°，进入高纬观测阶段",
-   "orbit_zh": "日心椭圆轨道，近日点约 0.29 AU；2025 年 2 月金星飞掠后轨道倾角升至约 17°，2027 年将超过 24°。",
+   "phase_zh": "太阳极区观测。第五次金星飞掠原定于 2026-12-24，执行结果待确认。",
+   "status_note_zh": "JPL Horizons（-144）使用截至 2026 年 12 月 6 日的跟踪数据，此后的轨道为预测。ESA 12 月 23 日发布了飞掠预告，截至 12 月 26 日尚未查到任务团队对飞掠结果的确认。",
+   "orbit_zh": "日心椭圆轨道，近日点约 0.29 AU。2025 年 2 月飞掠金星后，轨道相对太阳赤道的倾角升至约 17°。第五次飞掠的目标是将倾角提高到约 24°。",
    "description_zh": "结合遥感与就地测量，研究太阳风源区与太阳磁活动周期；2025 年首次拍摄到太阳南极区域图像。",
    "instruments": [
     "EUI 极紫外成像仪",
@@ -626,13 +639,25 @@
     },
     {
      "date": "2026-12-24",
-     "zh": "金星飞掠，倾角进一步升高"
+     "zh": "计划第五次飞掠金星（执行结果待确认）"
     }
    ],
    "wiki": "Solar Orbiter",
    "horizons_id": "-144",
    "trail_days": 180,
    "sources": [
+    {
+     "title": "ESA — Solar Orbiter perihelia and flybys（飞掠计划与目标倾角）",
+     "url": "https://www.esa.int/articles/about-us/directorates/science/solar-orbiter/solar-orbiter-perihelia-and-flybys"
+    },
+    {
+     "title": "ESA 任务控制团队 — 第五次金星飞掠预告（2026-12-23）",
+     "url": "https://bsky.app/profile/operations.esa.int/post/3n5dqjevtb22d"
+    },
+    {
+     "title": "JPL Horizons — Solar Orbiter 轨道说明（2026-12-08 版，12 月 6 日后为预测）",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27-144%27&MAKE_EPHEM=NO"
+    },
     {
      "title": "ESA — Solar Orbiter",
      "url": "https://www.esa.int/Science_Exploration/Space_Science/Solar_Orbiter"
@@ -723,8 +748,8 @@
    "target_zh": "水星",
    "target_body": "mercury",
    "status": "active",
-   "phase_zh": "2026-11-21 进入水星轨道；MPO 与 Mio 于 12 月 9–10 日前后分离，MPO 正下降至科学轨道（科学观测约 2027 年 4 月开始）",
-   "orbit_zh": "弱稳定边界捕获进入水星轨道（2026-11-21），转移模块已于 2026-09-03 分离；MPO 将进入 480 × 1500 km 极轨道，Mio 进入 590 × 11,640 km 椭圆极轨道。",
+   "phase_zh": "MPO 与 Mio 已在水星轨道成功分离。ESA 判断 MOSIF 遮阳罩仍与 MPO 相连。航天器安全，团队仍在分析原因。",
+   "orbit_zh": "转移模块已于 2026-09-03 分离，探测器于 2026-11-21 经弱稳定边界捕获进入水星轨道。MPO 的目标科学轨道为 480 × 1500 km 极轨道，Mio 的目标轨道为 590 × 11,640 km 椭圆极轨道。",
    "description_zh": "欧日合作的水星探测任务，由欧方水星行星轨道器（MPO）与日方水星磁层轨道器 Mio 组成，研究水星内部结构、表面与磁层。",
    "instruments": [
     "BELA 激光高度计",
@@ -761,7 +786,15 @@
     },
     {
      "date": "2026-12-09",
-     "zh": "MPO 与 Mio 分离（22:47 UTC，日本时间 12-10）"
+     "zh": "MPO 与 Mio 成功分离（22:47 UTC，日本时间 12-10）"
+    },
+    {
+     "date": "2026-12-16",
+     "zh": "任务团队尝试将 MOSIF 遮阳罩从 MPO 上分离"
+    },
+    {
+     "date": "2026-12-18",
+     "zh": "ESA 于 10:03 GMT 通报，后续观测表明 MOSIF 遮阳罩仍与 MPO 相连，航天器安全"
     },
     {
      "date": "2027-04",
@@ -773,7 +806,7 @@
    "trail_days": 360,
    "sources": [
     {
-     "title": "ESA — Latest updates: BepiColombo's arrival at Mercury",
+     "title": "ESA — Latest updates: BepiColombo's arrival at Mercury（2026-12-23 更新，见 12 月 18 日 10:03 GMT 条目）",
      "url": "https://www.esa.int/articles/about-us/directorates/science/bepicolombo/latest-updates-bepicolombo-s-arrival-at-mercury"
     },
     {
@@ -789,7 +822,7 @@
      "url": "https://www.isas.jaxa.jp/en/topics/004721.html"
     }
    ],
-   "status_note_zh": "入轨点火因软件故障提前中止并进入安全模式，随后恢复（初始轨道周期 75 小时而非 58 小时）。星历 -121 为欧方 MPO；日方 Mio 的 Horizons ID 未找到。"
+   "status_note_zh": "12 月 9 日，MPO 与 Mio 两个轨道器成功分离。12 月 16 日，团队尝试分离 MPO 上的 MOSIF 遮阳罩。初始遥测显示分离成功，但团队根据后续观测判断遮阳罩仍与 MPO 相连。ESA 12 月 18 日通报航天器安全，团队仍在分析数据，后续处置待定。此前入轨点火因软件故障提前中止，航天器进入安全模式后已恢复（初始轨道周期 75 小时，原计划 58 小时）。星历 -121 为欧方 MPO，未找到日方 Mio 的 Horizons ID。"
   },
   {
    "id": "lucy",
@@ -1027,8 +1060,8 @@
    "target_zh": "迪蒂莫斯 / 迪莫弗斯双小行星",
    "target_body": "didymos",
    "status": "active",
-   "phase_zh": "2026 年 11 月初抵达迪蒂莫斯系统，12 月起开始详细测绘；2027 年 1 月释放立方星",
-   "orbit_zh": "2025 年 3 月飞掠火星与火卫二，随后飞往迪蒂莫斯双小行星系统，计划 2026 年底抵达并开展约 6 个月的近距离探测。",
+   "phase_zh": "正在详细测绘迪蒂莫斯双小行星系统，计划于 2027 年 1 月释放两颗立方星。",
+   "orbit_zh": "2025 年 3 月飞掠火星与火卫二，2026 年 11 月抵达迪蒂莫斯系统。目前沿一系列双曲线弧段飞行，距双小行星约 13–25 公里。ESA 于 2026 年 12 月 22 日宣布延长任务的方案已获批准。赫拉号计划于 2028 年 5 月 8 日飞掠小行星 Benguella，并于同年年底返回迪蒂莫斯与迪莫弗斯双小行星系统。",
    "description_zh": "行星防御任务：详细测量 2022 年被 NASA DART 撞击的小卫星迪莫弗斯，评估动能撞击偏转小行星的效果；携带两颗立方星 Milani 与 Juventas。",
    "instruments": [
     "AFC 导航相机",
@@ -1056,14 +1089,34 @@
      "zh": "开始详细测绘"
     },
     {
+     "date": "2026-12-22",
+     "zh": "ESA 宣布赫拉号任务获准延长"
+    },
+    {
      "date": "2027-01",
      "zh": "释放 Milani 与 Juventas 立方星（计划）"
+    },
+    {
+     "date": "2028-05-08",
+     "zh": "飞掠小行星 Benguella（计划）"
+    },
+    {
+     "date": "2028",
+     "zh": "年底返回迪蒂莫斯与迪莫弗斯双小行星系统（计划）"
     }
    ],
    "wiki": "Hera (space mission)",
    "horizons_id": "-91",
    "trail_days": 540,
    "sources": [
+    {
+     "title": "ESA — Hera’s asteroids spotlit in sunlight (2026-12-23)",
+     "url": "https://www.esa.int/articles/about-us/directorates/operations/space-safety/hera/hera-s-asteroids-spotlit-in-sunlight"
+    },
+    {
+     "title": "ESA — Extended Hera mission will go to unknown asteroid (2026-12-22)",
+     "url": "https://www.esa.int/articles/about-us/directorates/operations/space-safety/hera/extended-hera-mission-will-go-on-to-unknown-asteroid"
+    },
     {
      "title": "Royal Observatory of Belgium — Hera arrival: first high-res Didymos images",
      "url": "https://www.astro.oma.be/en/hera-arrival-first-high-res-didymos-images-revealed/"
@@ -1505,11 +1558,19 @@
     {
      "date": "2024-05",
      "zh": "在格迪斯谷发现纯硫晶体"
+    },
+    {
+     "date": "2026-12-23",
+     "zh": "运行达 5112 个火星日，打破机遇号保持的火星表面任务运行时长纪录"
     }
    ],
    "wiki": "Curiosity (rover)",
    "horizons_id": "-76",
    "sources": [
+    {
+     "title": "NASA/JPL — Curiosity Mars Rover Becomes Longest-Operating Surface Mission (2026-12-23)",
+     "url": "https://www.jpl.nasa.gov/news/nasas-curiosity-mars-rover-becomes-longest-operating-surface-mission/"
+    },
     {
      "title": "NASA Science — Curiosity",
      "url": "https://science.nasa.gov/mission/msl-curiosity/"

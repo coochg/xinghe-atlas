@@ -4,7 +4,8 @@ import { AGENCIES, STATUS, agencyColor, fmtDist, fmtDistSub, fmtLight, fmtMass, 
 
 const GROUP_ORDER = ['太阳', '水星', '金星', '日地L1', '日地L2', '月球', '火星', '木星系', '小天体', '外太阳系'];
 const $ = (s) => document.querySelector(s);
-const isMobile = () => innerWidth <= 820;
+const phone = matchMedia('(max-width: 820px)');
+const isMobile = () => phone.matches;
 const state = { q: '', group: null, agency: null, status: null, selected: null, tab: 'probes' };
 // 天体 tab of the list sheet: every body card, grouped by kind.
 const BODY_GROUPS = [
@@ -51,22 +52,40 @@ function fitViewport() {
   r.setProperty('--sab', `${app ? bottom : Math.min(bottom, cap)}px`);
   r.setProperty('--app-h', `${innerHeight}px`);
 }
-// Phone header: if the title + toggle row would overflow (narrow screen or enlarged browser text),
-// drop the toggle icons, then the logo, then shorten 地月系统 to 地月.
-function fitHeader() {
-  const root = document.documentElement, bar = document.querySelector('.topbar'), h1 = document.querySelector('.brand h1');
-  if (!bar || !h1) return;
-  root.classList.remove('tight-1', 'tight-2', 'tight-3');
-  if (innerWidth > 820) return;
-  const stamp = document.querySelector('.stamp'), sw = document.querySelector('.view-switch');
-  const over = () => h1.scrollWidth > h1.clientWidth + 1 || bar.scrollWidth > bar.clientWidth + 1 ||
-    stamp.getBoundingClientRect().right > sw.getBoundingClientRect().left - 8;
-  for (const c of ['tight-1', 'tight-2', 'tight-3']) { if (!over()) break; root.classList.add(c); }
+// Keep a single instance of each control (including focus, state and event listeners).
+function placeControls() {
+  if (isMobile()) {
+    $('#mMoreBtn').before($('#mapInfo'), $('#resetView'));
+    $('#options').append($('.zoom-buttons'));
+  } else {
+    $('.legend').append($('#mapInfo'));
+    $('.zoom').append($('.zoom-buttons'), $('#resetView'));
+  }
+  toggleMore(false);
+  syncPanels();
 }
+// Measure actual content, including font substitutions and browser text enlargement.
+function fitBars() {
+  if (!isMobile()) return;
+  for (const bar of [$('.topbar'), $('.mbar')]) {
+    const modes = bar.matches('.mbar')
+      ? ['normal', 'compact', 'tight', 'minimal']
+      : ['normal', 'compact', 'minimal'];
+    for (const mode of modes) {
+      bar.dataset.fit = mode;
+      if (bar.scrollWidth <= bar.clientWidth) break;
+    }
+  }
+  if (scene) scene.labelsDue = 0;
+}
+placeControls();
+phone.addEventListener('change', placeControls);
 fitViewport();
-fitHeader();
-document.fonts?.ready.then(fitHeader);
-addEventListener('resize', () => requestAnimationFrame(fitHeader));
+fitBars();
+document.fonts?.ready.then(fitBars);
+envProbe.style.width = '1rem';
+new ResizeObserver(fitBars).observe(envProbe);
+addEventListener('resize', () => requestAnimationFrame(fitBars));
 addEventListener('resize', fitViewport);
 addEventListener('orientationchange', () => setTimeout(fitViewport, 300));
 window.visualViewport?.addEventListener('resize', fitViewport);
@@ -96,6 +115,7 @@ async function boot() {
   window.atlas = { scene, data, select }; // debug / automated checks
   buildFilters();
   renderList();
+  fitBars();
   bindUI();
   routeFromHash();
   setTimeout(() => $('#loader').classList.add('gone'), 300);
@@ -164,24 +184,27 @@ function renderList() {
   $('#listPanel').classList.toggle('tab-bodies', bodiesTab);
   document.querySelectorAll('.list-tabs button').forEach((b) => { const on = b.dataset.tab === state.tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   $('#listTitle').textContent = bodiesTab ? '天体资料' : '探测器列表';
+  $('.sheet-title use').setAttribute('href', bodiesTab ? '#path' : '#sat');
+  const bodies = matchingBodies();
+  $('#mobileListBtn b').textContent = list.length;
+  $('#mobileBodiesBtn b').textContent = state.q ? bodies.length : bodyById.size;
+  syncListButtons();
   let html = '';
   if (bodiesTab) {
-    const all = [...bodyById.values()];
-    const bodies = state.q ? matchingBodies() : all;
+    const results = state.q ? bodies : [...bodyById.values()];
     for (const [g, test] of BODY_GROUPS) {
-      const items = bodies.filter((b) => test(b.type));
+      const items = results.filter((b) => test(b.type));
       if (!items.length) continue;
       html += `<li class="group-h">${g} <span>${items.length}</span></li>` + items.map(bodyRow).join('');
     }
     // search works across both tabs: matching probes follow the bodies
-    const probes = state.q ? data.missions.filter(matches) : [];
+    const probes = state.q ? list : [];
     if (probes.length) html += `<li class="group-h">探测器 <span>${probes.length}</span></li>` + probes.map((m) => `<li data-id="${m.id}" role="button" tabindex="0"><span class="thumb"><svg><use href="#sat"/></svg></span><span class="nm">${esc(m.name_zh)}</span><span class="dist">${fmtDist(m.position.dist_earth_km)}</span><span class="meta">${esc(m.agency.join(' / '))}</span><span class="badges">${statusBadges(m)}</span></li>`).join('');
     $('#probeList').innerHTML = html || '<li class="empty">没有匹配的天体或探测器</li>';
     $('#probeList').scrollTop = 0;
-    $('#count').textContent = bodies.length === all.length ? all.length : `${bodies.length} / ${all.length}`;
+    $('#count').textContent = results.length === bodyById.size ? results.length : `${results.length} / ${bodyById.size}`;
     return;
   }
-  const bodies = matchingBodies();
   if (bodies.length) html += `<li class="group-h">天体资料 <span>${bodies.length}</span></li>` + bodies.map(bodyRow).join('');
   for (const g of groups) {
     const items = list.filter((m) => m.group === g).sort((a, b) => a.position.dist_earth_km - b.position.dist_earth_km);
@@ -202,7 +225,6 @@ function renderList() {
   $('#probeList').innerHTML = html || '<li class="empty">没有匹配的探测器或天体</li>';
   $('#probeList').scrollTop = 0;
   $('#count').textContent = list.length === data.missions.length ? list.length : `${list.length} / ${data.missions.length}`;
-  $('#mobileListBtn b').textContent = list.length;
 }
 
 function placeholderSVG(m) {
@@ -320,15 +342,39 @@ function srcRef(b, x) {
     return i < 0 ? '' : `<sup><a href="#src-${esc(b.id)}-${i + 1}" data-src="${i + 1}" title="${esc(b.sources[i].title)}">[${i + 1}]</a></sup>`;
   }).join('');
 }
-function statHTML(b, x, wide = false) {
-  const tag = x.auto ? `<span class="tag" title="由 JPL SBDB 自动更新${b.sbdb?.fetchedAt ? '（' + esc(b.sbdb.fetchedAt.slice(0, 10)) + '）' : ''}">SBDB</span>` : '';
-  return `<div class="stat${wide || String(x.v).length > 11 || (x.u ?? '').length > 15 ? ' wide' : ''}"><div class="k">${esc(x.k)}${srcRef(b, x)}${tag}</div><div class="v">${esc(x.v)}</div>${x.u ? `<div class="u">${esc(x.u)}</div>` : ''}</div>`;
+// Wrap between measurements (e.g. hours and minutes), never inside one.
+// Leave dates, prose, precision and original whitespace intact.
+function measurement(value) {
+  return esc(value).replace(/(约 )?([+−-]?\d[\d,.]*(?:[–~]\d[\d,.]*)?)( (?:万 )?(?:小时|分钟|年|天|分|秒|倍|万公里|km|m\/s²|m|AU|g|K|°C|hPa|bar))(?=$|[\s，；（。])/gu,
+    (_, approx, number, unit) => `<span class="quantity">${approx ? `<span class="unit">${approx}</span>` : ''}${number}<span class="unit">${unit}</span></span>`);
 }
-const kvHTML = (b, x) => `<div class="kv"><span>${esc(x.k)}${srcRef(b, x)}${x.auto ? '<span class="tag">SBDB</span>' : ''}</span><b>${esc(x.v)}</b></div>`;
+
+// Keep the citation with the last word or short parenthesis of its label.
+function statLabel(b, x) {
+  const refs = srcRef(b, x);
+  if (!refs) return esc(x.k);
+  const tail = x.k.match(/（[^（）]{1,7}）$|\S{1,2}）?$/u)?.[0];
+  if (!tail) return esc(x.k) + refs;
+  return `${esc(x.k.slice(0, -tail.length))}<span class="cited">${esc(tail)}${refs}</span>`;
+}
+
+function statHTML(b, x) {
+  const tag = x.auto ? `<span class="tag" title="由 JPL SBDB 自动更新${b.sbdb?.fetchedAt ? '（' + esc(b.sbdb.fetchedAt.slice(0, 10)) + '）' : ''}">SBDB</span>` : '';
+  return `<div class="stat${String(x.v).length > 14 ? ' wide' : ''}"><div class="k">${statLabel(b, x)}${tag}</div><div class="v">${measurement(x.v)}</div>${x.u ? `<div class="u">${measurement(x.u)}</div>` : ''}</div>`;
+}
+const kvHTML = (b, x) => `<div class="kv"><span>${statLabel(b, x)}${x.auto ? '<span class="tag">SBDB</span>' : ''}</span><b>${esc(x.v)}</b></div>`;
+
+function moonLink(b) {
+  const [, name, alias] = /^(.+)（(.+)）$/.exec(b.name_zh) ?? [null, b.name_zh];
+  return `<button data-body="${esc(b.id)}" aria-label="${esc(b.name_zh)}">${orb(b, 'mini')}<span>${esc(name)}${alias ? `<small>${esc(alias)}</small>` : ''}</span></button>`;
+}
 
 function renderBody(b) {
   const auto = sbdbStats(b);
   const stats = [...(b.stats ?? []), ...auto.key];
+  // Pair the two periods, then radius and inclination, when all four are present.
+  const pairs = ['公转周期', '自转周期', '赤道半径', '轨道倾角'].map((key) => stats.find((x) => x.k.startsWith(key)));
+  const ordered = pairs.every(Boolean) ? [...pairs, ...stats.filter((x) => !pairs.includes(x))] : stats;
   const more = [...(b.more ?? []), ...auto.more];
   const probes = probesAt(b.id).sort((x, y) => (targetsOf(x)[0] === b.id ? 0 : 1) - (targetsOf(y)[0] === b.id ? 0 : 1) || x.position.dist_earth_km - y.position.dist_earth_km);
   const env = (b.environment ?? []).map((e) => `<li>${esc(e.zh)}${srcRef(b, e)}</li>`).join('');
@@ -340,23 +386,28 @@ function renderBody(b) {
   const history = (b.history ?? []).map((e) => `<li class="${e.date > today ? 'future' : ''}"><time>${esc(e.date)}${e.date > today ? ' · 计划' : ''}</time>${esc(e.zh)}${srcRef(b, e)}</li>`).join('');
   $('#detail').setAttribute('aria-label', '天体资料卡');
   $('#detailBody').innerHTML = `
-    <div class="hero body-hero"><div class="d-grip" aria-hidden="true"><span></span></div>${orb(b, 'big')}</div>
-    <div class="d-head">
-      <h2>${esc(b.name_zh)}</h2>
-      <div class="en">${esc(b.name_en)}</div>
-      <div class="badges"><span class="badge b-body">${esc(b.type_zh)}</span>${parent ? ` <button class="badge agency link-badge" data-body="${esc(parent.id)}">绕 ${esc(parent.name_zh)} 运行 ›</button>` : ''}${b.sbdb?.values?.pha && !b.type_zh.includes('潜在威胁') ? ' <span class="badge b-uncertain">潜在威胁</span>' : ''}</div>
+    <div class="hero body-hero">
+      <div class="d-grip" aria-hidden="true"></div>
+      ${orb(b, 'big')}
+      <div class="body-title">
+        <div class="en" lang="en">${esc(b.name_en)}</div>
+        <h2>${esc(b.name_zh)}</h2>
+        <div class="b-body">${esc(b.type_zh)}</div>
+        ${parent ? `<button class="badge agency link-badge" data-body="${esc(parent.id)}">绕 ${esc(parent.name_zh)} 运行 ›</button>` : ''}
+        ${b.sbdb?.values?.pha && !b.type_zh.includes('潜在威胁') ? ' <span class="badge b-uncertain">潜在威胁</span>' : ''}
+      </div>
     </div>
     ${isRegion ? `<div class="d-sec"><h3>这是哪里</h3><p>${esc(b.what_zh ?? '')}</p></div>` : ''}
     <div class="d-sec">
       <h3>${isRegion ? '位置与轨道' : '主要参数'} <small>${b.sbdb?.method === 'sbdb' ? 'SBDB ' + esc((b.sbdb.fetchedAt ?? '').slice(0, 10)) : ''}</small></h3>
-      <div class="stats">${stats.map((x) => statHTML(b, x)).join('')}</div>
+      <div class="stats">${ordered.map((x) => statHTML(b, x)).join('')}</div>
       ${b.targets ? `<div class="kvs targets">${b.targets.map((t) => {
         const d = t.sbdbData?.values?.diameter_km;
         return `<div class="kv"><span>${esc(t.name_zh)}<small>${esc(t.name_en)}${t.size_zh ? ' · ' + esc(t.size_zh) : d ? ' · 约 ' + round(d, 0) + ' km' : ''}</small></span><b class="${t.date > today ? 'future' : ''}">${esc(t.date)}${t.date > today ? ' · 计划' : ''}</b></div>`;
       }).join('')}</div>` : ''}
       ${b.note_zh ? `<div class="note" style="margin-top:12px">${esc(b.note_zh)}</div>` : ''}
     </div>
-    ${moonCards.length ? `<div class="d-sec moon-cards"><h3>有资料卡的卫星 <small>${moonCards.length}</small></h3><div class="link-row">${moonCards.map((x) => `<button class="link-btn" data-body="${esc(x.id)}">${orb(x, 'mini')}${esc(x.name_zh)} ›</button>`).join('')}</div></div>` : ''}
+    ${moonCards.length ? `<div class="d-sec moon-cards"><h3>卫星资料 <small>${moonCards.length} 张资料卡</small></h3><div class="link-row">${moonCards.map(moonLink).join('')}</div></div>` : ''}
     ${b.atmosphere ? `<div class="d-sec"><h3>大气 <small>${esc(KIND_ZH[b.atmosphere.kind] ?? '')}</small></h3><p>${esc(b.atmosphere.zh)}${srcRef(b, b.atmosphere)}</p></div>` : ''}
     ${isRegion && b.why_zh ? `<div class="d-sec"><h3>为什么去这里</h3><p>${esc(b.why_zh)}</p></div>` : ''}
     ${env ? `<div class="d-sec"><h3>环境特点</h3><ul class="env">${env}</ul></div>` : ''}
@@ -390,11 +441,12 @@ function showBodyPill(k) {
   // Second tap on the same chip opens the card directly.
   if (b && !el.hidden && el.dataset.body === k) { select('body:' + k); return; }
   clearTimeout(pillTimer);
+  toggleMore(false);
   if (!b) { el.hidden = true; return; }
   el.dataset.body = k;
   el.innerHTML = `${orb(b, 'mini')}<span>${esc(b.name_zh)} 资料卡</span><svg><use href="#down"/></svg>`;
   el.hidden = false;
-  pillTimer = setTimeout(() => { el.hidden = true; }, 9000);
+  pillTimer = setTimeout(() => { el.hidden = true; scene.labelsDue = 0; }, 9000);
 }
 
 function select(id, fromHistory = false) {
@@ -409,6 +461,7 @@ function select(id, fromHistory = false) {
   $('#detail').inert = !(m || b);
   if (!m && !b) {
     $('#detail').classList.remove('open'); $('#detail').setAttribute('aria-hidden', 'true');
+    syncPanels(wasOpen);
     scene.select(null); updateInsets();
     if (!fromHistory) {
       history.replaceState(history.state, '', location.pathname + `#view=${scene.view}`);
@@ -420,6 +473,7 @@ function select(id, fromHistory = false) {
   $('#detail').classList.add('open');
   $('#detail').setAttribute('aria-hidden', 'false');
   showSheet(false, true);
+  syncPanels(true);
   toggleMore(false);
   if (b) {
     scene.select(null);
@@ -446,6 +500,27 @@ function updateInsets() {
   $('.map-ui').style.setProperty('--right', right + 'px');
 }
 
+function syncListButtons() {
+  const open = $('#listPanel').classList.contains('open');
+  document.querySelectorAll('[data-list]').forEach((btn) => btn.setAttribute('aria-expanded', open && btn.dataset.list === state.tab));
+}
+
+// Keep keyboard and screen reader navigation in the active phone panel. A desktop
+// sidebar stays interactive, including after a resize across the phone breakpoint.
+function syncPanels(moveFocus = false) {
+  const list = $('#listPanel'), detail = $('#detail').classList.contains('open');
+  const sheet = list.classList.contains('open');
+  list.inert = isMobile() && (!sheet || detail);
+  for (const el of document.querySelectorAll('.mbar,.topbar,.map-ui,#labels,#stage,#bodyPill')) {
+    el.inert = isMobile() && (detail || sheet);
+  }
+  syncListButtons();
+  if (moveFocus && isMobile()) {
+    const target = detail ? $('#closeDetail') : sheet ? $('#probeList .sel') || $('.list-tabs .on') : $(`[data-list="${state.tab}"]`);
+    target.focus({ preventScroll: true });
+  }
+}
+
 // Phone: probe list as a bottom sheet with its own history entry (back button closes it).
 function showSheet(open, fromHistory = false) {
   const p = $('#listPanel');
@@ -453,7 +528,7 @@ function showSheet(open, fromHistory = false) {
   if (!open && !fromHistory && history.state?.sheet) { history.back(); return; } // popstate closes it
   p.classList.toggle('open', open);
   $('#scrim').classList.toggle('show', open);
-  $('#mobileListBtn').setAttribute('aria-expanded', open);
+  syncPanels(!state.selected);
   if (fromHistory) return;
   if (open && isMobile()) history.pushState({ sheet: true }, '', location.href);
 }
@@ -470,6 +545,7 @@ function toggleInfo(open = $('.map-note').hidden) {
   }
   $('.map-note').hidden = !open;
   $('#mapInfo').setAttribute('aria-expanded', open);
+  if (scene) scene.labelsDue = 0;
 }
 
 // Swipe a sheet down to close it.
@@ -494,6 +570,7 @@ function dragToClose(panel, isHandle, onClose) {
 
 function setView(v, fromSelect = false) {
   toggleMore(false);
+  $('#bodyPill').hidden = true;
   document.querySelectorAll('.view-switch button').forEach((b) => {
     b.classList.toggle('on', b.dataset.view === v);
     b.setAttribute('aria-pressed', b.dataset.view === v);
@@ -526,6 +603,13 @@ function showTooltip(id, px) {
 function bindUI() {
   $('#search').addEventListener('input', (e) => { state.q = e.target.value.trim(); renderList(); });
   document.querySelectorAll('.list-tabs button').forEach((b) => b.addEventListener('click', () => { state.tab = b.dataset.tab; renderList(); }));
+  $('.list-tabs').addEventListener('keydown', (e) => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+    e.preventDefault();
+    const tab = e.key === 'Home' ? $('[data-tab="probes"]') : e.key === 'End' ? $('[data-tab="bodies"]') : $('.list-tabs button:not(.on)');
+    tab.focus();
+    tab.click();
+  });
   // Thumbnails fade in over the satellite glyph once decoded; a broken one just leaves the glyph.
   $('#probeList').addEventListener('load', (e) => { if (e.target.tagName === 'IMG') e.target.classList.add('ok'); }, true);
   $('#probeList').addEventListener('error', (e) => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
@@ -546,12 +630,25 @@ function bindUI() {
   $('#tTrails').addEventListener('change', (e) => scene.setTrails(e.target.checked));
   $('#tLabels').addEventListener('change', (e) => scene.setLabels(e.target.checked));
   $('#tRotate').addEventListener('change', (e) => scene.setAutoRotate(e.target.checked));
-  $('#resetView').addEventListener('click', () => { toggleMore(false); scene.resetView(); });
-  $('#mobileListBtn').addEventListener('click', () => { toggleMore(false); showSheet(!$('#listPanel').classList.contains('open')); });
+  $('#resetView').addEventListener('click', () => { toggleMore(false); $('#bodyPill').hidden = true; scene.resetView(); });
+  document.querySelectorAll('[data-list]').forEach((btn) => btn.addEventListener('click', () => {
+    toggleMore(false);
+    if (state.tab !== btn.dataset.list) {
+      state.tab = btn.dataset.list;
+      renderList();
+    }
+    showSheet(true);
+  }));
   $('#closeSheet').addEventListener('click', () => showSheet(false));
   $('#scrim').addEventListener('click', () => showSheet(false));
-  $('#mMoreBtn').addEventListener('click', () => toggleMore());
-  $('#mapInfo').addEventListener('click', () => toggleInfo());
+  $('#mMoreBtn').addEventListener('click', (e) => {
+    toggleMore();
+    if (!e.detail && $('#options').classList.contains('open')) $('#tTrails').focus();
+  });
+  $('#mapInfo').addEventListener('click', (e) => {
+    toggleInfo();
+    if (!e.detail && !$('#mapNote').hidden) $('#mapNote').focus();
+  });
   $('#zoomIn').addEventListener('click', () => scene.zoomBy(0.72));
   $('#zoomOut').addEventListener('click', () => scene.zoomBy(1 / 0.72));
   $('#probeList').addEventListener('keydown', (e) => {
@@ -559,7 +656,13 @@ function bindUI() {
   });
   dragToClose($('#listPanel'), (t) => !!t.closest('.sheet-head'), () => showSheet(false));
   dragToClose($('#detail'), (t) => !!t.closest('.hero') && $('#detailBody').scrollTop <= 0, () => select(null));
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') { toggleMore(false); if ($('#listPanel').classList.contains('open') && isMobile()) showSheet(false); else select(null); } });
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const popup = $('#options').classList.contains('open') ? $('#mMoreBtn') : !$('#mapNote').hidden ? $('#mapInfo') : null;
+    if (popup) { toggleMore(false); popup.focus(); }
+    else if ($('#listPanel').classList.contains('open') && isMobile()) showSheet(false);
+    else select(null);
+  });
   addEventListener('popstate', () => {
     toggleMore(false);
     const sheetWasOpen = $('#listPanel').classList.contains('open');
@@ -577,7 +680,7 @@ function bindUI() {
 function routeFromHash() {
   const h = new URLSearchParams(location.hash.slice(1));
   const id = h.get('probe'), bid = h.get('body');
-  if (id && byId.has(id)) { if (id !== state.selected) select(id, true); return; }
+  if (id && byId.has(id)) { setView(scene.view, true); select(id, true); return; }
   if (bid && bodyById.has(bid)) { setView(scene.view, true); select('body:' + bid, true); return; }
   const view = h.get('view') === 'earth' ? 'earth' : 'solar';
   scene.setView(view, false);

@@ -183,14 +183,12 @@ scripts/serve.mjs           tiny static server     src/                Three.js 
 ## Phone
 
 **Compact phone layout (≤ 820 px).** Browsers such as Edge on Android, with the address bar on top and a nav bar below, leave only about 412 × 760 CSS px.
-- **Header:** one 50 px row. The title sits on the left with the data date underneath, and the 太阳系 / 地月系统 toggle is on the right. If the row would overflow, on a narrow screen or with enlarged browser text, `fitHeader()` in `src/main.js` drops the toggle icons, then the logo, then shortens 地月系统 to 地月.
-- **Bottom:** a 44 px list bar, and above it a single row with the info button, the card pill and the locate button. The map legend lives in the info popover. On touch screens the +/- buttons are hidden because pinch zooms.
-- **Planet chips:** tapping a chip such as 火星 7 zooms in and docks a 火星 资料卡 › pill in that bottom row. Tapping the chip again opens the card.
+- **Header** — The logo, title, date and view switch share a row, 50 px high at the default text size. If space runs out, `fitBars()` removes the switch icons and then shortens 地月系统 to 地月. The full name remains available to screen readers.
+- **Bottom bar** — Tap 探测器 or 天体 to open that list directly. The counts reflect the current search and filters. Both lists search across missions and bodies. The probe tab also filters by destination, agency and status.
+- **Map tools** — The other three buttons open the legend, reset the camera and show options. Options include trails, labels, automatic rotation and zoom. The bar is 54 px high with a minimum bottom inset of 14 px, leaving 642 px between the bars at 412 × 760 with default text and no safe-area insets.
+- **Planet chips** — Tap a group to zoom in and show the card button above the bar. Tap the button or the same chip again to open the card.
+- **Names** — The phone overview shows up to two or three probe names according to available space and text size. Zooming in increases the limit. Placement checks the bars, popovers, markers and other labels. Hiding a probe name leaves its marker selectable.
+- **Body cards** — The heading and image share the top of the card. Parameters pair related measurements in two columns. Follow numbered citations to the sources or tap a moon to open its card.
 - **Texture loading:** shown as a 2 px bar under the header. It fades out when the textures are done or after 10 s, whichever comes first. Phones load half-size maps from `public/textures/sm/` (about 160 KB instead of 640 KB), built by `npm run webp`.
-- **Labels:** labels that would sit under the header, the pill or the controls are hidden by the declutter pass.
-
-The map gets 76–80 % of the visible height, up from 46–54 %. Before and after, at 412 × 760 and at 360 × 640 with 130 % text: [before](docs/screenshots/declutter-before-412x760-default.png) / [after](docs/screenshots/declutter-after-412x760-default.png) · [chip, before](docs/screenshots/declutter-before-412x760-chip.png) / [after](docs/screenshots/declutter-after-412x760-chip.png) · [360 × 640, 130 % text, before](docs/screenshots/declutter-before-360x640-text130-chip.png) / [after](docs/screenshots/declutter-after-360x640-text130-chip.png).
-
-- Tap 探测器 · 天体 to open the list. Search by name, ID, agency, or destination and combine the three filter menus. The sliders button controls trails, labels and automatic rotation. The buttons along the right edge zoom and reset the view.
 - The detail view opens full screen. Close it with ✕, by swiping the image down, or with the Android back button. Back also closes the list sheet.
 - Pinch zooms toward the pinch point, two-finger drag pans, and one finger rotates. Portrait screens start with an inclined view framed on the inner solar system.

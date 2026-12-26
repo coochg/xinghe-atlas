@@ -7,7 +7,6 @@ const AU_SCALE = 30;
 // Ambient camera drift. Speed is OrbitControls units (2.0 = one turn per 30 s); 0.4 is one turn per ~150 s.
 const AUTO_ROTATE_SPEED = 0.4;
 const LABEL_EVAL_MS = 250;        // declutter at most 4x per second, not every frame
-const LABEL_HIDE_EVALS = 4;       // a shown label must stay blocked this many passes in a row before it fades
 const AUTO_ROTATE_IDLE_MS = 8000;  // resume after this long without interaction          // display units per sqrt(AU)
 const MOON_SHOW_DIST = 80;        // moons (schematic) appear once the camera is this close to their planet
 const KM_SCALE = 0.12;        // display units per sqrt(km) in the Earth–Moon view
@@ -536,6 +535,12 @@ export class SpaceScene {
     this.handlers.onHover?.(id, this.pointerPx);
   }
 
+  overviewDistance() {
+    const portrait = this.camera.aspect < 0.85;
+    if (this.view === 'solar') return portrait ? this.fitDist(36.2) : Math.min(118, this.fitDist(56));
+    return portrait ? this.fitDist(118) : Math.min(430, this.fitDist(185));
+  }
+
   setView(view, animate = true) {
     this.view = view;
     this.solar.visible = view === 'solar';
@@ -543,8 +548,11 @@ export class SpaceScene {
 
     // Frame the inner solar system (to the asteroid belt / Jupiter) or the L1–L2 span; portrait screens look more top-down.
     const portrait = this.camera.aspect < 0.85;
-    if (view === 'solar') this.flyTo(new THREE.Vector3(0, 0, 0), portrait ? this.fitDist(36.2) : Math.min(118, this.fitDist(56)), animate, portrait ? new THREE.Vector3(0.204, 0.813, 0.545) : new THREE.Vector3(0.136, 0.8, 0.585));
-    else this.flyTo(new THREE.Vector3(0, 0, 0), portrait ? this.fitDist(118) : Math.min(430, this.fitDist(185)), animate, new THREE.Vector3(0.25, 0.85, 0.45));
+    const dir = view === 'earth' ? new THREE.Vector3(0.25, 0.85, 0.45)
+      : portrait ? new THREE.Vector3(0.204, 0.813, 0.545) : new THREE.Vector3(0.136, 0.8, 0.585);
+    this.flyTo(new THREE.Vector3(), this.overviewDistance(), animate, dir);
+    this.labelsDue = 0;
+    this.nameLimit = undefined;
     this.positionSelRing();
   }
   isInView(l) {
@@ -737,18 +745,25 @@ export class SpaceScene {
     return left;
   }
 
-  // Label layout runs in two rates so names stay calm while the camera turns:
-  //  - every frame, each shown label follows its anchor on the side it was given, eased
-  //    and snapped to whole pixels with a dead band (no ±1 px rounding flicker);
-  //  - at most every LABEL_EVAL_MS, the declutter pass decides which labels show and on
-  //    which side. Shown labels are kept until they really overlap (inner margin) for
-  //    LABEL_HIDE_EVALS passes in a row, then fade out; hidden ones fade in. Priority is
-  //    a fixed rank (selected > clusters > Sun > planets > probes) with incumbents first.
+  // Only the names compete for space. Marker rendering, picking and keyboard
+  // access via the list remain independent of zoom. Use the same fit as reset.
+  updateNameLimit(zoom, area) {
+    const em = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const overview = THREE.MathUtils.clamp(Math.round(area / (22 * em) ** 2), 2, 3);
+    const target = overview * (1 + 1.5 * Math.max(0, Math.log2(zoom)));
+    // A small dead band prevents oscillation at a tier boundary during a pinch.
+    if (this.nameLimit == null || Math.abs(target - this.nameLimit) > .65) this.nameLimit = Math.round(target);
+  }
+
+  // Pick names and directions on a slow clock. In between, follow the projected
+  // anchors and check the actual drawn rectangles on every frame.
   layoutLabels(dt = 1 / 60) {
     const camera = this.camera, W = innerWidth, H = innerHeight;
     const focal = H * camera.projectionMatrix.elements[5] / 2;
     const v = new THREE.Vector3();
     const box = (x,y,w,h) => ({left:x-w/2,top:y-h/2,right:x+w/2,bottom:y+h/2});
+    const phone = W <= 820, zoom = phone ? this.overviewDistance() / this.controls.getDistance() : 1;
+    const hits = (a,b,m = 0) => a.left < b.right+m && a.right > b.left-m && a.top < b.bottom+m && a.bottom > b.top-m;
     const now = performance.now();
     const key = `${this.view}|${this.selected}|${this.hovered}|${this.showLabels}|${W}x${H}`;
     const evaluate = now >= (this.labelsDue ?? 0) || key !== this.labelsKey;
@@ -758,22 +773,25 @@ export class SpaceScene {
     const anchors = [];
     for (const l of this.labels) {
       const ud = l.userData;
-      if (!this.isInView(l)) { ud.want = false; continue; }
+      if (!this.isInView(l)) continue;
       const {probe:id,cluster,replaces} = ud;
       const cls = l.element.classList;
       v.setFromMatrixPosition(l.matrixWorld);
       const d = camera.position.distanceTo(v);
       v.project(camera);
-      if (v.z > 1 || v.z < -1) { ud.want = false; continue; }
+      if (v.z > 1 || v.z < -1) continue;
       const x = (v.x+1)*W/2 + (l.parent.userData.ox || 0), y = (1-v.y)*H/2 + (l.parent.userData.oy || 0);
       const on = !!ud.on, slack = on ? 1.1 : 1;            // distance thresholds with hysteresis
       const priority = id && (id === this.selected || id === this.hovered);
       const group = !id && cluster;
       let gap = 10, rank = 0, ok = true, block = null;
       if (id) {
-        block = {...box(x,y,cluster ? 5 : 12,cluster ? 5 : 12), dot:true};
+        const size = Math.max(5, (l.parent.userData.sz ?? 15) * .8);
+        block = box(x,y,size,size);
         const threshold = (cluster ? (ud.view === 'earth' ? 65 : 24) : (ud.view === 'earth' ? 600 : 420)) * slack;
-        if (!priority && (!this.showLabels || d > threshold)) ok = false;
+        // Resolve individual members earlier on a magnified phone map.
+        const expanded = phone && cluster && zoom * slack > 1.3;
+        if (!priority && (!this.showLabels || (!expanded && d > threshold))) ok = false;
         rank = priority ? (id === this.selected ? 1000 : 900) : cluster ? 160 : 180;
         gap = id === this.selected ? 34 : 12;
       } else if (group) {
@@ -793,77 +811,87 @@ export class SpaceScene {
         rank = cls.contains('dir') ? 250 : cls.contains('ring') ? 20 : 60;
       }
       if (x < 0 || x > W || y < 0 || y > H) ok = false;
-      anchors.push({l,id,x,y,gap,rank,group,ok,block,replaces});
+      anchors.push({l,id,x,y,gap,rank,group,ok,block,replaces,priority});
     }
 
     // 2) Declutter pass (throttled). All DOM reads happen here, before any writes.
     if (evaluate) {
       const placed = [], replaced = new Set();
-      for (const el of this.mapControls) {
-        if (el.offsetWidth && getComputedStyle(el).visibility !== 'hidden') placed.push(el.getBoundingClientRect());
-      }
-      // Phones: the whole header block and the whole bottom control block (from the top of the
-      // info · pill · locate row down to the screen edge, gaps included) are off-limits to labels.
       this.chromeBlocks = [];
-      if (W <= 820) {
-        const vis = (e) => e && e.offsetWidth && getComputedStyle(e).visibility !== 'hidden' && !e.hidden;
-        const top = document.querySelector('.topbar');
-        if (vis(top)) this.chromeBlocks.push({ left: 0, top: 0, right: W, bottom: top.getBoundingClientRect().bottom });
-        let y = H;
-        for (const e of document.querySelectorAll('.mbar, .map-ui .legend, .map-ui .zoom, .body-pill')) if (vis(e)) y = Math.min(y, e.getBoundingClientRect().top);
-        if (y < H) this.chromeBlocks.push({ left: 0, top: y - 4, right: W, bottom: H });
+      let top = 0, bottom = H;
+      for (const el of this.mapControls) {
+        if (!el.offsetWidth || getComputedStyle(el).visibility === 'hidden') continue;
+        const r = el.getBoundingClientRect();
+        if (phone && el.matches('.topbar')) top = r.bottom;
+        else if (phone && el.matches('.mbar')) bottom = r.top;
+        else this.chromeBlocks.push(r);
       }
-      const blocks = this.chromeBlocks;
+      this.bounds = { left:this.insets.left + 6, right:W - this.insets.right - 6, top:top + 6, bottom:bottom - 6 };
+      if (phone) this.updateNameLimit(zoom, W * (bottom - top));
       for (const a of anchors) {
         if (a.block) placed.push(a.block);
         if (a.ok && a.group && a.replaces) replaced.add(a.replaces);
-        const el = a.l.element;
-        a.l.userData.w = el.offsetWidth+1; a.l.userData.h = el.offsetHeight+1;
+        const el = a.l.element, ud = a.l.userData;
+        const w = el.offsetWidth+1, h = el.offsetHeight+1;
+        // Font changes and selected names need a fresh origin, not a tween
+        // from the previous, narrower box that can carry the text off screen.
+        if (w !== ud.w || h !== ud.h) ud.sx = undefined;
+        ud.w = w; ud.h = h;
       }
-      // Incumbents may overlap a little (negative margin) before they count as blocked.
-      const hits = (a,b,m) => a.left < b.right+m && a.right > b.left-m && a.top < b.bottom+m && a.bottom > b.top-m;
-      const cands = anchors.filter((a) => a.ok && !replaced.has(a.l))
-        .sort((a,b) => (b.rank + (b.l.userData.on ? 12 : 0)) - (a.rank + (a.l.userData.on ? 12 : 0)));
-      const decided = new Set();
+      // Prefer isolated markers, keeping incumbents ahead of near ties.
+      const cands = anchors.filter((a) => a.ok && !replaced.has(a.l));
       for (const a of cands) {
+        if (a.l.userData.on) a.rank += 14;
+        if (phone && a.id && !a.priority) {
+          let space = 96;
+          for (const b of anchors) if (b !== a && b.block) space = Math.min(space, Math.hypot(a.x-b.x, a.y-b.y));
+          a.rank += space / 4;
+        }
+      }
+      cands.sort((a,b) => b.rank - a.rank);
+      const decided = new Set();
+      let names = 0;
+      for (const a of cands) {
+        if (phone && a.id && !a.priority && names >= this.nameLimit) continue;
         const ud = a.l.userData, w = ud.w, h = ud.h, dx = w/2+a.gap, dy = h/2+a.gap;
         const side = a.x < W/2+this.shift ? -1 : 1, up = a.y < H/2 ? -1 : 1;
         const dirs = a.group ? [[0,up],[side,0],[0,-up],[-side,0]]
           : a.id ? [[side,0],[0,up],[0,-up],[-side,0]]
           : [[0,1],[0,-1],[side,0],[-side,0]];
         dirs.push([side,up],[-side,up],[side,-up],[-side,-up]);   // diagonals: step aside rather than hide
-        if (ud.dir) dirs.unshift(ud.dir);
-        const fits = (dir, m, keep) => {
+        // A selected lander can be projected inside a large disc. Look for
+        // space above or below it, returning to the marker as soon as possible.
+        if (a.priority) {
+          for (let y = dy + h; y < H / 3; y += h) dirs.push([0, up*y/dy], [0, -up*y/dy]);
+        }
+        if (ud.dir && Math.abs(ud.dir[1]) <= 1) dirs.unshift(ud.dir);
+        for (const dir of dirs) {
           const r = box(this.clampX(a.x+dir[0]*dx-w/2, w)+w/2, a.y+dir[1]*dy, w, h);
-          return !(r.left < this.insets.left+6 || r.right > W-this.insets.right-6 || r.top < 8 || r.bottom > H-8 ||
-            blocks.some((q) => hits(r,q,0)) || placed.some((q) => !(keep && q.dot) && hits(r,q,m))) && r;
-        };
-        let got = null, dirUsed = null;
-        // A shown label keeps its side while that side is still (leniently) clear. Probe dots
-        // drifting underneath don't evict it; other labels, discs and controls do.
-        if (ud.on && ud.dir) { got = fits(ud.dir, -3, true); dirUsed = ud.dir; }
-        if (!got) for (const dir of dirs) { const r = fits(dir, 4); if (r) { got = r; dirUsed = dir; break; } }
-        if (!got && ud.on && ud.dir && (ud.miss = (ud.miss || 0) + 1) < LABEL_HIDE_EVALS) {
-          got = box(this.clampX(a.x+ud.dir[0]*dx-w/2, w)+w/2, a.y+ud.dir[1]*dy, w, h); dirUsed = ud.dir;   // grace period
-          if (blocks.some((q) => hits(got,q,0))) got = null;                                            // …but never under the chrome
-        } else if (got) ud.miss = 0;
-        if (!got) continue;
-        ud.dir = dirUsed; placed.push(got); decided.add(a.l);
+          const margin = ud.on && dir === ud.dir ? 1 : 5;
+          if (!this.labelFits(r) || placed.some((q) => hits(r,q,margin))) continue;
+          if (!ud.on || dir[0] !== ud.dir?.[0] || dir[1] !== ud.dir?.[1]) ud.sx = undefined;
+          ud.dir = dir;
+          placed.push(r);
+          decided.add(a.l);
+          if (a.id) names++;
+          break;
+        }
       }
       for (const l of this.labels) {
         const ud = l.userData, on = decided.has(l);
-        if (on && !ud.on) ud.sx = undefined;                 // re-appearing: snap, then fade in
-        if (!on) { ud.miss = 0; if (!ud.on) ud.dir = undefined; }
+        if (!on) ud.dir = undefined;
         if (on !== !!ud.on) { ud.on = on; l.element.classList.toggle('hidden', !on); }
       }
+      this.labelOrder = [...decided];
     }
 
     // 3) Per-frame follow for shown labels: eased, whole-pixel, with a dead band.
     const rects = new Map(), k = 1 - Math.exp(-dt * 22);
-    for (const a of anchors) {
-      const ud = a.l.userData;
-      if (!ud.on || !ud.dir) continue;
-      if (!a.ok && !evaluate && (a.x < -40 || a.x > W+40 || a.y < -40 || a.y > H+40)) continue;
+    const projected = new Map(anchors.map((a) => [a.l, a])), drawn = [];
+    for (const l of this.labelOrder) {
+      const a = projected.get(l), ud = l.userData;
+      if (!ud.on) continue;
+      if (!a || !a.ok) { this.hideLabel(l); continue; }
       const w = ud.w, h = ud.h;
       const tx = this.clampX(a.x + ud.dir[0]*(w/2+a.gap) - w/2, w), ty = a.y + ud.dir[1]*(h/2+a.gap) - h/2;
       if (ud.sx === undefined || Math.hypot(tx-ud.sx, ty-ud.sy) > 120) { ud.sx = tx; ud.sy = ty; }
@@ -871,17 +899,26 @@ export class SpaceScene {
       let px = ud.px ?? Math.round(ud.sx), py = ud.py ?? Math.round(ud.sy);
       if (Math.abs(ud.sx-px) >= .75) px = Math.round(ud.sx);
       if (Math.abs(ud.sy-py) >= .75) py = Math.round(ud.sy);
-      if (px !== ud.px || py !== ud.py) { ud.px = px; ud.py = py; a.l.element.style.transform = `translate3d(${px}px,${py}px,0)`; }
-      // Drifted under the header or the bottom control block between declutter passes: hide now.
-      if (this.chromeBlocks?.some((q) => px < q.right && px + w > q.left && py < q.bottom && py + h > q.top)) {
-        ud.on = false; ud.dir = undefined; a.l.element.classList.add('hidden'); continue;
-      }
-      if (a.id) rects.set(a.id, {left:px, top:py, right:px+w, bottom:py+h});
-      else if (ud.body) rects.set('body:' + ud.body, {left:px, top:py, right:px+w, bottom:py+h});
+      // No off-screen grace period, even during fast zoom/rotation. Never slide
+      // through a neighbouring name when switching sides.
+      const r = {left:px, top:py, right:px+w, bottom:py+h};
+      if (!this.labelFits(r) || drawn.some((q) => hits(r,q))) { this.hideLabel(l); continue; }
+      drawn.push(r);
+      if (px !== ud.px || py !== ud.py) { ud.px = px; ud.py = py; l.element.style.transform = `translate3d(${px}px,${py}px,0)`; }
+      if (a.id) rects.set(a.id, r);
+      else if (ud.body) rects.set('body:' + ud.body, r);
     }
-    // Labels that left the view entirely are hidden at once (no fade-in pending).
-    for (const l of this.labels) if (l.userData.on && l.userData.want === false) { l.userData.on = false; l.userData.dir = undefined; l.element.classList.add('hidden'); }
-    for (const a of anchors) a.l.userData.want = true;
     this.labelRects = rects;
+  }
+
+  labelFits(r) {
+    const b = this.bounds;
+    return r.left >= b.left && r.right <= b.right && r.top >= b.top && r.bottom <= b.bottom &&
+      !this.chromeBlocks.some((q) => r.left < q.right+4 && r.right > q.left-4 && r.top < q.bottom+4 && r.bottom > q.top-4);
+  }
+
+  hideLabel(l) {
+    l.userData.on = false;
+    l.element.classList.add('hidden');
   }
 }
