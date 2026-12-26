@@ -27,22 +27,28 @@ function readable(src) {
   return png;
 }
 
-export function buildVariants(force = process.argv.includes('--force')) {
+export function buildVariants(force = process.argv.includes('--force'), pinned = new Set()) {
   const images = JSON.parse(fs.readFileSync(JSON_PATH, 'utf8'));
   for (const [id, img] of Object.entries(images)) {
+    // 自动抓取只更新自动选图。手选图由独立的 webp 命令生成。
+    if (pinned.has(id)) continue;
     const src = path.join(ROOT, img.original);
-    if (!fs.existsSync(src)) { console.log(`! ${id}: missing ${img.original}`); continue; }
+    // 共用原图也能独立取景，crop 按原图像素记录左、上、宽、高。
+    if (!fs.existsSync(src)) throw Error(id + ' 缺少原图 ' + src);
     const width = Number(execFileSync('sips', ['-g', 'pixelWidth', src], { encoding: 'utf8' }).match(/pixelWidth: (\d+)/)?.[1] ?? 0);
     for (const [kind, [max, q]] of Object.entries(SIZES)) {
       const rel = `img/${kind}/${id}.webp`, out = path.join(ROOT, 'public', rel);
       fs.mkdirSync(path.dirname(out), { recursive: true });
-      if (force || !fs.existsSync(out) || fs.statSync(out).mtimeMs < fs.statSync(src).mtimeMs) {
-        const resize = width > max ? ['-resize', String(max), '0'] : [];
-        execFileSync('cwebp', ['-quiet', '-q', String(q), '-alpha_q', '85', '-m', '6', ...resize, readable(src), '-o', out]);
+      if (force || img.crop?.[kind] || !fs.existsSync(out) || fs.statSync(out).mtimeMs < fs.statSync(src).mtimeMs) {
+        const rect = img.crop?.[kind];
+        const crop = rect ? ['-crop', ...rect.map(String)] : [];
+        const resize = (rect?.[2] ?? width) > max ? ['-resize', String(max), '0'] : [];
+        execFileSync('cwebp', ['-quiet', '-q', String(q), '-alpha_q', '85', '-m', '6', ...crop, ...resize, readable(src), '-o', out]);
       }
       img[kind] = rel;
     }
-    img.model = /\.png$/i.test(img.original); // transparent cut-out renders → shown "contain"
+    // 人工审核的题材优先。model 仅控制透明渲染图的排版，照片包括 PNG 月面实拍。
+    img.model = img.subject ? false : /\.png$/i.test(img.original);
   }
   fs.writeFileSync(JSON_PATH, JSON.stringify(images, null, 1));
   const texSrc = path.join(ROOT, 'assets/textures-src'), texOut = path.join(ROOT, 'public/textures');

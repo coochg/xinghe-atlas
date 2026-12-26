@@ -4,19 +4,12 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#070e1a" />
-  <script data-pack="">
-    // Start once, alongside the module. A static host may already decode gzip.
-    const pack = document.currentScript.dataset.pack;
-    if (pack && 'DecompressionStream' in window) {
-      window.atlasPack = fetch(pack, { cache: 'force-cache', priority: 'high' })
-        .then(async response => {
-          if (!response.ok) return null;
-          const bytes = new Uint8Array(await response.arrayBuffer());
-          const stream = new Blob([bytes]).stream();
-          return new Response(bytes[0] === 0x1f ? stream.pipeThrough(new DecompressionStream('gzip')) : stream).json();
-        }).catch(() => null);
-    }
-  </script>
+  <style>
+    html { background:#060c17 }
+    body:has(#loader:not(.gone)) { margin:0; overflow:hidden }
+    #loader:not(.gone) { position:fixed; inset:0; z-index:12; display:grid; place-content:center; justify-items:center; background:#060c17; color:#c4d6ec; gap:16px }
+  </style>
+  <script data-pack="">/* 载入入口 */</script>
   <title>星河 · 深空图谱 | Xinghe Deep Space Atlas</title>
   <meta name="description" content="当前在役的深空与月球探测器三维图谱（准实时，基于 JPL Horizons 星历）" />
   <link rel="icon" href="/atlas.svg" />
@@ -64,11 +57,11 @@
     </div>
     <div class="panel-head">
       <div class="list-tabs" role="tablist" aria-label="列表内容"><button data-tab="probes" class="on" role="tab" aria-selected="true">探测器</button><button data-tab="bodies" role="tab" aria-selected="false">天体资料</button></div>
-      <label class="search"><svg><use href="#find"/></svg><input id="search" type="search" placeholder="搜索探测器、机构、目标或天体" aria-label="搜索探测器、机构、目标或天体" autocomplete="off" /></label>
+      <label class="search"><svg><use href="#find"/></svg><input id="search" type="search" placeholder="搜索任务、机构或天体" aria-label="搜索探测器、机构、目标或天体" autocomplete="off" /></label>
       <div class="filters">
-        <select id="fTarget" aria-label="目标"></select>
-        <select id="fAgency" aria-label="机构"></select>
-        <select id="fStatus" aria-label="状态"></select>
+        <button type="button" id="fTarget" aria-label="目标"><span></span><svg aria-hidden="true"><use href="#down"/></svg></button>
+        <button type="button" id="fAgency" aria-label="机构"><span></span><svg aria-hidden="true"><use href="#down"/></svg></button>
+        <button type="button" id="fStatus" aria-label="状态"><span></span><svg aria-hidden="true"><use href="#down"/></svg></button>
       </div>
     </div>
     <ul class="probe-list" id="probeList"></ul>
@@ -107,21 +100,14 @@
     <button class="mbar-list" id="mobileBodiesBtn" data-list="bodies" aria-expanded="false" aria-controls="listPanel"><svg><use href="#path"/></svg>天体 <b></b></button>
     <button class="icon-btn" id="mMoreBtn" aria-label="显示选项" aria-expanded="false" aria-controls="options" title="显示选项"><svg><use href="#sliders"/></svg></button>
   </nav>
-  <div class="tex-progress glass" id="texProgress" role="status" aria-live="polite"><span class="bar"><i></i></span><span class="txt">载入星图贴图…</span></div>
+  <div class="tex-progress glass" id="texProgress" role="status" aria-live="polite"><span class="bar"><i></i></span><span class="txt">载入星图贴图…</span><button type="button" id="retryTextures" hidden>重试</button></div>
   <button class="body-pill glass" id="bodyPill" hidden></button>
   <div class="tooltip" id="tooltip"></div>
   <div class="loader" id="loader" role="status">
     <div class="ring"></div><div id="loadStatus">正在载入星历…</div>
     <button id="retry" hidden>重新加载</button>
   </div>
-  <script>
-    // Also offer recovery if the main script itself cannot load.
-    document.getElementById('retry').onclick = () => location.reload();
-    window.atlasSlow = setTimeout(() => {
-      document.getElementById('loadStatus').textContent = '加载较慢，请稍候或检查网络';
-      document.getElementById('retry').hidden = false;
-    }, 8000);
-  </script>
+  <script>window.atlasLoader.paint()</script>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>

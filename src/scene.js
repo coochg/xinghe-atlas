@@ -708,14 +708,17 @@ export class SpaceScene {
 
     // Separate coincident glyphs in screen space without changing the 3D
     // positions. Anchor the planet rings first, then fit passing probes.
-    markers.sort((a,b) => Number(!!b.cluster)-Number(!!a.cluster));
+    // 同一参考点有多个标记时，先放选中项，让其余图标避开选中环的中心。
+    markers.sort((a,b) => Number(b.id === this.selected)-Number(a.id === this.selected)
+      || Number(!!b.cluster)-Number(!!a.cluster));
     const placed = [...planets];
     for (const m of markers) {
       if (m.id !== this.selected) {
         for (let step=0;step<6;step++) {
           let clear = true;
           for (const q of placed) {
-            const dx = m.x+m.ox-q.x, dy = m.y+m.oy-q.y, r = m.r+q.r+1;
+            const dx = m.x+m.ox-q.x, dy = m.y+m.oy-q.y;
+            const r = Math.max(m.r+q.r+1, q.selected ? 20 : 0);
             if (Math.abs(dx)>=r || Math.abs(dy)>=r) continue;
             const d = Math.hypot(dx,dy);
             if (d >= r-.01) continue;
@@ -735,7 +738,7 @@ export class SpaceScene {
       ud.sox = ud.sox === undefined ? m.ox : ud.sox + (m.ox - ud.sox) * k;
       ud.soy = ud.soy === undefined ? m.oy : ud.soy + (m.oy - ud.soy) * k;
       m.ox = ud.sox; m.oy = ud.soy;
-      placed.push({x:m.x+m.ox, y:m.y+m.oy, r:m.r});
+      placed.push({x:m.x+m.ox, y:m.y+m.oy, r:m.r, selected:m.id === this.selected});
       const active = m.id === this.selected || m.id === this.hovered;
       const width = active ? 21 + Math.sin(t*2+s.userData.phase) : ud.sz;
       s.scale.setScalar(px * width);

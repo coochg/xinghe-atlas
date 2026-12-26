@@ -126,10 +126,20 @@
   "model": false
  },
  "tianwen-2": {
-  "license": "CC BY 4.0",
-  "credit": "玉衡",
-  "source": "https://commons.wikimedia.org/wiki/File:Tianwen-2_mockup_01.jpg",
   "original": "assets/img-src/tianwen-2.jpg",
+  "credit": "国家航天局",
+  "source": "https://www.cnsa.gov.cn/n6759533/c10706693/content.html",
+  "license": "未核实开放许可",
+  "subject": "在轨自拍",
+  "caption": "天问二号机械臂上的相机拍下探测器局部。白色返回舱旁是五星红旗，左下方是地球。",
+  "crop": {
+   "thumb": [
+    40,
+    56,
+    1104,
+    1104
+   ]
+  },
   "thumb": "img/thumb/tianwen-2.webp",
   "md": "img/md/tianwen-2.webp",
   "model": false
@@ -258,13 +268,26 @@
   "original": "assets/img-src/change-4.png",
   "thumb": "img/thumb/change-4.webp",
   "md": "img/md/change-4.webp",
-  "model": true
+  "model": false,
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+  "subject": "月背实拍",
+  "caption": "玉兔二号用全景相机在月球背面拍摄的嫦娥四号着陆器。"
  },
  "queqiao-2": {
-  "license": "CC BY 4.0",
-  "credit": "Zhang Lihua/Dong Fang Hong Satelliten GmbH",
-  "source": "https://commons.wikimedia.org/wiki/File:Polrelais.jpg",
   "original": "assets/img-src/queqiao-2.jpg",
+  "credit": "Proxima Report",
+  "source": "https://proximareport.com/articles/china-queqiao-2/",
+  "license": "未核实开放许可",
+  "subject": "整星安装",
+  "caption": "鹊桥二号在厂房内吊装，顶部金色的伞状天线仍处于收拢状态。",
+  "crop": {
+   "thumb": [
+    132,
+    18,
+    748,
+    748
+   ]
+  },
   "thumb": "img/thumb/queqiao-2.webp",
   "md": "img/md/queqiao-2.webp",
   "model": false
@@ -298,12 +321,15 @@
  },
  "queqiao-1": {
   "license": "CC BY 4.0",
-  "credit": "Zhang Lihua/Dong Fang Hong Satelliten GmbH",
-  "source": "https://commons.wikimedia.org/wiki/File:QueqiaoDFH.jpg",
+  "credit": "Lihua Zhang",
+  "source": "https://commons.wikimedia.org/wiki/File:Separation_of_Queqiao.jpg",
   "original": "assets/img-src/queqiao-1.jpg",
   "thumb": "img/thumb/queqiao-1.webp",
   "md": "img/md/queqiao-1.webp",
-  "model": false
+  "model": false,
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "subject": "星箭分离",
+  "caption": "鹊桥一号中继星刚与运载火箭分离时的实拍画面。"
  },
  "mro": {
   "license": "Public domain",
@@ -324,13 +350,23 @@
   "model": true
  },
  "ace": {
-  "license": "Public domain",
+  "original": "assets/img-src/ace.jpg",
   "credit": "NASA",
-  "source": "https://commons.wikimedia.org/wiki/File:ACE_mission_logo.png",
-  "original": "assets/img-src/ace.png",
+  "source": "https://science.nasa.gov/photojournal/ace-spacecraft-artists-concept/",
+  "license": "未核实开放许可",
+  "subject": "ACE 航天器效果图",
+  "caption": "先进成分探测器（ACE）效果图。四片蓝色太阳翼从星体向外伸展，右侧为太阳。",
+  "crop": {
+   "thumb": [
+    22,
+    106,
+    562,
+    562
+   ]
+  },
   "thumb": "img/thumb/ace.webp",
   "md": "img/md/ace.webp",
-  "model": true
+  "model": false
  },
  "artemis-p1": {
   "license": "Public domain",
@@ -357,6 +393,225 @@
   "original": "assets/img-src/carruthers.jpg",
   "thumb": "img/thumb/carruthers.webp",
   "md": "img/md/carruthers.webp",
+  "model": false
+ },
+ "tianwen-1": {
+  "original": "assets/img-src/tianwen-1.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Tianwen-1_in_Mars_orbit.jpg",
+  "credit": "Ling Xin/CNSA",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "subject": "在轨实拍",
+  "caption": "天问一号释放的分离式相机拍下环绕器与火星同框的瞬间。",
+  "model": false,
+  "thumb": "img/thumb/tianwen-1.webp",
+  "md": "img/md/tianwen-1.webp"
+ },
+ "tiandu-1": {
+  "original": "assets/img-src/tiandu-pair.jpg",
+  "credit": "国家航天局 / 中国探月",
+  "source": "https://www.cnsa.gov.cn/n6758823/n6758844/n10518102/n10518147/c10503942/content.html",
+  "license": "未核实开放许可",
+  "subject": "双星同框",
+  "caption": "左侧是尚未分离的天都一号与二号组合体，右侧是已展开天线的鹊桥二号。",
+  "crop": {
+   "thumb": [
+    90,
+    338,
+    1048,
+    1048
+   ],
+   "md": [
+    84,
+    338,
+    1792,
+    1044
+   ]
+  },
+  "thumb": "img/thumb/tiandu-1.webp",
+  "md": "img/md/tiandu-1.webp",
+  "model": false
+ },
+ "tiandu-2": {
+  "original": "assets/img-src/tiandu-pair.jpg",
+  "credit": "国家航天局 / 中国探月",
+  "source": "https://www.cnsa.gov.cn/n6758823/n6758844/n10518102/n10518147/c10503942/content.html",
+  "license": "未核实开放许可",
+  "subject": "组合体近景",
+  "caption": "天都二号与一号仍连在一起。画面取自同一张照片的左侧，展示双星组合体近景。",
+  "crop": {
+   "thumb": [
+    272,
+    490,
+    824,
+    824
+   ],
+   "md": [
+    84,
+    338,
+    1328,
+    1044
+   ]
+  },
+  "thumb": "img/thumb/tiandu-2.webp",
+  "md": "img/md/tiandu-2.webp",
+  "model": false
+ },
+ "dro-a": {
+  "original": "assets/img-src/dro-a.png",
+  "credit": "中国科学院空天信息创新研究院",
+  "source": "https://aircas.cas.cn/dqyd/gzdt/202506/t20250606_7799041.html",
+  "license": "未核实开放许可",
+  "subject": "在轨分离",
+  "caption": "双星分离后，DRO-B 拍下了 DRO-A 星体与太阳翼。右侧文字是原图对帆板的标注。",
+  "crop": {
+   "thumb": [
+    12,
+    104,
+    372,
+    372
+   ]
+  },
+  "thumb": "img/thumb/dro-a.webp",
+  "md": "img/md/dro-a.webp",
+  "model": false
+ },
+ "dro-b": {
+  "original": "assets/img-src/dro-b.png",
+  "credit": "北京日报客户端",
+  "source": "https://xinwen.bjd.com.cn/content/s68032171e4b08edd28f7cb30.html",
+  "license": "未核实开放许可",
+  "subject": "在轨近景",
+  "caption": "DRO-A 拍下的 DRO-B 局部。画面右侧为星体，左下方的太阳翼已脱位，仍由导线相连。",
+  "thumb": "img/thumb/dro-b.webp",
+  "md": "img/md/dro-b.webp",
+  "model": false
+ },
+ "change-6": {
+  "original": "assets/img-src/change-6.png",
+  "credit": "© 中国空间技术研究院",
+  "source": "https://proximareport.com/articles/change-6-moon-bound/",
+  "license": "未核实开放许可",
+  "subject": "嫦娥六号探测器总装实拍",
+  "caption": "嫦娥六号探测器总装全景。轨道器位于组合体下部，上方可见着陆器的支腿。",
+  "crop": {
+   "thumb": [
+    314,
+    274,
+    432,
+    432
+   ]
+  },
+  "thumb": "img/thumb/change-6.webp",
+  "md": "img/md/change-6.webp",
+  "model": false
+ },
+ "exomars-tgo": {
+  "original": "assets/img-src/exomars-tgo.jpg",
+  "credit": "ESA–D. Ducros",
+  "source": "https://www.esa.int/ESA_Multimedia/Images/2016/02/ExoMars_Trace_Gas_Orbiter",
+  "license": "ESA Standard Licence",
+  "licenseUrl": "https://www.esa.int/terms-and-conditions/terms-and-conditions-for-images-and-videos",
+  "subject": "ExoMars 微量气体轨道器效果图",
+  "caption": "ExoMars 微量气体轨道器环绕火星的效果图。两侧太阳翼沿画面对角线展开。",
+  "crop": {
+   "thumb": [
+    444,
+    154,
+    416,
+    416
+   ],
+   "md": [
+    168,
+    0,
+    864,
+    630
+   ]
+  },
+  "thumb": "img/thumb/exomars-tgo.webp",
+  "md": "img/md/exomars-tgo.webp",
+  "model": false
+ },
+ "emirates-hope": {
+  "original": "assets/img-src/emirates-hope.jpg",
+  "credit": "MBRSC",
+  "source": "https://www.colorado.edu/today/2021/04/01/how-years-international-collaboration-led-hope-circling-mars",
+  "license": "未核实开放许可",
+  "subject": "希望号洁净室实拍",
+  "caption": "希望号在洁净室接受测试时的实拍。圆盘形天线位于金色星体左侧。",
+  "crop": {
+   "thumb": [
+    312,
+    10,
+    424,
+    424
+   ]
+  },
+  "thumb": "img/thumb/emirates-hope.webp",
+  "md": "img/md/emirates-hope.webp",
+  "model": false
+ },
+ "danuri": {
+  "original": "assets/img-src/danuri.png",
+  "credit": "KARI",
+  "source": "https://www.kari.re.kr/eng/contents/193",
+  "license": "未核实开放许可",
+  "subject": "赏月号地面测试实拍",
+  "caption": "赏月号（Danuri）地面测试实拍。星体在右侧，天线通过支臂伸向左侧。",
+  "crop": {
+   "thumb": [
+    210,
+    0,
+    406,
+    406
+   ]
+  },
+  "thumb": "img/thumb/danuri.webp",
+  "md": "img/md/danuri.webp",
+  "model": false
+ },
+ "aditya-l1": {
+  "original": "assets/img-src/aditya-l1.jpg",
+  "credit": "VDOS/URSC · ISRO",
+  "source": "https://www.isro.gov.in/ISRO_EN/AdityaL1_gallery.html",
+  "license": "未核实开放许可",
+  "subject": "太阳神 L1 地面实拍",
+  "caption": "太阳神 L1 在测试支架上的实拍。金色星体前方可见深色太阳能电池板。",
+  "crop": {
+   "thumb": [
+    954,
+    354,
+    800,
+    800
+   ],
+   "md": [
+    744,
+    308,
+    1232,
+    924
+   ]
+  },
+  "thumb": "img/thumb/aditya-l1.webp",
+  "md": "img/md/aditya-l1.webp",
+  "model": false
+ },
+ "chandrayaan-2": {
+  "original": "assets/img-src/chandrayaan-2.webp",
+  "credit": "ISRO",
+  "source": "https://www.isro.gov.in/chandrayaan2-gallery.html",
+  "license": "未核实开放许可",
+  "subject": "月船 2 号轨道器地面实拍",
+  "caption": "月船 2 号轨道器地面实拍。白色和金色隔热材料包覆着安装在支架上的轨道器。",
+  "crop": {
+   "thumb": [
+    0,
+    0,
+    434,
+    434
+   ]
+  },
+  "thumb": "img/thumb/chandrayaan-2.webp",
+  "md": "img/md/chandrayaan-2.webp",
   "model": false
  }
 }

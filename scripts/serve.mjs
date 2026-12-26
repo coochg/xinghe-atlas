@@ -34,7 +34,7 @@ http.createServer((req, res) => {
       res.writeHead(404, { 'Content-Type': 'text/plain' }).end('404'); return;
     }
     const ext = path.extname(f).toLowerCase();
-    const versioned = /^\/assets\/(index-[\w-]+\.(js|css)|spacecraft-[a-f0-9]{16}\.gz)$/.test(p)
+    const versioned = /^\/assets\/(index-[\w-]+\.(js|css)|(?:spacecraft|details)-[a-f0-9]{16}\.gz)$/.test(p)
       || (['.webp', '.svg'].includes(ext) && /^[a-f0-9]{16}$/.test(url.searchParams.get('v')));
     const headers = { 'Content-Type': TYPES[ext] || 'application/octet-stream',
       'Cache-Control': versioned ? 'public, max-age=31536000, immutable' : 'no-cache' };

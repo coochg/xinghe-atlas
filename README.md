@@ -1,6 +1,6 @@
-# 星河 · 深空图谱 | Xinghe Deep Space Atlas (v1)
+# 星河 · 深空图谱 | Xinghe Deep Space Atlas (v1.5)
 
-**Live:** https://coochg.github.io/xinghe-atlas/ (the custom domain `xinghespace.cn` is unbound until its DNS review finishes; see [Custom domain](#custom-domain-xinghespacecn))
+[打开星图](https://xinghespace.cn/) · [v1.5 核验与出处](docs/v1.5验收.md) · [复测说明](scripts/checks/README.md)
 
 A static website (Chinese UI) showing currently operating deep-space and lunar probes in an interactive 3D solar system. Positions are **quasi-real-time**: they are pulled from JPL Horizons when you run a sync, and the page shows a "数据截至 <date>" stamp. The page itself never live-updates and has no backend.
 
@@ -15,54 +15,38 @@ Compare the previous and current layouts on [390 × 844 phones](docs/screenshots
 ## Run
 
 ```bash
-npm install          # once (Node 18+; installed here via Homebrew)
+npm install          # once (Node 18+)
 npm run build        # builds the static site into dist/
-npm run serve        # serves dist/ on http://localhost:4173 and the LAN (PORT=xxxx to change)
+npm run serve        # serves dist/ on http://127.0.0.1:4173 and the LAN (PORT=xxxx to change)
 npm run dev          # optional: Vite dev server with hot reload on :5173
 ```
 
 `dist/` is self-contained and uses relative paths. To share it, zip the folder or copy it to any static host. Browsers block `fetch()` from `file://`, so open it through a web server rather than by double-clicking `index.html`.
 
-**On the Mac mini** a launchd agent keeps `npm run serve` running on port 4173. It restarts after a crash and after login.
-
-```bash
-launchctl print gui/$(id -u)/com.deepspace.atlas | grep state                         # status
-launchctl kickstart -k gui/$(id -u)/com.deepspace.atlas                               # restart
-launchctl bootout gui/$(id -u)/com.deepspace.atlas                                    # stop / uninstall
-launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.deepspace.atlas.plist     # start again
-```
-
-Log: `/tmp/deep-space-atlas.log`. The server reads `dist/` on every request, so after a sync or rebuild the new data is live without restarting.
+The server reads `dist/` on every request. A rebuild takes effect without restarting the server.
 
 ## Publish (GitHub Pages)
 
-The public site is served by GitHub Pages from the **`gh-pages`** branch, which holds only the built `dist/` files. Pushing `main` does **not** deploy. Deploy with **`npm run deploy`**:
+GitHub Pages serves [xinghespace.cn](https://xinghespace.cn/) from the root of `gh-pages`. Push the reviewed source to `main` first. From a clean checkout of that commit, verify the build against the approved preview and publish it with the existing deployment script.
 
 ```bash
-npm run sync      # monthly: refresh positions from JPL Horizons (rebuilds dist/)
-npm run deploy    # build dist/ and publish it to gh-pages, live in about 1 minute
-git add -A && git commit -m "Update data" && git push    # keep the source on main in step
+npm run build
+node scripts/checks/data.mjs
+node scripts/checks/l2.mjs
+node scripts/checks/images.mjs
+npm run deploy
 ```
 
-`npm run deploy` runs `vite build` and then `scripts/deploy.mjs`. The script copies `dist/` to a temp directory, adds `.nojekyll`, and force-pushes it as a single commit to `gh-pages`. Pages (Settings → Pages: *Deploy from a branch*, `gh-pages` `/`) then republishes. Check the status with `gh api repos/coochg/xinghe-atlas/pages/builds/latest --jq .status`. `dist/` is not committed on `main`, and the local launchd server keeps serving the local `dist/`.
-
-Vite uses `base: './'` and the app fetches `./data/…`, so the same build works at `https://coochg.github.io/xinghe-atlas/` and, later, at `https://xinghespace.cn/`.
+See the [test prerequisites](scripts/checks/README.md). Data synchronization and image generation are separate maintenance steps. The build uses the checked-in data and images.
 
 ### Custom domain (`xinghespace.cn`)
 
-The custom domain is **temporarily unbound** so the `github.io` share link works while `xinghespace.cn` is in registry review. `npm run deploy` adds a `CNAME` file to `gh-pages` **only** if the committed file `deploy-cname.txt` contains a domain. It is empty now, so no CNAME is published and Pages has no custom domain (`gh api repos/coochg/xinghe-atlas/pages --jq .cname` → `null`). There is no `public/CNAME`.
-
-When the DNS records below resolve:
+`npm run deploy` runs Vite and then [the publisher](scripts/deploy.mjs). It copies `dist/` to a temporary directory, adds `.nojekyll` and writes `CNAME` from [deploy-cname.txt](deploy-cname.txt). Only `gh-pages` is force-pushed, as a single commit. The local `dist/` keeps the same site files without those two additions.
 
 ```bash
-echo xinghespace.cn > deploy-cname.txt
-git add deploy-cname.txt && git commit -m "Bind xinghespace.cn" && git push
-npm run deploy                                                     # gh-pages now carries CNAME
-gh api -X PUT repos/coochg/xinghe-atlas/pages -f cname=xinghespace.cn  # set the Pages custom domain
-gh api repos/coochg/xinghe-atlas/pages --jq '.cname, .status'       # check
+gh api repos/coochg/xinghe-atlas/pages --jq '.cname, .status'
+gh api repos/coochg/xinghe-atlas/pages/builds/latest --jq '.commit, .status'
 ```
-
-From then on, `https://coochg.github.io/xinghe-atlas/` redirects to `https://xinghespace.cn/`. To unbind again, empty `deploy-cname.txt`, deploy, and run `gh api -X PUT repos/coochg/xinghe-atlas/pages -F cname=null`.
 
 ### DNS (Tencent Cloud DNSPod, zone `xinghespace.cn`)
 
@@ -78,7 +62,7 @@ From then on, `https://coochg.github.io/xinghe-atlas/` redirects to `https://xin
 | `@` | AAAA | `2606:50c0:8003::153` | 600 |
 | `www` | CNAME | `coochg.github.io` | 600 |
 
-Use the 默认 line for every record, and remove any conflicting `@`/`www` records first (for example a default parking A record). Once the domain passes registry review and real-name verification and these records resolve, GitHub issues the HTTPS certificate automatically. Then tick **Enforce HTTPS** under Settings → Pages. `www.xinghespace.cn` redirects to the apex. Check with `dig +short xinghespace.cn` and `dig +short www.xinghespace.cn`.
+Check DNS with `dig +short xinghespace.cn` and `dig +short www.xinghespace.cn`.
 
 ## Sync positions (JPL Horizons)
 
@@ -95,7 +79,7 @@ For every mission with a `horizons_id`, `scripts/sync.mjs` asks the [Horizons AP
 
 It also fetches the planets, the Moon's orbit and the small-body targets (Kamoʻoalewa, Didymos, Apophis, Arrokoth, Psyche, 1998 KY26, Ceres, and Lucy's next Trojan target Eurybates, which stands in for the Jupiter Trojans card). It then merges the body cards from `data/bodies.json` with JPL SBDB values (see [Body info cards](#body-info-cards-天体资料卡)). It then computes the distance from the Sun and from Earth and the one-way light time, and writes everything to **`public/data/spacecraft.json`** along with `asOf`, the date shown on the page. A full sync takes about 40 s.
 
-If Horizons has no current ephemeris for a mission (no `horizons_id`, or the request fails), the script uses the mission's `estimate` block. Examples: Tianwen-1/2, Chang'e-4, Queqiao, Perseverance and Spektr-RG. The estimate anchors the probe to a body (e.g. Mars, the Moon's far side, asteroid Kamoʻoalewa, Sun–Earth L2). The UI marks these probes **估算位置** with a dashed marker and shows the reason.
+没有可用星历时，同步脚本根据任务的 `estimate` 字段计算参考位置。星图以虚线标记，详情中注明**估算位置**和依据。嫦娥六号轨道器按已知拓展任务关联日地 L2，与 Spektr-RG 共用参考点。两者的约 150 万公里均指参考点到地球的距离。详见[轨道器核验与出处](docs/v1.5验收.md)。
 
 ## Body info cards (天体资料卡)
 
@@ -127,6 +111,7 @@ Fields you'll usually touch:
 |---|---|
 | `status` | `active` (运行中) · `extended` (扩展任务) · `uncertain` (状态存疑) |
 | `status_note_zh` | why the status is uncertain / recent events (shown as a note) |
+| `launch_mass_status_zh` | 单体发射质量为空时可填写核实情况，`launch_mass_note_zh` 补充说明质量口径 |
 | `phase_zh` | current mission phase (one line) |
 | `timeline` | `[{ "date": "YYYY-MM-DD", "zh": "…" }]`; dates after `asOf` render as 计划 (planned). Dates are UTC, except CNSA/CAS missions, which use the official Beijing-time date; the detail view labels this (日期为 UTC / 日期为北京时间) |
 | `sources` | `[{ "title", "url" }]` links shown in the detail view |
@@ -143,15 +128,17 @@ To **add** a mission, copy an existing entry, give it a unique `id`, and run `np
 
 ## Images
 
-`npm run images` takes each mission's lead image from Wikipedia/Wikimedia Commons. It keeps an image only if the Commons licence is Public Domain, CC0, CC BY or CC BY-SA, and stores the credit and licence in `public/data/images.json`. Missions without a freely licensed image get a styled placeholder. Wikimedia rate-limits requests, so if some fail, run it again. Images already fetched are cached.
+当前 51 项都有配图。[中国十项实拍](docs/中国任务照片.md)和[另六项手选图](docs/探测器配图核验.md)在自动抓取时受保护，包括 `node scripts/images.mjs --force`。其余任务按原流程从维基共享资源获取公有领域、CC0、CC BY 或 CC BY-SA 图片。来源、署名和裁切坐标见 `public/data/images.json`。新增手选任务时同步维护 `scripts/mission-images.mjs`，手选图更新后用 `node scripts/webp.mjs` 生成两档文件。
+
+构建检查清单完整性、手选图注、原图和两档路径。构建后运行 `node scripts/checks/images.mjs`，离线解码全部原图和两档 WebP，对比署名表及构建文件。检查需要 macOS 的 `sips` 和 WebP 工具中的 `dwebp`。
 
 Originals are saved to `assets/img-src/`, which is **not** part of the build. `scripts/webp.mjs` (run by `npm run images`, or on its own with `npm run webp`) makes the files the site loads. It needs `cwebp` (`brew install webp`):
 
-- `public/img/thumb/<id>.webp`: about 160 px wide. These are list thumbnails, lazy-loaded and requested only after the planet textures.
+- `public/img/thumb/<id>.webp` 为列表缩略图，最大宽度 160 像素。手机打开列表后才加载接近可见区域的图片。
 - `public/img/md/<id>.webp`: about 900 px wide, for the detail-view image.
 - `public/textures/*.webp`: WebP copies of the maps in `assets/textures-src/`.
 
-The generated WebP files are committed, so `npm run build` works without `cwebp`. The whole `dist/` is about 3.8 MB.
+The generated WebP files are committed, so `npm run build` works without `cwebp`. The v1.5 build is about 4.8 MB.
 
 The Sun, planet, Moon and Milky Way maps (`assets/textures-src/`, shipped as WebP in `public/textures/`) come from [Solar System Scope](https://www.solarsystemscope.com/textures/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The local files are resized and colours are adjusted by the scene shaders. Pluto uses a lunar texture as a visual stand-in. The star points and asteroid belt are illustrative. Tap the info icon beside the map legend to see the scale and attribution. **The full per-image credit and licence list is in [CREDITS.md](CREDITS.md).**
 
@@ -177,7 +164,7 @@ scripts/serve.mjs           tiny static server     src/                Three.js 
 - Deep links: `#probe=<id>` opens a probe's detail view, `#body=<id>` a body card, and `#view=earth` the Earth–Moon view.
 - Labels are decluttered: when two labels would overlap, the more important one stays (selected > planet / group chip > probe > small bodies > distance rings). Zoom in to reveal the rest. Planets with probes nearby show a group chip such as 火星 7 in place of the plain name; tap it to zoom to that group.
 - **Ambient motion:** the camera slowly orbits on its own (about one turn per 2.5 min). Any drag, zoom, tap or selection pauses it at once, and it eases back in after 8 s idle. The 自动旋转 toggle turns it off entirely. Stars twinkle, the Sun's corona breathes and probe markers pulse softly. **Planets and probes never move along their orbits**: every position stays at the data date. With the OS *reduce motion* setting, all of this is off.
-- **Loading:** planets show a flat base colour straight away and the texture map fades in as it arrives. A small 载入星图贴图 n/12 pill shows progress, and list thumbnails wait until the maps are in.
+- **首次加载**　星图数据与主脚本并行加载，绘制后再读取详情。压缩数据不可用时可回退到原始 JSON。正文或贴图加载失败时，可以单独重试。
 - Taps use screen-space picking with a ~28 px touch radius, so a marker doesn't have to be hit exactly.
 
 ## Phone
@@ -189,6 +176,6 @@ scripts/serve.mjs           tiny static server     src/                Three.js 
 - **Planet chips** — Tap a group to zoom in and show the card button above the bar. Tap the button or the same chip again to open the card.
 - **Names** — The phone overview shows up to two or three probe names according to available space and text size. Zooming in increases the limit. Placement checks the bars, popovers, markers and other labels. Hiding a probe name leaves its marker selectable.
 - **Body cards** — The heading and image share the top of the card. Parameters pair related measurements in two columns. Follow numbered citations to the sources or tap a moon to open its card.
-- **Texture loading:** shown as a 2 px bar under the header. It fades out when the textures are done or after 10 s, whichever comes first. Phones load half-size maps from `public/textures/sm/` (about 160 KB instead of 640 KB), built by `npm run webp`.
+- **贴图与缩略图**　手机使用 `public/textures/sm/` 中的小尺寸贴图。顶部细条显示加载进度，全部完成后消失，失败时可补载。探测器列表打开后再加载靠近可见区域的缩略图。
 - The detail view opens full screen. Close it with ✕, by swiping the image down, or with the Android back button. Back also closes the list sheet.
 - Pinch zooms toward the pinch point, two-finger drag pans, and one finger rotates. Portrait screens start with an inclined view framed on the inner solar system.

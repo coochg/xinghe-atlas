@@ -1,6 +1,6 @@
 {
  "asOf": "2026-12-26",
- "generatedAt": "2026-12-26T08:50:48.956Z",
+ "generatedAt": "2026-12-26T12:52:26.021Z",
  "positionsFetchedAt": "2026-12-26T08:43:04.434Z",
  "rosterReviewedAt": "2026-12-13",
  "frame": "Heliocentric ecliptic J2000; helio in AU, geo/moon-relative in km",
@@ -23631,6 +23631,101 @@
     "dist_sun_km": 147444449,
     "dist_earth_km": 359380,
     "light_time_s": 1.2
+   }
+  },
+  {
+   "id": "change-6",
+   "name_zh": "嫦娥六号轨道器",
+   "name_en": "Chang'e-6 Orbiter (CE-6)",
+   "agency": [
+    "CNSA"
+   ],
+   "agency_full_zh": "中国国家航天局 CNSA",
+   "launch_date": "2024-05-03",
+   "launch_mass_kg": null,
+   "launch_mass_status_zh": "单体质量未核实",
+   "launch_mass_note_zh": "四器组合体总质量不适用于轨道器单体",
+   "group": "日地L2",
+   "target_zh": "日地 L2 点（曾开展拓展任务）",
+   "target_body": "sel2",
+   "system": "earth",
+   "status": "uncertain",
+   "status_note_zh": "最近一次查到的公开确认是 2026 年 4 月 21 日。任务副总设计师王琼在国新办见面会上表示，轨道器当时状态正常。此后的运行状态和位置尚未核实。",
+   "phase_zh": "曾开展日地 L2 飞行拓展任务，近况待核实",
+   "orbit_zh": "轨道器曾在环月轨道与上升器对接，随后携返回器飞向地球。两器分离后，团队利用轨道器的剩余燃料开展了日地 L2 拓展任务。本站未取得近期星历，无法绘制实际轨迹。",
+   "description_zh": "嫦娥六号由轨道器、返回器、着陆器和上升器组成。着陆器和上升器抵达月背，轨道器留在环月轨道，靠三套 K 形抱爪抓住带回样品的上升器。样品转入返回器，最终由返回器送回地面。",
+   "instruments": [
+    "巴基斯坦立方星（搭载至 2024 年 5 月 8 日，已与轨道器分离）"
+   ],
+   "timeline": [
+    {
+     "date": "2024-05-03",
+     "zh": "17 时 27 分，嫦娥六号探测器从文昌发射。"
+    },
+    {
+     "date": "2024-05-08",
+     "zh": "16 时 14 分，巴基斯坦立方星在环月轨道与轨道器分离。"
+    },
+    {
+     "date": "2024-06-06",
+     "zh": "14 时 48 分，轨道器和返回器组合体与上升器对接。15 时 24 分，样品容器转入返回器。"
+    },
+    {
+     "date": "2024-06-25",
+     "zh": "轨道器与返回器分离，轨道器完成规避机动。14 时 07 分，返回器携月背样品着陆内蒙古四子王旗。"
+    },
+    {
+     "date": "2026-04-21",
+     "zh": "王琼在国新办见面会上介绍日地 L2 拓展任务，确认轨道器当时状态正常。"
+    }
+   ],
+   "horizons_id": null,
+   "estimate": {
+    "body": "L2",
+    "note_zh": "按最后已知的拓展任务，在地球背向太阳约 150 万公里处标出日地 L2 参考点。标记仅作示意，轨道器现址未知。"
+   },
+   "sources": [
+    {
+     "title": "科技部转载国新办实录 · 王琼谈轨道器状态与日地 L2 拓展任务（2026 年 4 月 22 日上线）",
+     "url": "https://most.gov.cn/xwzx/twzb/fbh2026042201/twzbwzsl/202604/t20260422_196479.html"
+    },
+    {
+     "title": "科技部 · 国新办见面会时间（2026 年 4 月 21 日）",
+     "url": "https://www.most.gov.cn/xwzx/fbhyg/202604/t20260420_196486.html"
+    },
+    {
+     "title": "国家空间科学数据中心 · 嫦娥六号任务组成与载荷",
+     "url": "https://www.nssdc.ac.cn/mobile/nssdc_zh/html/task/change6.html"
+    },
+    {
+     "title": "国家航天局 · 巴基斯坦立方星与轨道器分离",
+     "url": "https://www.cnsa.gov.cn/n6759533/c10528800/content.html"
+    },
+    {
+     "title": "国家航天局 · 月球轨道交会对接与样品转移",
+     "url": "https://www.cnsa.gov.cn/n6758823/n6758844/n10518102/n10518147/c10546600/content.html"
+    },
+    {
+     "title": "国家航天局 · 轨道器规避与返回器着陆",
+     "url": "https://www.cnsa.gov.cn/n6758823/n6758844/n10518102/n10518147/c10565180/content.html"
+    }
+   ],
+   "position": {
+    "method": "estimated",
+    "note_zh": "按最后已知的拓展任务，在地球背向太阳约 150 万公里处标出日地 L2 参考点。标记仅作示意，轨道器现址未知。",
+    "helio": [
+     -0.066402,
+     0.9913019,
+     -0.0000626
+    ],
+    "geo": [
+     -100252,
+     1496646,
+     -95
+    ],
+    "dist_sun_km": 148628981,
+    "dist_earth_km": 1500005,
+    "light_time_s": 5
    }
   }
  ]

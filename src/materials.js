@@ -18,17 +18,40 @@ const fading = new Set();
 // Phones get half-size maps (public/textures/sm/, built by scripts/webp.mjs): about a third of the bytes.
 const SMALL = matchMedia('(max-width: 820px)').matches || navigator.connection?.saveData === true;
 export const textureUrl = (name, small = false) => __ATLAS_TEXTURES__[(small ? 'sm/' : '') + name + '.webp'];
+// 与原来的 TextureLoader 一样使用 Image，显式取消超时的请求，并且只补失败项。
 export function startTextures() {
-  const loader = new THREE.TextureLoader();
-  const done = () => { progress.loaded++; emit(); if (progress.loaded === progress.total) markReady(); };
   for (const [name, entry] of maps) {
-    loader.load(textureUrl(name, SMALL), tex => {
-      entry.surface.value = tex;
-      entry.start = performance.now();
-      fading.add(entry);
-      done();
-    }, undefined, () => { progress.failed++; done(); });
+    if (entry.surface.value || entry.pending) continue;
+    if (entry.failed) { progress.failed--; progress.loaded--; }
+    entry.pending = true;
+    entry.failed = false;
+    const image = new Image();
+    const finish = error => {
+      clearTimeout(timer);
+      image.onload = image.onerror = null;
+      entry.pending = false;
+      if (error) {
+        image.removeAttribute('src');
+        console.warn('贴图未能载入', name, error);
+        entry.failed = true;
+        progress.failed++;
+      } else {
+        const texture = new THREE.Texture(image);
+        texture.needsUpdate = true;
+        entry.surface.value = texture;
+        entry.start = performance.now();
+        fading.add(entry);
+      }
+      progress.loaded++;
+      emit();
+      if (progress.loaded === progress.total) markReady();
+    };
+    const timer = setTimeout(() => finish('请求超时'), 60000);
+    image.onload = () => finish();
+    image.onerror = () => finish('请求或解码失败');
+    image.src = textureUrl(name, SMALL);
   }
+  emit();
 }
 
 /** Advance texture fade-ins; call once per frame. `instant` skips the fade (reduced motion). */

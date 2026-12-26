@@ -1,15 +1,16 @@
 #!/usr/bin/env node
-// Fetch one freely-licensed image per mission from Wikipedia/Wikimedia Commons.
+// Fetch images for missions without a hand-picked source.
 // Only images whose Commons licence is Public Domain, CC0, CC BY or CC BY-SA are kept;
-// everything else falls back to the styled placeholder in the UI.
+// an incomplete catalogue will fail the build.
 // Originals go to assets/img-src/ (not shipped); scripts/webp.mjs then builds the small WebP
 // variants in public/img/ that the site loads.
 //   node scripts/images.mjs          -> fetch missing images
-//   node scripts/images.mjs --force  -> re-fetch all
+//   node scripts/images.mjs --force  -> refresh automatic entries only
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildVariants } from './webp.mjs';
+import { isHandPicked } from './mission-images.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const UA = 'deep-space-atlas/1.0 (static educational site; image licence check)';
@@ -31,11 +32,17 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const strip = (h) => String(h ?? '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 
 const { missions } = JSON.parse(await fs.readFile(path.join(ROOT, 'data/missions.json'), 'utf8'));
-let out = {};
-try { out = JSON.parse(await fs.readFile(OUT_JSON, 'utf8')); } catch {}
+const out = JSON.parse(await fs.readFile(OUT_JSON, 'utf8'));
+// 即使记录误删，也不能用自动搜索结果顶替人工选图。
+const pinned = new Set(missions.filter(m => isHandPicked(m, out[m.id])).map(m => m.id));
+for (const id of pinned) {
+  if (!out[id]?.original) throw Error('缺少手选图记录 ' + id);
+  await fs.access(path.join(ROOT, out[id].original));
+}
 await fs.mkdir(IMG_DIR, { recursive: true });
 
 for (const m of missions) {
+  if (pinned.has(m.id)) continue;
   if (!m.wiki) { console.log(`- ${m.id}: no wiki title, placeholder`); continue; }
   if (out[m.id] && !FORCE) { console.log(`= ${m.id}: cached`); continue; }
   try {
@@ -60,5 +67,5 @@ for (const m of missions) {
   await sleep(1500);
 }
 await fs.writeFile(OUT_JSON, JSON.stringify(out, null, 1));
-buildVariants(FORCE);
-console.log(`\n${Object.keys(out).length} images with free licences → public/data/images.json`);
+buildVariants(FORCE, pinned);
+console.log(`\n${Object.keys(out).length} mission images → public/data/images.json`);

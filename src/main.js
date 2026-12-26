@@ -1,5 +1,6 @@
+import { createFilter } from './filters.js';
 import { SpaceScene } from './scene.js';
-import { onTextureProgress, startTextures, texturesReady, textureUrl } from './materials.js';
+import { onTextureProgress, startTextures, textureUrl } from './materials.js';
 import { AGENCIES, STATUS, agencyColor, fmtDist, fmtDistSub, fmtLight, fmtMass, esc } from './format.js';
 
 const GROUP_ORDER = ['太阳', '水星', '金星', '日地L1', '日地L2', '月球', '火星', '木星系', '小天体', '外太阳系'];
@@ -16,22 +17,44 @@ const BODY_GROUPS = [
 ];
 const images = __ATLAS_IMAGES__;
 let data, scene, byId, bodyById = new Map();
-// Planet/sky maps go first: list thumbnails only start loading once they are in (or after 6 s at most).
-let thumbsOn = false;
-Promise.race([texturesReady, new Promise((r) => setTimeout(r, 6000))]).then(() => {
-  thumbsOn = true;
-  document.querySelectorAll('#probeList img[data-src]').forEach((im) => { im.src = im.dataset.src; im.removeAttribute('data-src'); });
-});
-// The texture loader fades out when done, or after 10 s at most (slow phone connections):
-// planets already show their base colour and the maps keep fading in on their own.
-let texUiExpired = false;
-setTimeout(() => { texUiExpired = true; $('#texProgress')?.classList.add('done'); }, 10000);
-onTextureProgress(({ loaded, total }) => {
+const loader = window.atlasLoader;
+let detailsState = 'pending';
+let thumbs;
+function observeThumbnails() {
+  thumbs?.disconnect();
+  if (isMobile() && !$('#listPanel').classList.contains('open')) return;
+  const list = $('#probeList');
+  function load(img) {
+    img.src = img.dataset.src;
+    img.removeAttribute('data-src');
+  }
+  if ('IntersectionObserver' in window) {
+    thumbs ??= new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting || !target.isConnected || !target.dataset.src) continue;
+        thumbs.unobserve(target);
+        load(target);
+      }
+    }, { root: list, rootMargin: '80px' });
+  }
+  for (const img of list.querySelectorAll('img[data-src]')) {
+    if (thumbs) thumbs.observe(img);
+    else load(img);
+  }
+}
+onTextureProgress(({ loaded, total, failed }) => {
   const el = $('#texProgress');
-  if (!el) return;
-  el.querySelector('i').style.width = `${(100 * loaded) / total}%`;
-  el.querySelector('.txt').textContent = `载入星图贴图 ${loaded}/${total}`;
-  el.classList.toggle('done', loaded >= total || texUiExpired);
+  const partial = loaded === total && failed > 0;
+  el.querySelector('i').style.width = `${(100 * (loaded - failed)) / total}%`;
+  el.querySelector('.txt').textContent = partial ? `${failed} 张贴图未载入` : `载入星图贴图 ${loaded - failed}/${total}`;
+  el.classList.toggle('done', loaded === total && !failed);
+  el.classList.toggle('partial', partial);
+  $('#retryTextures').hidden = !partial;
+});
+$('#retryTextures').onclick = startTextures;
+addEventListener('online', () => {
+  if (!$('#retryTextures').hidden) startTextures();
+  if (detailsState === 'failed') loadDetails();
 });
 
 // Fit the app to the visible viewport. With viewport-fit=cover, some Android browsers (seen on
@@ -64,6 +87,8 @@ function placeControls() {
   }
   toggleMore(false);
   syncPanels();
+  if (data && !isMobile() && !$('#probeList').childElementCount) renderList();
+  observeThumbnails();
 }
 // Measure actual content, including font substitutions and browser text enlargement.
 function fitBars() {
@@ -80,25 +105,65 @@ function fitBars() {
   if (scene) scene.labelsDue = 0;
 }
 placeControls();
-phone.addEventListener('change', placeControls);
+if (phone.addEventListener) phone.addEventListener('change', placeControls);
+else phone.addListener(placeControls);
 fitViewport();
 fitBars();
 document.fonts?.ready.then(fitBars);
 envProbe.style.width = '1rem';
-new ResizeObserver(fitBars).observe(envProbe);
+if ('ResizeObserver' in window) new ResizeObserver(fitBars).observe(envProbe);
 addEventListener('resize', () => requestAnimationFrame(fitBars));
 addEventListener('resize', fitViewport);
 addEventListener('orientationchange', () => setTimeout(fitViewport, 300));
 window.visualViewport?.addEventListener('resize', fitViewport);
 appMode.addEventListener?.('change', fitViewport);
 
-async function boot() {
-  data = await window.atlasPack;
-  if (!data?.missions?.length || !data.bodies?.earth) {
-    const response = await fetch('./data/spacecraft.json', { cache: 'no-cache' });
-    if (!response.ok) throw new Error('星历暂时不可用');
-    data = await response.json();
+// 只在星图可操作后补齐正文。已打开的详情保留导航和镜头，不再次 select。
+async function loadDetails() {
+  if (detailsState === 'loading' || detailsState === 'ready') return;
+  detailsState = 'loading';
+  if (state.selected && $('#retryDetails')) renderSelected();
+  try {
+    const extra = await loader.details();
+    const pairs = [[data.missions, extra.missions], [data.bodyInfo.bodies, extra.bodyInfo.bodies]];
+    if (!pairs.every(([a, b]) => a.length === b.length && a.every((v, i) => v.id === b[i].id)))
+      throw Error('资料与星历不匹配');
+    for (const [rows, fields] of pairs) rows.forEach((row, i) => Object.assign(row, fields[i]));
+    detailsState = 'ready';
+    performance.mark('atlas-details');
+  } catch (e) {
+    console.error('资料加载失败', e);
+    detailsState = 'failed';
   }
+  if (state.selected) renderSelected();
+}
+
+function renderSelected() {
+  const id = state.selected;
+  const mission = byId.get(id);
+  const item = mission || bodyById.get(id.slice(5));
+  $('#detail').setAttribute('aria-label', mission ? '任务详情' : '天体资料');
+  if (detailsState !== 'ready') {
+    const failed = detailsState === 'failed';
+    $('#detailBody').innerHTML = `<div class="d-sec pending" role="status"><h2>${esc(item.name_zh)}</h2>
+      ${failed ? '资料加载失败，请检查网络。<button class="link-btn" id="retryDetails">重新加载资料</button>' : '正在载入资料…'}</div>`;
+    if (failed) $('#retryDetails').onclick = loadDetails;
+  } else if (mission) renderDetail(mission);
+  else renderBody(item);
+}
+
+async function boot() {
+  if (!await loader.start()) return;
+  const initial = await loader.initial;
+  if (loader.failed) return;
+  if (initial.error) {
+    console.error('星历加载失败', initial.error);
+    loader.fail(navigator.onLine ? '星历加载失败，请检查网络或稍后重试' : '网络已断开，恢复连接后重试');
+    return;
+  }
+  data = initial.data;
+  if (data.missions[0].timeline) detailsState = 'ready';
+  performance.mark('atlas-data');
   byId = new Map(data.missions.map((m) => [m.id, m]));
   bodyById = new Map((data.bodyInfo?.bodies ?? []).map((b) => [b.id, b]));
 
@@ -107,6 +172,7 @@ async function boot() {
   $('#coverage').textContent = `共 ${data.missions.length} 个任务，其中 ${data.missions.length - nEst} 个采用 JPL 星历，${nEst} 个采用估算位置。`;
   $('#stamp').title = `位置同步时间 ${data.positionsFetchedAt}\n任务状态人工核对：${data.rosterReviewedAt}\n来源：${data.source}`;
 
+  phase = 'graphics';
   scene = new SpaceScene($('#stage'), $('#labels'), data, {
     onSelect: (id) => select(id),
     onCluster: (k) => showBodyPill(k),
@@ -115,6 +181,7 @@ async function boot() {
     onInteract: () => { toggleMore(false); },
     onAutoRotate: (on) => { $('#tRotate').checked = on; },
   });
+  phase = 'ui';
   $('#tRotate').checked = scene.autoRotateWanted;
   updateInsets();
   window.atlas = { scene, data, select }; // debug / automated checks
@@ -125,15 +192,15 @@ async function boot() {
   bindUI();
   routeFromHash();
   await new Promise(requestAnimationFrame);
+  if (loader.failed) return;
+  phase = 'graphics';
   scene.start();
   performance.mark('atlas-first-frame');
-  clearTimeout(window.atlasSlow);
-  $('#retry').hidden = true;
-  $('#loader').inert = true;
-  $('#loader').classList.add('gone');
+  loader.finish();
+  loadDetails();
   startTextures();
   requestAnimationFrame(() => {
-    if (!$('#probeList').childElementCount) renderList();
+    if (!isMobile() && !$('#probeList').childElementCount) renderList();
     scene.addBackdrop();
   });
 }
@@ -147,16 +214,13 @@ function buildFilters() {
 }
 function count(k, v) { return data.missions.filter((m) => m[k].includes(v)).length; }
 function filterMenu(sel, items, key) {
-  const el = $(sel);
-  const all = '全部' + el.getAttribute('aria-label');
-  el.add(new Option(all, ''));
-  for (const [value, label] of items) el.add(new Option(label, value));
-  el.addEventListener('change', () => {
-    state[key] = el.value || null;
-    el.classList.toggle('on', !!el.value);
+  createFilter($(sel), items, value => {
+    state[key] = value || null;
     renderList();
   });
 }
+
+const isChinese = m => m.agency.some(a => a === 'CNSA' || a === 'CAS');
 
 function matches(m) {
   if (state.group && m.group !== state.group) return false;
@@ -164,7 +228,7 @@ function matches(m) {
   if (state.status === 'estimated' && m.position.method === 'horizons') return false;
   if (state.status && state.status !== 'estimated' && m.status !== state.status) return false;
   if (state.q) {
-    const hay = [m.id, m.name_zh, m.name_en, m.agency.join(' '), m.target_zh, m.group, m.phase_zh].join(' ').toLowerCase();
+    const hay = [m.id, m.name_zh, m.name_en, m.agency.join(' '), m.agency.map(a => AGENCIES[a]?.zh).join(' '), m.target_zh, m.group, m.phase_zh].join(' ').toLowerCase();
     if (!hay.includes(state.q.toLowerCase())) return false;
   }
   return true;
@@ -177,7 +241,7 @@ function statusBadges(m) {
   return h;
 }
 
-// Search also finds body cards (天体资料卡); they are listed above the probes.
+// 搜索跨两个标签页，优先展示当前标签的结果。
 function matchingBodies() {
   if (!state.q) return [];
   const q = state.q.toLowerCase();
@@ -186,7 +250,7 @@ function matchingBodies() {
 
 function bodyRow(b) {
   const id = 'body:' + b.id, n = probesAt(b.id).length;
-  return `<li data-id="${id}" class="body-row ${id === state.selected ? 'sel' : ''}" role="button" tabindex="0" title="${esc(b.name_en)} · ${esc(b.type_zh)}">
+  return `<li data-id="${id}" aria-pressed="${id === state.selected}" class="body-row ${id === state.selected ? 'sel' : ''}" role="button" tabindex="0" title="${esc(b.name_en)} · ${esc(b.type_zh)}">
         <span class="thumb">${orb(b, 'mini')}</span>
         <span class="nm">${esc(b.name_zh)}</span>
         <span class="dist">${n ? `${n} 个探测器` : ''}</span>
@@ -194,9 +258,37 @@ function bodyRow(b) {
       </li>`;
 }
 
+// 两个没有近期星历的日地 L2 任务共用参考点，保留原始计算值用于排序。
+const isL2Reference = m => m.target_body === 'sel2' && m.position.method === 'estimated';
+const earthDistance = m => (isL2Reference(m) ? '约 ' : '') + fmtDist(m.position.dist_earth_km);
+
+function probeRow(m) {
+  const img = images[m.id];
+  const thumb = img ? `<img data-src="./${esc(img.thumb)}" loading="lazy" decoding="async" fetchpriority="low"
+    width="56" height="56" alt=""/>` : '';
+  return `<li data-id="${m.id}" class="probe-row ${m.id === state.selected ? 'sel' : ''}" role="button"
+      aria-pressed="${m.id === state.selected}" tabindex="0" title="${esc(m.name_en)} · ${esc(m.target_zh)}">
+    <span class="thumb"><svg aria-hidden="true"><use href="#sat"/></svg>${thumb}</span>
+    <span class="row-copy">
+      <span class="nm">${esc(m.name_zh)}</span>
+      <span class="meta">${esc(m.agency.join(' / '))} · ${esc(m.agency.includes('CAS') ? m.target_zh : m.group)}</span>
+      <span class="badges">${statusBadges(m)}</span>
+    </span>
+    <span class="dist" title="${isL2Reference(m) ? '日地 L2 参考点距地球' : '距地球'}">${earthDistance(m)}</span>
+    <svg class="row-next" aria-hidden="true"><use href="#down"/></svg>
+  </li>`;
+}
+
+function probeGroups(list) {
+  const groups = GROUP_ORDER.map(name => [name, list.filter(m => m.group === name)
+    .sort((a, b) => a.position.dist_earth_km - b.position.dist_earth_km)]);
+  return groups.map(([name, rows]) => rows.length
+    ? `<li class="group-h">${esc(name)} <span>${rows.length}</span></li>` + rows.map(probeRow).join('')
+    : '').join('');
+}
+
 function renderList() {
   const list = data.missions.filter(matches);
-  const groups = GROUP_ORDER.filter((g) => list.some((m) => m.group === g));
   const bodiesTab = state.tab === 'bodies';
   $('#listPanel').classList.toggle('tab-bodies', bodiesTab);
   document.querySelectorAll('.list-tabs button').forEach((b) => { const on = b.dataset.tab === state.tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
@@ -214,34 +306,16 @@ function renderList() {
       if (!items.length) continue;
       html += `<li class="group-h">${g} <span>${items.length}</span></li>` + items.map(bodyRow).join('');
     }
-    // search works across both tabs: matching probes follow the bodies
-    const probes = state.q ? list : [];
-    if (probes.length) html += `<li class="group-h">探测器 <span>${probes.length}</span></li>` + probes.map((m) => `<li data-id="${m.id}" role="button" tabindex="0"><span class="thumb"><svg><use href="#sat"/></svg></span><span class="nm">${esc(m.name_zh)}</span><span class="dist">${fmtDist(m.position.dist_earth_km)}</span><span class="meta">${esc(m.agency.join(' / '))}</span><span class="badges">${statusBadges(m)}</span></li>`).join('');
-    $('#probeList').innerHTML = html || '<li class="empty">没有匹配的天体或探测器</li>';
-    $('#probeList').scrollTop = 0;
+    if (state.q) html += probeGroups(list);
     $('#count').textContent = results.length === bodyById.size ? results.length : `${results.length} / ${bodyById.size}`;
-    return;
-  }
-  if (bodies.length) html += `<li class="group-h">天体资料 <span>${bodies.length}</span></li>` + bodies.map(bodyRow).join('');
-  for (const g of groups) {
-    const items = list.filter((m) => m.group === g).sort((a, b) => a.position.dist_earth_km - b.position.dist_earth_km);
-    html += `<li class="group-h">${esc(g)} <span>${items.length}</span></li>`;
-    for (const m of items) {
-      const img = images[m.id];
-      const src = img ? `./${esc(img.thumb)}` : '';
-      const thumb = '<svg><use href="#sat"/></svg>' + (img ? `<img ${thumbsOn ? 'src' : 'data-src'}="${src}" loading="lazy" decoding="async" width="48" height="48" alt=""/>` : '');
-      html += `<li data-id="${m.id}" class="${m.id === state.selected ? 'sel' : ''}" role="button" tabindex="0" title="${esc(m.name_en)} · ${esc(m.target_zh)}">
-        <span class="thumb">${thumb}</span>
-        <span class="nm">${esc(m.name_zh)}</span>
-        <span class="dist" title="距地球">${fmtDist(m.position.dist_earth_km)}</span>
-        <span class="meta">${esc(m.agency.join(' / '))}</span>
-        <span class="badges">${statusBadges(m)}</span>
-      </li>`;
-    }
+  } else {
+    html = probeGroups(list);
+    if (bodies.length) html += `<li class="group-h">天体资料 <span>${bodies.length}</span></li>` + bodies.map(bodyRow).join('');
+    $('#count').textContent = list.length === data.missions.length ? list.length : `${list.length} / ${data.missions.length}`;
   }
   $('#probeList').innerHTML = html || '<li class="empty">没有匹配的探测器或天体</li>';
   $('#probeList').scrollTop = 0;
-  $('#count').textContent = list.length === data.missions.length ? list.length : `${list.length} / ${data.missions.length}`;
+  observeThumbnails();
 }
 
 function placeholderSVG(m) {
@@ -259,7 +333,7 @@ function placeholderSVG(m) {
 // "3.63 吨" with the exact kg and any qualifier (含推进剂 / 合计 / 约) underneath; unknown -> 未公开.
 function massStat(m) {
   const kg = m.launch_mass_kg, note = m.launch_mass_note_zh;
-  if (kg == null) return `<div class="v">未公开</div>${note ? `<div class="u">${esc(note)}</div>` : ''}`;
+  if (kg == null) return `<div class="v">${esc(m.launch_mass_status_zh ?? '未公开')}</div>${note ? `<div class="u">${esc(note)}</div>` : ''}`;
   const sub = [kg >= 1000 ? `${Math.round(kg).toLocaleString('en-US')} kg` : '', note ?? ''].filter(Boolean).join(' · ');
   return `<div class="v mono">${fmtMass(kg)}</div>${sub ? `<div class="u">${esc(sub)}</div>` : ''}`;
 }
@@ -267,20 +341,29 @@ function massStat(m) {
 function renderDetail(m) {
   const p = m.position, img = images[m.id];
   const hero = img
-    ? `<img class="${img.model ? 'model' : ''}" src="./${esc(img.md)}" decoding="async" alt="${esc(m.name_zh)}"/>`
+    ? `<img class="${img.model ? 'model' : ''}" src="./${esc(img.md)}" decoding="async" alt="${esc(img.caption || m.name_zh)}"/>`
     : placeholderSVG(m);
   const today = data.asOf;
   const tl = (m.timeline ?? []).map((e) => `<li class="${e.date > today ? 'future' : ''}"><time>${esc(e.date)}${e.date > today ? ' · 计划' : ''}</time>${esc(e.zh)}</li>`).join('');
   const est = p.method !== 'horizons';
-  const posSrc = est ? '估算（无公开星历）' : `JPL Horizons ${esc(p.horizons_id)}`;
+  const reference = isL2Reference(m);
+  const posSrc = reference ? '日地 L2 参考点（估算）' : est ? '估算（无公开星历）' : `JPL Horizons ${esc(p.horizons_id)}`;
+  const statusNote = m.status_note_zh ? `<div class="note" style="margin-top:10px">状态说明：${esc(m.status_note_zh)}</div>` : '';
   $('#detailBody').innerHTML = `
-    <div class="hero"><div class="d-grip" aria-hidden="true"><span></span></div>${hero}</div>
+    <div class="hero${img?.caption ? ' mission-photo' : ''}" data-photo="${esc(m.id)}"><div class="d-grip" aria-hidden="true"><span></span></div>${hero}</div>
     <div class="d-head">
       <h2>${esc(m.name_zh)}</h2>
       <div class="en">${esc(m.name_en)}</div>
+      ${img?.caption ? `<p class="caption">${esc(img.caption)}</p>` : ''}
+      ${img?.caption ? `<div class="credit photo-credit">
+        <a href="${esc(img.source)}" target="_blank" rel="noopener" title="查看图片出处">${esc(img.credit)}</a>
+        ${img.licenseUrl ? `<a href="${esc(img.licenseUrl)}" target="_blank" rel="noopener">${esc(img.license)}</a>` : ''}
+      </div>` : ''}
       <div class="badges">${statusBadges(m)} ${m.agency.map((a) => `<span class="badge agency">${esc(AGENCIES[a]?.zh ?? a)}</span>`).join(' ')}</div>
     </div>
     <div class="d-sec">
+      ${reference ? `<h3>日地 L2 位置示意</h3>
+        <div class="note est">${esc(p.note_zh)}</div>${statusNote}` : `
       <h3>位置与距离 <small>${esc(data.asOf)} UTC</small></h3>
       <div class="big-stats">
         <div class="stat"><div class="k">距地球</div><div class="v">${fmtDist(p.dist_earth_km)}</div><div class="u">${fmtDistSub(p.dist_earth_km)}</div></div>
@@ -288,7 +371,7 @@ function renderDetail(m) {
         <div class="stat"><div class="k">单程光行时</div><div class="v">${fmtLight(p.light_time_s)}</div><div class="u">信号到达地球</div></div>
       </div>
       ${p.altitude_km != null && m.system === 'moon' ? `<div class="stat wide" style="margin-bottom:8px"><div class="k">距月面高度${est ? '（估算）' : ''}</div><div class="v mono">${p.altitude_km.toLocaleString('en-US')} km</div></div>` : ''}
-      ${est ? `<div class="note est">⚠ 位置为估算值：${esc(p.note_zh ?? '')}</div>` : `<div class="u" style="font-size:12px;color:var(--dim)">位置来源：${posSrc}<br>星历时刻：${esc(p.epoch ?? '')} TDB</div>`}
+      ${est ? `<div class="note est">⚠ 位置为估算值：${esc(p.note_zh ?? '')}</div>` : `<div class="u" style="font-size:12px;color:var(--dim)">位置来源：${posSrc}<br>星历时刻：${esc(p.epoch ?? '')} TDB</div>`}`}
     </div>
     <div class="d-sec">
       <h3>任务概况</h3>
@@ -298,18 +381,20 @@ function renderDetail(m) {
         <div class="stat"><div class="k">发射质量</div>${massStat(m)}</div>
         <div class="stat wide"><div class="k">目标</div><div class="v">${esc(m.target_zh)}</div>${targetLinks(m)}</div>
         <div class="stat wide"><div class="k">位置来源</div><div class="v">${posSrc}</div></div>
-        <div class="stat wide"><div class="k">当前阶段</div><div class="v">${esc(m.phase_zh)}</div></div>
+        <div class="stat wide"><div class="k">${reference && m.status === 'uncertain' ? '最后已知任务' : '当前阶段'}</div><div class="v">${esc(m.phase_zh)}</div></div>
       </div>
-      ${m.status_note_zh ? `<div class="note" style="margin-top:10px">状态说明：${esc(m.status_note_zh)}</div>` : ''}
+      ${reference ? '' : statusNote}
     </div>
     <div class="d-sec"><h3>任务简介</h3><p>${esc(m.description_zh)}</p></div>
     <div class="d-sec"><h3>轨道与轨迹</h3><p>${esc(m.orbit_zh)}</p></div>
     <div class="d-sec"><h3>主要载荷</h3><div class="inst">${(m.instruments ?? []).map((i) => `<span>${esc(i)}</span>`).join('')}</div></div>
-    <div class="d-sec"><h3>任务时间线 <small>${m.agency.some((a) => a === 'CNSA' || a === 'CAS') ? '日期为北京时间' : '日期为 UTC'}</small></h3><ul class="timeline">${tl}</ul></div>
+    <div class="d-sec"><h3>任务时间线 <small>${isChinese(m) ? '日期为北京时间' : '日期为 UTC'}</small></h3><ul class="timeline">${tl}</ul></div>
     <div class="d-sec sources"><h3>资料来源</h3>
       ${(m.sources ?? []).map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">↗ ${esc(s.title)}</a>`).join('')}
       ${p.method === 'horizons' ? `<a href="https://ssd.jpl.nasa.gov/horizons/app.html#/" target="_blank" rel="noopener">↗ JPL Horizons（目标 ID ${esc(p.horizons_id)}）</a>` : ''}
-      ${img ? `<div class="credit">图片来源 · ${esc(img.credit)} · <a href="${esc(img.source)}" target="_blank" rel="noopener">${esc(img.license)}</a></div>` : ''}
+      ${img?.licenseUrl ? '<div class="photo-note">图片经缩放和 WebP 转码，显示时按版面裁切，沿用原许可。</div>'
+        : img?.caption ? `<div class="photo-note">图片经裁切、缩放或 WebP 转码。图源见上方署名，${esc(img.license)}。</div>`
+        : img ? `<div class="credit">${esc(img.credit)} · <a href="${esc(img.source)}" target="_blank" rel="noopener">图片出处</a> · ${esc(img.license)}</div>` : ''}
     </div>`;
   $('#detailBody').scrollTop = 0;
 }
@@ -474,7 +559,10 @@ function select(id, fromHistory = false) {
   if (b || m) $('#bodyPill').hidden = true;
   const wasOpen = !!state.selected;
   state.selected = m || b ? id : null;
-  document.querySelectorAll('#probeList li[data-id]').forEach((li) => li.classList.toggle('sel', li.dataset.id === id));
+  document.querySelectorAll('#probeList li[data-id]').forEach((li) => {
+    li.classList.toggle('sel', li.dataset.id === id);
+    li.setAttribute('aria-pressed', li.dataset.id === id);
+  });
   $('#detail').inert = !(m || b);
   if (!m && !b) {
     $('#detail').classList.remove('open'); $('#detail').setAttribute('aria-hidden', 'true');
@@ -486,7 +574,7 @@ function select(id, fromHistory = false) {
     return;
   }
   scene.setHover(null);
-  if (b) { renderBody(b); } else { $('#detail').setAttribute('aria-label', '任务详情'); renderDetail(m); }
+  renderSelected();
   $('#detail').classList.add('open');
   $('#detail').setAttribute('aria-hidden', 'false');
   showSheet(false, true);
@@ -546,6 +634,7 @@ function showSheet(open, fromHistory = false) {
   p.classList.toggle('open', open);
   $('#scrim').classList.toggle('show', open);
   syncPanels(!state.selected);
+  observeThumbnails();
   if (fromHistory) return;
   if (open && isMobile()) history.pushState({ sheet: true }, '', location.href);
 }
@@ -611,7 +700,7 @@ function showTooltip(id, px) {
   }
   const m = id && byId.get(id);
   if (!m || !px || isMobile()) { tt.style.opacity = 0; return; }
-  tt.innerHTML = `<b>${esc(m.name_zh)}</b> <span style="color:var(--dim)">${esc(m.name_en)}</span><div class="t2">${esc(m.agency.join(' / '))} · ${esc(m.target_zh)} · 距地球 ${fmtDist(m.position.dist_earth_km)}${m.launch_mass_kg != null ? ` · 发射质量 ${fmtMass(m.launch_mass_kg)}` : ''}</div><div class="t2">${esc(m.phase_zh)}</div>`;
+  tt.innerHTML = `<b>${esc(m.name_zh)}</b> <span style="color:var(--dim)">${esc(m.name_en)}</span><div class="t2">${esc(m.agency.join(' / '))} · ${esc(m.target_zh)} · ${isL2Reference(m) ? '参考点' : ''}距地球 ${earthDistance(m)}${m.launch_mass_kg != null ? ` · 发射质量 ${fmtMass(m.launch_mass_kg)}` : ''}</div><div class="t2">${esc(m.phase_zh)}</div>`;
   tt.style.left = Math.min(px[0] + 16, innerWidth - 280) + 'px';
   tt.style.top = Math.min(px[1] + 14, innerHeight - tt.offsetHeight - 12) + 'px';
   tt.style.opacity = 1;
@@ -629,10 +718,25 @@ function bindUI() {
   });
   // Thumbnails fade in over the satellite glyph once decoded; a broken one just leaves the glyph.
   $('#probeList').addEventListener('load', (e) => { if (e.target.tagName === 'IMG') e.target.classList.add('ok'); }, true);
-  $('#probeList').addEventListener('error', (e) => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
+  $('#probeList').addEventListener('error', (e) => { if (e.target.tagName === 'IMG') {
+    console.warn('缩略图载入失败', e.target.src);
+    e.target.remove();
+  } }, true);
   $('#probeList').addEventListener('click', (e) => { const li = e.target.closest('li[data-id]'); if (li) select(li.dataset.id); });
   $('#probeList').addEventListener('mouseover', (e) => { if (isMobile()) return; const li = e.target.closest('li[data-id]'); scene.hovered = li ? li.dataset.id : null; });
   $('#probeList').addEventListener('mouseleave', () => { scene.hovered = null; });
+  $('#detailBody').addEventListener('error', e => {
+    if (!e.target.matches('.hero img')) return;
+    console.warn('任务照片载入失败', e.target.src);
+    const retry = document.createElement('button');
+    retry.className = 'link-btn image-retry';
+    retry.textContent = '照片载入失败，点此重试';
+    retry.onclick = () => {
+      retry.replaceWith(e.target);
+      e.target.src = e.target.src;
+    };
+    e.target.replaceWith(retry);
+  }, true);
   $('#closeDetail').addEventListener('click', () => select(null));
   $('#detailBody').addEventListener('click', (e) => {
     const t = e.target.closest('[data-body],[data-probe],[data-src]');
@@ -711,10 +815,8 @@ function routeFromHash() {
   history.replaceState(history.state, '', `#view=${view}`);
 }
 
+let phase = 'ui';
 boot().catch(e => {
   console.error(e);
-  clearTimeout(window.atlasSlow);
-  $('#loader .ring').hidden = true;
-  $('#loadStatus').textContent = data ? '星图绘制失败，请检查浏览器的图形加速设置' : '星历加载失败，请检查网络';
-  $('#retry').hidden = false;
+  loader.fail(phase === 'graphics' ? '星图绘制失败，请检查浏览器的图形加速设置' : '星图初始化失败，请重新加载');
 });
