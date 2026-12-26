@@ -1,5 +1,5 @@
 import { SpaceScene } from './scene.js';
-import { onTextureProgress, texturesReady } from './materials.js';
+import { onTextureProgress, startTextures, texturesReady, textureUrl } from './materials.js';
 import { AGENCIES, STATUS, agencyColor, fmtDist, fmtDistSub, fmtLight, fmtMass, esc } from './format.js';
 
 const GROUP_ORDER = ['太阳', '水星', '金星', '日地L1', '日地L2', '月球', '火星', '木星系', '小天体', '外太阳系'];
@@ -14,7 +14,8 @@ const BODY_GROUPS = [
   ['小天体', (t) => t === 'asteroid' || t === 'binary' || t === 'tno' || t === 'group'],
   ['区域', (t) => t === 'region'],
 ];
-let data, images = {}, scene, byId, bodyById = new Map();
+const images = __ATLAS_IMAGES__;
+let data, scene, byId, bodyById = new Map();
 // Planet/sky maps go first: list thumbnails only start loading once they are in (or after 6 s at most).
 let thumbsOn = false;
 Promise.race([texturesReady, new Promise((r) => setTimeout(r, 6000))]).then(() => {
@@ -92,8 +93,12 @@ window.visualViewport?.addEventListener('resize', fitViewport);
 appMode.addEventListener?.('change', fitViewport);
 
 async function boot() {
-  data = await (await fetch('./data/spacecraft.json', { cache: 'no-cache' })).json();
-  try { images = await (await fetch('./data/images.json', { cache: 'no-cache' })).json(); } catch { images = {}; }
+  data = await window.atlasPack;
+  if (!data?.missions?.length || !data.bodies?.earth) {
+    const response = await fetch('./data/spacecraft.json', { cache: 'no-cache' });
+    if (!response.ok) throw new Error('星历暂时不可用');
+    data = await response.json();
+  }
   byId = new Map(data.missions.map((m) => [m.id, m]));
   bodyById = new Map((data.bodyInfo?.bodies ?? []).map((b) => [b.id, b]));
 
@@ -114,11 +119,23 @@ async function boot() {
   updateInsets();
   window.atlas = { scene, data, select }; // debug / automated checks
   buildFilters();
-  renderList();
+  $('#mobileListBtn b').textContent = data.missions.length;
+  $('#mobileBodiesBtn b').textContent = bodyById.size;
   fitBars();
   bindUI();
   routeFromHash();
-  setTimeout(() => $('#loader').classList.add('gone'), 300);
+  await new Promise(requestAnimationFrame);
+  scene.start();
+  performance.mark('atlas-first-frame');
+  clearTimeout(window.atlasSlow);
+  $('#retry').hidden = true;
+  $('#loader').inert = true;
+  $('#loader').classList.add('gone');
+  startTextures();
+  requestAnimationFrame(() => {
+    if (!$('#probeList').childElementCount) renderList();
+    scene.addBackdrop();
+  });
 }
 
 function buildFilters() {
@@ -306,7 +323,7 @@ const KIND_ZH = { none: '无大气', exosphere: '外逸层（近乎真空）', t
 const CLASS_ZH = { 'Apollo': '阿波罗型近地小行星', 'Aten': '阿登型近地小行星', 'Main-belt Asteroid': '主带小行星', 'TransNeptunian Object': '海王星外天体', 'Jupiter Trojan': '木星特洛伊小行星' };
 
 function orb(b, size = '') {
-  const tex = b.swatch ? `background-image:url(./textures/${esc(b.swatch)}.webp);` : '';
+  const tex = b.swatch ? `background-image:url(${esc(textureUrl(b.swatch))});` : '';
   const tint = b.tint ? `--tint:${esc(b.tint)};` : '';
   return `<span class="orb ${size} ${b.type === 'region' ? 'region' : ''} ${b.swatch ? 'tex' : ''} ${b.swatch && b.tint ? 'tinted' : ''} t-${b.type}" style="${tex}${tint}" aria-hidden="true"></span>`;
 }
@@ -633,7 +650,7 @@ function bindUI() {
   $('#resetView').addEventListener('click', () => { toggleMore(false); $('#bodyPill').hidden = true; scene.resetView(); });
   document.querySelectorAll('[data-list]').forEach((btn) => btn.addEventListener('click', () => {
     toggleMore(false);
-    if (state.tab !== btn.dataset.list) {
+    if (state.tab !== btn.dataset.list || !$('#probeList').childElementCount) {
       state.tab = btn.dataset.list;
       renderList();
     }
@@ -680,7 +697,13 @@ function bindUI() {
 function routeFromHash() {
   const h = new URLSearchParams(location.hash.slice(1));
   const id = h.get('probe'), bid = h.get('body');
-  if (id && byId.has(id)) { setView(scene.view, true); select(id, true); return; }
+  if (id && byId.has(id)) {
+    // Only probe deep links need a row for select() to scroll into view at startup.
+    renderList();
+    setView(scene.view, true);
+    select(id, true);
+    return;
+  }
   if (bid && bodyById.has(bid)) { setView(scene.view, true); select('body:' + bid, true); return; }
   const view = h.get('view') === 'earth' ? 'earth' : 'solar';
   scene.setView(view, false);
@@ -688,4 +711,10 @@ function routeFromHash() {
   history.replaceState(history.state, '', `#view=${view}`);
 }
 
-boot().catch((e) => { console.error(e); $('#loader').innerHTML = `<div style="color:#ff8080">数据加载失败：${esc(e.message)}<br>请先运行 npm run sync</div>`; });
+boot().catch(e => {
+  console.error(e);
+  clearTimeout(window.atlasSlow);
+  $('#loader .ring').hidden = true;
+  $('#loadStatus').textContent = data ? '星图绘制失败，请检查浏览器的图形加速设置' : '星历加载失败，请检查网络';
+  $('#retry').hidden = false;
+});

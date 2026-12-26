@@ -1,7 +1,5 @@
 // Locally bundled Solar System Scope maps (CC BY 4.0), shipped as WebP. See the map guide.
-// Every map is requested up front, before anything else on the page (list thumbnails wait
-// for `texturesReady`). Until a map arrives the shaders draw a flat base colour, then the
-// map fades in. A planet is never drawn black.
+// The first frame uses the shaders' procedural surfaces. Load each map once afterwards.
 import * as THREE from 'three';
 
 const TEXTURES = ['sun', 'earth_daymap', 'earth_clouds', 'mercury', 'venus_atmosphere', 'mars', 'jupiter',
@@ -15,28 +13,29 @@ let markReady;
 /** Resolves once every map has loaded or failed (never rejects). */
 export const texturesReady = new Promise((r) => { markReady = r; });
 
-const maps = new Map();     // name -> { tex, fade:{value} }
+const maps = new Map(TEXTURES.map(name => [name, { surface: { value: null }, fade: { value: 0 } }]));
 const fading = new Set();
-const loader = new THREE.TextureLoader();
 // Phones get half-size maps (public/textures/sm/, built by scripts/webp.mjs): about a third of the bytes.
 const SMALL = matchMedia('(max-width: 820px)').matches || navigator.connection?.saveData === true;
-function texture(name) {
-  if (!maps.has(name)) {
-    const entry = { fade: { value: 0 }, tex: null };
-    const done = () => { progress.loaded++; emit(); if (progress.loaded === progress.total) markReady(); };
-    entry.tex = loader.load(`./textures/${SMALL ? 'sm/' : ''}${name}.webp`, () => { entry.start = performance.now(); fading.add(entry); done(); },
-      undefined, () => { progress.failed++; done(); });
-    maps.set(name, entry);
+export const textureUrl = (name, small = false) => __ATLAS_TEXTURES__[(small ? 'sm/' : '') + name + '.webp'];
+export function startTextures() {
+  const loader = new THREE.TextureLoader();
+  const done = () => { progress.loaded++; emit(); if (progress.loaded === progress.total) markReady(); };
+  for (const [name, entry] of maps) {
+    loader.load(textureUrl(name, SMALL), tex => {
+      entry.surface.value = tex;
+      entry.start = performance.now();
+      fading.add(entry);
+      done();
+    }, undefined, () => { progress.failed++; done(); });
   }
-  return maps.get(name);
 }
-TEXTURES.forEach(texture);
 
 /** Advance texture fade-ins; call once per frame. `instant` skips the fade (reduced motion). */
 export function tickTextureFades(instant = false) {
   const now = performance.now();
   for (const e of fading) {
-    e.fade.value = instant ? 1 : Math.min(1, (now - e.start) / 900);
+    e.fade.value = instant ? 1 : Math.min(1, (now - e.start) / 220);
     if (e.fade.value >= 1) fading.delete(e);
   }
 }
@@ -65,15 +64,15 @@ export function globe(name, radius, sunDir, tint) {
   const map = { venus:'venus_atmosphere', earth:'earth_daymap', pluto:'moon' }[name] || name;
   const material = new THREE.ShaderMaterial({
     uniforms: {
-      surface: { value:texture(map).tex },
-      surfaceFade: texture(map).fade,
-      clouds: { value:name === 'earth' ? texture('earth_clouds').tex : null },
-      cloudFade: name === 'earth' ? texture('earth_clouds').fade : { value:0 },
+      surface: maps.get(map).surface,
+      surfaceFade: maps.get(map).fade,
+      clouds: name === 'earth' ? maps.get('earth_clouds').surface : { value:null },
+      cloudFade: name === 'earth' ? maps.get('earth_clouds').fade : { value:0 },
       base: { value:base(name) },
       lightDir: { value:sunDir },
       rim: { value:new THREE.Color(tint).convertLinearToSRGB() },
     },
-    defines: { [name.toUpperCase()]:1 },
+    defines: name === 'sun' || name === 'earth' ? { [name.toUpperCase()]:1 } : {},
     vertexShader,
     fragmentShader:`
       varying vec2 texUV;
@@ -119,7 +118,7 @@ export function globe(name, radius, sunDir, tint) {
 
 export function skyDome() {
   const material = new THREE.ShaderMaterial({
-    uniforms: { galaxy:{ value:texture('stars_milky_way').tex }, galaxyFade:texture('stars_milky_way').fade },
+    uniforms: { galaxy:maps.get('stars_milky_way').surface, galaxyFade:maps.get('stars_milky_way').fade },
     side:THREE.BackSide, depthWrite:false, vertexShader,
     fragmentShader:`
       varying vec2 texUV;

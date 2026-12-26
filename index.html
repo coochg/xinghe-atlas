@@ -4,6 +4,19 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#070e1a" />
+  <script data-pack="">
+    // Start once, alongside the module. A static host may already decode gzip.
+    const pack = document.currentScript.dataset.pack;
+    if (pack && 'DecompressionStream' in window) {
+      window.atlasPack = fetch(pack, { cache: 'force-cache', priority: 'high' })
+        .then(async response => {
+          if (!response.ok) return null;
+          const bytes = new Uint8Array(await response.arrayBuffer());
+          const stream = new Blob([bytes]).stream();
+          return new Response(bytes[0] === 0x1f ? stream.pipeThrough(new DecompressionStream('gzip')) : stream).json();
+        }).catch(() => null);
+    }
+  </script>
   <title>星河 · 深空图谱 | Xinghe Deep Space Atlas</title>
   <meta name="description" content="当前在役的深空与月球探测器三维图谱（准实时，基于 JPL Horizons 星历）" />
   <link rel="icon" href="/atlas.svg" />
@@ -97,7 +110,18 @@
   <div class="tex-progress glass" id="texProgress" role="status" aria-live="polite"><span class="bar"><i></i></span><span class="txt">载入星图贴图…</span></div>
   <button class="body-pill glass" id="bodyPill" hidden></button>
   <div class="tooltip" id="tooltip"></div>
-  <div class="loader" id="loader"><div class="ring"></div><div>正在载入星历…</div></div>
+  <div class="loader" id="loader" role="status">
+    <div class="ring"></div><div id="loadStatus">正在载入星历…</div>
+    <button id="retry" hidden>重新加载</button>
+  </div>
+  <script>
+    // Also offer recovery if the main script itself cannot load.
+    document.getElementById('retry').onclick = () => location.reload();
+    window.atlasSlow = setTimeout(() => {
+      document.getElementById('loadStatus').textContent = '加载较慢，请稍候或检查网络';
+      document.getElementById('retry').hidden = false;
+    }, 8000);
+  </script>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>

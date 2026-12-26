@@ -140,9 +140,6 @@ export class SpaceScene {
     this.controls.addEventListener('end', () => { this.dragging = false; this.noteInteraction(); });
     this.insets = { left: 0, right: 0 }; this.shift = 0; this.frame = 0;
 
-    this.sky = skyDome();
-    this.stars = stars();
-    this.scene.add(this.sky,this.stars);
     this.solar = new THREE.Group();
     this.earthSys = new THREE.Group();
     this.scene.add(this.solar, this.earthSys);
@@ -156,8 +153,23 @@ export class SpaceScene {
 
     this.bindEvents();
     this.setView('solar', false);
-    this.animate = this.animate.bind(this);
-    r.setAnimationLoop(this.animate);
+  }
+
+  start() {
+    // Finish the routed, interactive view before releasing the loading screen.
+    this.animate();
+    if (!this.renderer.info.render.calls || this.renderer.getContext().isContextLost()) {
+      throw new Error('星图绘制失败');
+    }
+    this.renderer.setAnimationLoop(this.animate.bind(this));
+  }
+
+  addBackdrop() {
+    this.sky = skyDome();
+    this.stars = stars();
+    this.scene.add(this.sky, this.stars);
+    this.belt = belt(AU_SCALE);
+    this.solar.add(this.belt);
   }
 
   // ---------- builders ----------
@@ -194,7 +206,6 @@ export class SpaceScene {
 
   buildSolar() {
     const d = this.data, G = this.solar;
-    this.belt = belt(AU_SCALE); G.add(this.belt);
     // Sun
     const sun = this.sun = globe('sun', 4.45, new THREE.Vector3(), 0xffaa55);
     G.add(sun);
@@ -638,10 +649,12 @@ export class SpaceScene {
     this.controls.update(dt);
     tickTextureFades(this.reduceMotion);
     const still = this.reduceMotion, tm = still ? 0 : t;
-    this.stars.userData.time.value = tm;
-    this.belt.material.opacity = .32 * THREE.MathUtils.smoothstep(this.controls.getDistance(), 40, 100);
-    this.sky.position.copy(this.camera.position);
-    this.stars.position.copy(this.camera.position);
+    if (this.stars) {
+      this.stars.userData.time.value = tm;
+      this.belt.material.opacity = .32 * THREE.MathUtils.smoothstep(this.controls.getDistance(), 40, 100);
+      this.sky.position.copy(this.camera.position);
+      this.stars.position.copy(this.camera.position);
+    }
     // Gentle corona "breathing": two slow incommensurate waves so it never looks like a metronome.
     const breath = Math.sin(tm * 0.7) * 0.7 + Math.sin(tm * 1.9 + 1) * 0.3;
     this.sunGlow.scale.setScalar(84 + breath * 3.2);
