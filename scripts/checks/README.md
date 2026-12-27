@@ -1,4 +1,4 @@
-# v1.5 复测说明
+# v1.6 复测说明
 
 ## 离线校验
 
@@ -9,6 +9,8 @@ npm run build
 node scripts/checks/data.mjs
 node scripts/checks/l2.mjs
 node scripts/checks/images.mjs
+node scripts/checks/search.mjs
+node scripts/checks/precision.mjs
 ```
 
 [图片检查](images.mjs)按任务标识验证清单、原图、裁切范围、署名和两档 WebP。详见[配图核验](../../docs/探测器配图核验.md)和[版本核验](../../docs/v1.5验收.md)。
@@ -35,11 +37,21 @@ export PREVIEW=http://127.0.0.1:4174/
 
 ```sh
 node scripts/checks/entry.mjs
+node scripts/checks/gestures.mjs
+node scripts/checks/first-view.mjs
 node scripts/checks/ui.mjs
 node scripts/checks/photos.mjs
 ```
 
 ### 可选的双版本对照
+
+如果 4173 已运行 v1.5，4174 已运行 v1.6，可直接运行下列手机对照。脚本分别记录星图可操作、太阳与木星和银河三张贴图传输完成、全部贴图载入三个时间点，输出毫秒中位数。
+
+```sh
+BASE_URL=http://127.0.0.1:4173/ ROUNDS=5 node scripts/checks/speed.mjs --phone
+```
+
+下列旧版故障对照仍使用 v1.4。
 
 用 `git archive` 导出 v1.4 到仓库外，单独构建。以下示例只关闭它启动的对照进程。
 

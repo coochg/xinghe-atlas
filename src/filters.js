@@ -70,6 +70,10 @@ addEventListener('resize', position);
 window.visualViewport?.addEventListener('resize', position);
 window.visualViewport?.addEventListener('scroll', position);
 const menus = new Map();
+// 批量还原组合框，由调用方在重置查询和筛选状态后统一重绘一次。
+export function resetFilters() {
+  for (const menu of menus.values()) menu.update(0, true);
+}
 addEventListener('popstate', e => {
   const menu = menus.get(e.state?.filter);
   if (menu && !menu.button.closest('[inert]') && menu.button.offsetWidth) {

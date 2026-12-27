@@ -64,12 +64,18 @@ try {
       assert.equal(await thumb.evaluate(img=>img.naturalWidth),160);
       assert.equal(await row.locator('.thumb').innerText(),'');
       assert.ok(!requests.some(r=>r.url===version(data.md)));
-      if(mobile)await row.tap();else await row.press('Enter');
+      if(mobile){
+        await row.tap();
+        await page.waitForSelector('#detail.peek #probeSummary');
+        await page.tap('#toggleDetail');
+      }else await row.press('Enter');
       await page.waitForFunction(()=>document.querySelector('#detail.open .hero img')?.naturalWidth>0);
       await page.waitForTimeout(435);
       assert.ok(page.url().endsWith('#probe='+id));
       assert.equal(await row.getAttribute('aria-pressed'),'true');
       assert.equal(await page.locator('.d-sec h3 small').last().textContent(),'日期为北京时间');
+      assert.equal(await page.locator('.launch .u').textContent(),'北京时间');
+      assert.equal(await page.locator('.launch .v').textContent(),await page.locator('.timeline time').first().textContent());
       const dims=await page.evaluate(()=>{
         const q=s=>document.querySelector('#detailBody '+s);
         const rect=s=>q(s).getBoundingClientRect();

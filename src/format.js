@@ -33,10 +33,18 @@ export function fmtDistSub(km) {
   return `${(km / 1e8).toFixed(2)} 亿公里`;
 }
 export function fmtLight(s) {
-  if (s == null) return '—';
-  if (s < 60) return `${s.toFixed(2)} 秒`;
-  if (s < 3600) return `${Math.floor(s / 60)} 分 ${Math.round(s % 60)} 秒`;
-  return `${Math.floor(s / 3600)} 小时 ${Math.round((s % 3600) / 60)} 分`;
+  if (!Number.isFinite(s) || s < 0) return '—';
+  // 星历包的分辨率是 0.1 秒。先按展示单位取整，再拆分时、分、秒。
+  const tenths = Math.round(s * 10);
+  if (tenths < 600) return `${tenths / 10} 秒`;
+  const seconds = Math.round(s);
+  if (seconds < 3600) {
+    const min = Math.floor(seconds / 60), sec = seconds % 60;
+    return sec ? `${min} 分 ${sec} 秒` : `${min} 分钟`;
+  }
+  const minutes = Math.round(s / 60);
+  const hours = Math.floor(minutes / 60), min = minutes % 60;
+  return min ? `${hours} 小时 ${min} 分` : `${hours} 小时`;
 }
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Launch mass: below 1 t in kg ("685 kg"), from 1 t up in tonnes, 2 decimals trimmed ("3.63 吨", "6.5 吨").

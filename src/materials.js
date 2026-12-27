@@ -17,15 +17,38 @@ const maps = new Map(TEXTURES.map(name => [name, { surface: { value: null }, fad
 const fading = new Set();
 // Phones get half-size maps (public/textures/sm/, built by scripts/webp.mjs): about a third of the bytes.
 const SMALL = matchMedia('(max-width: 820px)').matches || navigator.connection?.saveData === true;
-export const textureUrl = (name, small = false) => __ATLAS_TEXTURES__[(small ? 'sm/' : '') + name + '.webp'];
+export const textureUrl = (name, small = SMALL) => __ATLAS_TEXTURES__[(small ? 'sm/' : '') + name + '.webp'];
+const surfaceMap = name => ({ venus:'venus_atmosphere', earth:'earth_daymap', pluto:'moon' }[name] || name);
+
+// The first projection is available after scene.start(). Rank only once, not on every frame.
+function textureOrder(scene) {
+  const objects = scene.view === 'earth' ? { earth:scene.emEarth, moon:scene.emMoon }
+    : { sun:scene.sun, ...scene.planetMeshes };
+  const visible = [];
+  for (const [name, mesh] of Object.entries(objects)) {
+    const v = mesh.getWorldPosition(new THREE.Vector3());
+    const size = mesh.userData.radius / Math.max(.01, v.distanceTo(scene.camera.position));
+    v.project(scene.camera);
+    if (Math.abs(v.x) <= 1 && Math.abs(v.y) <= 1 && Math.abs(v.z) <= 1)
+      visible.push({ key:surfaceMap(name), size });
+  }
+  const order = visible.sort((a,b) => b.size-a.size).map(v => v.key);
+  order.splice(2, 0, 'stars_milky_way');
+  if (order.includes('earth_daymap')) order.push('earth_clouds');
+  return order;
+}
 // 与原来的 TextureLoader 一样使用 Image，显式取消超时的请求，并且只补失败项。
-export function startTextures() {
-  for (const [name, entry] of maps) {
+export function startTextures(scene) {
+  const visible = textureOrder(scene);
+  for (const name of new Set([...visible, ...TEXTURES])) {
+    const entry = maps.get(name);
     if (entry.surface.value || entry.pending) continue;
     if (entry.failed) { progress.failed--; progress.loaded--; }
     entry.pending = true;
     entry.failed = false;
     const image = new Image();
+    // Also order src assignment for browsers that don't implement fetchPriority.
+    image.fetchPriority = !visible.includes(name) ? 'low' : visible.indexOf(name) < 3 ? 'high' : 'auto';
     const finish = error => {
       clearTimeout(timer);
       image.onload = image.onerror = null;
@@ -49,7 +72,7 @@ export function startTextures() {
     const timer = setTimeout(() => finish('请求超时'), 60000);
     image.onload = () => finish();
     image.onerror = () => finish('请求或解码失败');
-    image.src = textureUrl(name, SMALL);
+    image.src = textureUrl(name);
   }
   emit();
 }
@@ -84,7 +107,7 @@ const vertexShader = `
   }`;
 
 export function globe(name, radius, sunDir, tint) {
-  const map = { venus:'venus_atmosphere', earth:'earth_daymap', pluto:'moon' }[name] || name;
+  const map = surfaceMap(name);
   const material = new THREE.ShaderMaterial({
     uniforms: {
       surface: maps.get(map).surface,

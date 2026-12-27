@@ -1,7 +1,9 @@
-import { createFilter } from './filters.js';
+import { createFilter, resetFilters } from './filters.js';
+import { searchAtlas } from './search.js';
 import { SpaceScene } from './scene.js';
 import { onTextureProgress, startTextures, textureUrl } from './materials.js';
-import { AGENCIES, STATUS, agencyColor, fmtDist, fmtDistSub, fmtLight, fmtMass, esc } from './format.js';
+import { AGENCIES, STATUS, agencyColor, fmtDistSub, fmtMass, esc } from './format.js';
+import { earthDistance, missionDistance, missionLight, positionSource, referenceFor } from './precision.js';
 
 const GROUP_ORDER = ['太阳', '水星', '金星', '日地L1', '日地L2', '月球', '火星', '木星系', '小天体', '外太阳系'];
 const $ = (s) => document.querySelector(s);
@@ -51,9 +53,9 @@ onTextureProgress(({ loaded, total, failed }) => {
   el.classList.toggle('partial', partial);
   $('#retryTextures').hidden = !partial;
 });
-$('#retryTextures').onclick = startTextures;
+$('#retryTextures').onclick = () => startTextures(scene);
 addEventListener('online', () => {
-  if (!$('#retryTextures').hidden) startTextures();
+  if (!$('#retryTextures').hidden) startTextures(scene);
   if (detailsState === 'failed') loadDetails();
 });
 
@@ -86,6 +88,7 @@ function placeControls() {
     $('.zoom').append($('.zoom-buttons'), $('#resetView'));
   }
   toggleMore(false);
+  if (state.selected) setDetailMode(history.state?.peek);
   syncPanels();
   if (data && !isMobile() && !$('#probeList').childElementCount) renderList();
   observeThumbnails();
@@ -102,7 +105,7 @@ function fitBars() {
       if (bar.scrollWidth <= bar.clientWidth) break;
     }
   }
-  if (scene) scene.labelsDue = 0;
+  updateInsets();
 }
 placeControls();
 if (phone.addEventListener) phone.addEventListener('change', placeControls);
@@ -168,8 +171,8 @@ async function boot() {
   bodyById = new Map((data.bodyInfo?.bodies ?? []).map((b) => [b.id, b]));
 
   const nEst = data.missions.filter((m) => m.position.method !== 'horizons').length;
-  $('#stamp').innerHTML = `数据截至 <b>${esc(data.asOf)}</b> <span>UTC</span>`;
-  $('#coverage').textContent = `共 ${data.missions.length} 个任务，其中 ${data.missions.length - nEst} 个采用 JPL 星历，${nEst} 个采用估算位置。`;
+  $('#stamp').innerHTML = `星历日期 <b>${esc(data.asOf)}</b> <span>UTC</span>`;
+  $('#coverage').textContent = `共 ${data.missions.length} 个任务，其中 ${data.missions.length - nEst} 个采用 JPL 星历，${nEst} 个采用估算或示意位置。星历日期为 ${data.asOf} UTC，任务状态人工核对日期为 ${data.rosterReviewedAt}。`;
   $('#stamp').title = `位置同步时间 ${data.positionsFetchedAt}\n任务状态人工核对：${data.rosterReviewedAt}\n来源：${data.source}`;
 
   phase = 'graphics';
@@ -198,7 +201,7 @@ async function boot() {
   performance.mark('atlas-first-frame');
   loader.finish();
   loadDetails();
-  startTextures();
+  startTextures(scene);
   requestAnimationFrame(() => {
     if (!isMobile() && !$('#probeList').childElementCount) renderList();
     scene.addBackdrop();
@@ -222,30 +225,14 @@ function filterMenu(sel, items, key) {
 
 const isChinese = m => m.agency.some(a => a === 'CNSA' || a === 'CAS');
 
-function matches(m) {
-  if (state.group && m.group !== state.group) return false;
-  if (state.agency && !m.agency.includes(state.agency)) return false;
-  if (state.status === 'estimated' && m.position.method === 'horizons') return false;
-  if (state.status && state.status !== 'estimated' && m.status !== state.status) return false;
-  if (state.q) {
-    const hay = [m.id, m.name_zh, m.name_en, m.agency.join(' '), m.agency.map(a => AGENCIES[a]?.zh).join(' '), m.target_zh, m.group, m.phase_zh].join(' ').toLowerCase();
-    if (!hay.includes(state.q.toLowerCase())) return false;
-  }
-  return true;
-}
-
 function statusBadges(m) {
   const s = STATUS[m.status] ?? STATUS.uncertain;
   let h = `<span class="badge ${s.cls}">${s.zh}</span>`;
-  if (m.position.method !== 'horizons') h += ` <span class="badge b-est">估算位置</span>`;
+  if (m.position.method !== 'horizons') {
+    const ref = referenceFor(m);
+    h += ` <span class="badge b-est">${ref?.point ? '参考点' : ref ? '位置示意' : '估算位置'}</span>`;
+  }
   return h;
-}
-
-// 搜索跨两个标签页，优先展示当前标签的结果。
-function matchingBodies() {
-  if (!state.q) return [];
-  const q = state.q.toLowerCase();
-  return [...bodyById.values()].filter((b) => [b.id, b.name_zh, b.name_en, b.type_zh].join(' ').toLowerCase().includes(q));
 }
 
 function bodyRow(b) {
@@ -253,14 +240,16 @@ function bodyRow(b) {
   return `<li data-id="${id}" aria-pressed="${id === state.selected}" class="body-row ${id === state.selected ? 'sel' : ''}" role="button" tabindex="0" title="${esc(b.name_en)} · ${esc(b.type_zh)}">
         <span class="thumb">${orb(b, 'mini')}</span>
         <span class="nm">${esc(b.name_zh)}</span>
-        <span class="dist">${n ? `${n} 个探测器` : ''}</span>
+        <span class="dist">${n ? `关联 ${n} 项任务` : ''}</span>
         <span class="meta">${esc(b.summary_zh ?? b.type_zh)}</span>
       </li>`;
 }
 
-// 两个没有近期星历的日地 L2 任务共用参考点，保留原始计算值用于排序。
-const isL2Reference = m => m.target_body === 'sel2' && m.position.method === 'estimated';
-const earthDistance = m => (isL2Reference(m) ? '约 ' : '') + fmtDist(m.position.dist_earth_km);
+function distanceLabel(m) {
+  const ref = referenceFor(m);
+  if (ref) return ref.point ? `${ref.name} 参考点距地球` : '位置示意';
+  return '距地球';
+}
 
 function probeRow(m) {
   const img = images[m.id];
@@ -274,7 +263,7 @@ function probeRow(m) {
       <span class="meta">${esc(m.agency.join(' / '))} · ${esc(m.agency.includes('CAS') ? m.target_zh : m.group)}</span>
       <span class="badges">${statusBadges(m)}</span>
     </span>
-    <span class="dist" title="${isL2Reference(m) ? '日地 L2 参考点距地球' : '距地球'}">${earthDistance(m)}</span>
+    <span class="dist" title="${distanceLabel(m)}">${earthDistance(m)}</span>
     <svg class="row-next" aria-hidden="true"><use href="#down"/></svg>
   </li>`;
 }
@@ -287,31 +276,38 @@ function probeGroups(list) {
     : '').join('');
 }
 
+// 保留两个标签页的搜索条件。总量始终留在星图底栏，筛选计数只显示在列表内。
 function renderList() {
-  const list = data.missions.filter(matches);
+  const { direct, related, bodies } = searchAtlas(data.missions, [...bodyById.values()], state);
   const bodiesTab = state.tab === 'bodies';
   $('#listPanel').classList.toggle('tab-bodies', bodiesTab);
   document.querySelectorAll('.list-tabs button').forEach((b) => { const on = b.dataset.tab === state.tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   $('#listTitle').textContent = bodiesTab ? '天体资料' : '探测器列表';
   $('.sheet-title use').setAttribute('href', bodiesTab ? '#path' : '#sat');
-  const bodies = matchingBodies();
-  $('#mobileListBtn b').textContent = list.length;
-  $('#mobileBodiesBtn b').textContent = state.q ? bodies.length : bodyById.size;
+  const filtered = !!(state.q || state.group || state.agency || state.status);
+  $('#mobileListBtn').classList.toggle('filtered', filtered);
+  $('#mobileBodiesBtn').classList.toggle('filtered', !!state.q);
+  $('#clearFilters').hidden = !filtered;
+  $('#search').placeholder = filtered ? '搜索任务或天体' : '搜索任务、机构或天体';
   syncListButtons();
+  const n = bodiesTab ? bodies.length : direct.length + related.length;
+  const total = bodiesTab ? bodyById.size : data.missions.length;
+  $('#count').textContent = n === total ? n : `${n} / ${total}`;
+  const matches = () => probeGroups(direct) + (related.length
+    ? `<li class="group-h related">相关任务 <span>${related.length}</span></li>` +
+      related.sort((a, b) => a.position.dist_earth_km - b.position.dist_earth_km).map(probeRow).join('')
+    : '');
   let html = '';
   if (bodiesTab) {
-    const results = state.q ? bodies : [...bodyById.values()];
     for (const [g, test] of BODY_GROUPS) {
-      const items = results.filter((b) => test(b.type));
+      const items = bodies.filter((b) => test(b.type));
       if (!items.length) continue;
       html += `<li class="group-h">${g} <span>${items.length}</span></li>` + items.map(bodyRow).join('');
     }
-    if (state.q) html += probeGroups(list);
-    $('#count').textContent = results.length === bodyById.size ? results.length : `${results.length} / ${bodyById.size}`;
+    if (state.q) html += matches();
   } else {
-    html = probeGroups(list);
-    if (bodies.length) html += `<li class="group-h">天体资料 <span>${bodies.length}</span></li>` + bodies.map(bodyRow).join('');
-    $('#count').textContent = list.length === data.missions.length ? list.length : `${list.length} / ${data.missions.length}`;
+    html = matches();
+    if (state.q && bodies.length) html += `<li class="group-h">天体资料 <span>${bodies.length}</span></li>` + bodies.map(bodyRow).join('');
   }
   $('#probeList').innerHTML = html || '<li class="empty">没有匹配的探测器或天体</li>';
   $('#probeList').scrollTop = 0;
@@ -341,13 +337,18 @@ function massStat(m) {
 function renderDetail(m) {
   const p = m.position, img = images[m.id];
   const hero = img
-    ? `<img class="${img.model ? 'model' : ''}" src="./${esc(img.md)}" decoding="async" alt="${esc(img.caption || m.name_zh)}"/>`
+    ? `<span class="photo-preview" aria-hidden="true" style="background-image:url('./${esc(img.thumb)}')"></span>
+       <img class="${img.model ? 'model' : ''}" src="./${esc(img.md)}" loading="${$('#detail').classList.contains('peek') ? 'lazy' : 'eager'}" decoding="async" fetchpriority="high" alt="${esc(img.caption || m.name_zh)}"/>`
     : placeholderSVG(m);
   const today = data.asOf;
   const tl = (m.timeline ?? []).map((e) => `<li class="${e.date > today ? 'future' : ''}"><time>${esc(e.date)}${e.date > today ? ' · 计划' : ''}</time>${esc(e.zh)}</li>`).join('');
   const est = p.method !== 'horizons';
-  const reference = isL2Reference(m);
-  const posSrc = reference ? '日地 L2 参考点（估算）' : est ? '估算（无公开星历）' : `JPL Horizons ${esc(p.horizons_id)}`;
+  const reference = referenceFor(m);
+  const posSrc = esc(positionSource(m));
+  const light = missionLight(m);
+  // 与本条时间线使用同一时区。原始 launch_date 还供轨迹同步脚本使用。
+  const first = m.timeline?.[0];
+  const localLaunch = isChinese(m) && first?.zh.includes('发射') && first.date;
   const statusNote = m.status_note_zh ? `<div class="note" style="margin-top:10px">状态说明：${esc(m.status_note_zh)}</div>` : '';
   $('#detailBody').innerHTML = `
     <div class="hero${img?.caption ? ' mission-photo' : ''}" data-photo="${esc(m.id)}"><div class="d-grip" aria-hidden="true"><span></span></div>${hero}</div>
@@ -362,22 +363,22 @@ function renderDetail(m) {
       <div class="badges">${statusBadges(m)} ${m.agency.map((a) => `<span class="badge agency">${esc(AGENCIES[a]?.zh ?? a)}</span>`).join(' ')}</div>
     </div>
     <div class="d-sec">
-      ${reference ? `<h3>日地 L2 位置示意</h3>
+      ${reference ? `<h3>${reference.name} · 位置示意</h3>
         <div class="note est">${esc(p.note_zh)}</div>${statusNote}` : `
-      <h3>位置与距离 <small>${esc(data.asOf)} UTC</small></h3>
+      <h3>${est ? '距离估算' : '位置与距离'} <small>${esc(data.asOf)} UTC</small></h3>
       <div class="big-stats">
-        <div class="stat"><div class="k">距地球</div><div class="v">${fmtDist(p.dist_earth_km)}</div><div class="u">${fmtDistSub(p.dist_earth_km)}</div></div>
-        <div class="stat"><div class="k">距太阳</div><div class="v">${fmtDist(p.dist_sun_km)}</div><div class="u">${fmtDistSub(p.dist_sun_km)}</div></div>
-        <div class="stat"><div class="k">单程光行时</div><div class="v">${fmtLight(p.light_time_s)}</div><div class="u">信号到达地球</div></div>
+        <div class="stat"><div class="k">距地球</div><div class="v">${earthDistance(m)}</div>${est ? '' : `<div class="u">${fmtDistSub(p.dist_earth_km)}</div>`}</div>
+        <div class="stat"><div class="k">距太阳</div><div class="v">${missionDistance(m, p.dist_sun_km)}</div>${est ? '' : `<div class="u">${fmtDistSub(p.dist_sun_km)}</div>`}</div>
+        ${light ? `<div class="stat"><div class="k">单程光行时</div><div class="v">${light}</div>${est ? '' : '<div class="u">信号到达地球</div>'}</div>` : ''}
       </div>
-      ${p.altitude_km != null && m.system === 'moon' ? `<div class="stat wide" style="margin-bottom:8px"><div class="k">距月面高度${est ? '（估算）' : ''}</div><div class="v mono">${p.altitude_km.toLocaleString('en-US')} km</div></div>` : ''}
-      ${est ? `<div class="note est">⚠ 位置为估算值：${esc(p.note_zh ?? '')}</div>` : `<div class="u" style="font-size:12px;color:var(--dim)">位置来源：${posSrc}<br>星历时刻：${esc(p.epoch ?? '')} TDB</div>`}`}
+      ${p.altitude_km != null && m.system === 'moon' ? `<div class="stat wide" style="margin-bottom:8px"><div class="k">距月面高度${est ? '（估算）' : ''}</div><div class="v mono">${est ? (p.altitude_km === 0 ? '月面' : missionDistance(m, p.altitude_km)) : p.altitude_km.toLocaleString('en-US') + ' km'}</div></div>` : ''}
+      ${est ? `<div class="note est"><b>${posSrc}</b><br>${esc(p.note_zh ?? '')}</div>` : `<div class="u" style="font-size:12px;color:var(--dim)">位置来源：${posSrc}<br>星历时刻：${esc(p.epoch ?? '')} TDB</div>`}`}
     </div>
     <div class="d-sec">
-      <h3>任务概况</h3>
+      <h3>任务概况 <small>状态核对 ${esc(data.rosterReviewedAt)}</small></h3>
       <div class="stats">
         <div class="stat"><div class="k">机构</div><div class="v">${esc(m.agency_full_zh ?? m.agency.join(' / '))}</div></div>
-        <div class="stat"><div class="k">发射日期</div><div class="v mono">${esc(m.launch_date)}</div></div>
+        <div class="stat launch"><div class="k">发射日期</div><div class="v mono">${esc(localLaunch || m.launch_date)}</div><div class="u">${localLaunch ? '北京时间' : 'UTC'}</div></div>
         <div class="stat"><div class="k">发射质量</div>${massStat(m)}</div>
         <div class="stat wide"><div class="k">目标</div><div class="v">${esc(m.target_zh)}</div>${targetLinks(m)}</div>
         <div class="stat wide"><div class="k">位置来源</div><div class="v">${posSrc}</div></div>
@@ -408,7 +409,7 @@ const KIND_ZH = { none: '无大气', exosphere: '外逸层（近乎真空）', t
 const CLASS_ZH = { 'Apollo': '阿波罗型近地小行星', 'Aten': '阿登型近地小行星', 'Main-belt Asteroid': '主带小行星', 'TransNeptunian Object': '海王星外天体', 'Jupiter Trojan': '木星特洛伊小行星' };
 
 function orb(b, size = '') {
-  const tex = b.swatch ? `background-image:url(${esc(textureUrl(b.swatch))});` : '';
+  const tex = b.swatch ? `background-image:url(${esc(size === 'big' ? textureUrl(b.swatch, false) : textureUrl(b.swatch))});` : '';
   const tint = b.tint ? `--tint:${esc(b.tint)};` : '';
   return `<span class="orb ${size} ${b.type === 'region' ? 'region' : ''} ${b.swatch ? 'tex' : ''} ${b.swatch && b.tint ? 'tinted' : ''} t-${b.type}" style="${tex}${tint}" aria-hidden="true"></span>`;
 }
@@ -539,6 +540,8 @@ function targetLinks(m) {
 // After a cluster chip zooms in, offer that body's card in a thumb-friendly pill.
 let pillTimer;
 function showBodyPill(k) {
+  if ($('#detail').classList.contains('peek') && state.selected) closeDetail();
+  $('#reopenProbe').hidden = true;
   const b = bodyById.get(k), el = $('#bodyPill');
   // Second tap on the same chip opens the card directly.
   if (b && !el.hidden && el.dataset.body === k) { select('body:' + k); return; }
@@ -551,34 +554,123 @@ function showBodyPill(k) {
   pillTimer = setTimeout(() => { el.hidden = true; scene.labelsDue = 0; }, 9000);
 }
 
-function select(id, fromHistory = false) {
-  const isBody = typeof id === 'string' && id.startsWith('body:');
-  const b = isBody ? bodyById.get(id.slice(5)) : null;
-  const m = isBody ? null : byId.get(id);
-  if (!m && !b && !fromHistory && history.state?.detail) { history.back(); return; } // popstate closes it
-  if (b || m) $('#bodyPill').hidden = true;
-  const wasOpen = !!state.selected;
-  state.selected = m || b ? id : null;
+function renderSummary(m) {
+  const light = missionLight(m);
+  // The pseudo-element's CSS lives in assets/, so resolve its URL relative to the page.
+  const thumb = images[m.id] && new URL(images[m.id].thumb, document.baseURI).href;
+  $('#probeSummary').innerHTML = `
+    <div class="summary-head">
+      <span class="thumb" aria-hidden="true" style="--photo:${thumb ? `url('${esc(thumb)}')` : 'none'}"><svg><use href="#sat"/></svg></span>
+      <div class="summary-title" role="heading" aria-level="2">${esc(m.name_zh)}</div>
+      <div class="badges">${statusBadges(m)}<span class="badge agency">${esc(m.agency.join(' / '))}</span></div>
+    </div>
+    <div class="summary-phase">${esc(m.phase_zh)}</div>
+    <div class="summary-data">
+      <div>${esc(distanceLabel(m))}<b>${esc(earthDistance(m))}</b></div>
+      ${light ? `<div>单程光行时<b>${esc(light)}</b></div>` : ''}
+    </div>`;
+}
+
+// Expanding changes the current card, while opening a related card adds a Back step.
+function setDetailMode(compact = new URLSearchParams(location.hash.slice(1)).get('peek') === '1') {
+  const panel = $('#detail'), toggle = $('#toggleDetail');
+  const probe = byId.has(state.selected), peek = !!(probe && compact && isMobile());
+  panel.classList.toggle('probe', probe);
+  panel.classList.toggle('peek', peek);
+  toggle.setAttribute('aria-expanded', !peek);
+  toggle.querySelector('span').textContent = peek ? '展开详情' : '收起';
+  $('#backDetail').hidden = !(history.state?.parent || (isMobile() && history.state?.list));
+  syncPanels();
+  updateInsets();
+}
+
+function toggleDetail() {
+  const peek = !$('#detail').classList.contains('peek');
+  const scroll = peek ? $('#detailBody').scrollTop : history.state?.scroll || 0;
+  history.replaceState({ ...history.state, peek, scroll }, '');
+  toggleMore(false);
+  setDetailMode(peek);
+  if (!peek) $('#detailBody').scrollTop = scroll;
+  if ($('#detailBody').contains(document.activeElement)) $('#toggleDetail').focus({ preventScroll: true });
+}
+
+// Close goes straight to the map. A downward dismissal keeps a tappable selection.
+let returningToMap;
+function closeDetail(keep = false, after) {
+  const steps = (history.state?.depth || 0) + Number(!!history.state?.list);
+  hideDetail(keep);
+  const finish = () => {
+    history.replaceState(null, '', `#view=${scene.view}`);
+    after?.();
+  };
+  if (!steps) return finish();
+  returningToMap = finish;
+  history.go(-steps);
+}
+
+function markSelection(id) {
+  state.selected = id;
   document.querySelectorAll('#probeList li[data-id]').forEach((li) => {
     li.classList.toggle('sel', li.dataset.id === id);
     li.setAttribute('aria-pressed', li.dataset.id === id);
   });
-  $('#detail').inert = !(m || b);
+}
+
+function hideDetail(keep = false) {
+  const panel = $('#detail'), pill = $('#reopenProbe');
+  const m = keep && byId.get(state.selected);
+  markSelection(null);
+  panel.inert = true;
+  panel.classList.remove('open');
+  panel.setAttribute('aria-hidden', 'true');
+  pill.hidden = !m;
+  if (m) {
+    pill.dataset.probe = m.id;
+    pill.querySelector('span').textContent = m.name_zh;
+  } else scene.select(null);
+  syncPanels(true);
+  updateInsets();
+}
+
+function select(id, fromHistory = false, cross = false) {
+  const isBody = typeof id === 'string' && id.startsWith('body:');
+  const b = isBody ? bodyById.get(id.slice(5)) : null;
+  const m = isBody ? null : byId.get(id);
+  const wasOpen = !!state.selected;
   if (!m && !b) {
-    $('#detail').classList.remove('open'); $('#detail').setAttribute('aria-hidden', 'true');
-    syncPanels(wasOpen);
-    scene.select(null); updateInsets();
-    if (!fromHistory) {
-      history.replaceState(history.state, '', location.pathname + `#view=${scene.view}`);
-    }
+    if (wasOpen && !fromHistory) closeDetail();
+    else if (wasOpen || scene.selected) hideDetail();
     return;
   }
+  $('#reopenProbe').hidden = true;
+  $('#bodyPill').hidden = true;
+  if (!fromHistory) {
+    const prev = history.state, list = $('#listPanel').classList.contains('open') && isMobile();
+    // A → B → A via a related link is the same trip as A → B → Back.
+    if (cross && prev?.parent === id) return history.back();
+    const replace = wasOpen && !cross;
+    if (list) history.replaceState({ ...prev, row: id, scroll: $('#probeList').scrollTop }, '');
+    if (cross) history.replaceState({ ...prev, scroll: $('#detailBody').scrollTop, more: !!$('#detailBody details[open]') }, '');
+    const entry = {
+      detail: true, peek: !!m && isMobile() && !cross, list: list || !!prev?.list,
+      depth: (prev?.depth || 0) + (replace ? 0 : 1), parent: cross ? state.selected : prev?.parent,
+    };
+    history[replace ? 'replaceState' : 'pushState'](entry, '', b ? `#body=${b.id}` : `#probe=${id}`);
+  }
+  markSelection(id);
+  $('#detail').inert = false;
   scene.setHover(null);
+  if (m) renderSummary(m);
+  setDetailMode(history.state?.peek);
   renderSelected();
+  if (fromHistory) {
+    if (history.state?.more) $('#detailBody details')?.setAttribute('open', '');
+    $('#detailBody').scrollTop = history.state?.scroll || 0;
+  }
   $('#detail').classList.add('open');
   $('#detail').setAttribute('aria-hidden', 'false');
   showSheet(false, true);
-  syncPanels(true);
+  syncPanels($('#loader').classList.contains('gone'));
   toggleMore(false);
   if (b) {
     scene.select(null);
@@ -588,18 +680,18 @@ function select(id, fromHistory = false) {
     }
   } else scene.select(id);
   updateInsets();
-  const hash = b ? `#body=${b.id}` : `#probe=${id}`;
-  if (!fromHistory) {
-    if (wasOpen && history.state?.detail) history.replaceState({ detail: true }, '', hash);
-    else history.pushState({ detail: true }, '', hash);
-  }
-  document.querySelector(`#probeList li[data-id="${id}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  if (!isMobile()) $('#probeList .sel')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 
-// Desktop: keep the 3D scene centred in the area left free by the panels.
+// Measure layout coordinates, unaffected by the panel's slide-in transform.
 function updateInsets() {
   if (!scene) return;
-  if (isMobile()) { scene.setInsets(0, 0); return; }
+  if (isMobile()) {
+    const panel = $('#detail.open.peek');
+    if (panel) scene.setInsets(0, 0, $('.topbar').offsetHeight, innerHeight - panel.offsetTop);
+    else scene.setInsets(0, 0);
+    return;
+  }
   const right = $('#detail').classList.contains('open') ? $('#detail').offsetWidth + 40 : 0;
   scene.setInsets($('#listPanel').offsetWidth + 40, right);
   $('.map-ui').style.setProperty('--right', right + 'px');
@@ -613,16 +705,18 @@ function syncListButtons() {
 // Keep keyboard and screen reader navigation in the active phone panel. A desktop
 // sidebar stays interactive, including after a resize across the phone breakpoint.
 function syncPanels(moveFocus = false) {
-  const list = $('#listPanel'), detail = $('#detail').classList.contains('open');
+  const list = $('#listPanel'), detail = $('#detail.open');
   const sheet = list.classList.contains('open');
-  list.inert = isMobile() && (!sheet || detail);
-  for (const el of document.querySelectorAll('.mbar,.topbar,.map-ui,#labels,#stage,#bodyPill')) {
-    el.inert = isMobile() && (detail || sheet);
+  list.inert = isMobile() && (!sheet || !!detail);
+  const modal = isMobile() && (sheet || !!$('#detail.open:not(.peek)'));
+  for (const el of document.querySelectorAll('.mbar,.topbar,.map-ui,#labels,#stage,.body-pill')) {
+    el.inert = modal;
   }
   syncListButtons();
   if (moveFocus && isMobile()) {
-    const target = detail ? $('#closeDetail') : sheet ? $('#probeList .sel') || $('.list-tabs .on') : $(`[data-list="${state.tab}"]`);
-    target.focus({ preventScroll: true });
+    const target = detail ? $('#detail.peek') ? $('#toggleDetail') : $('#closeDetail')
+      : sheet ? $('#probeList .sel') || $('.list-tabs .on') : $(`[data-list="${state.tab}"]`);
+    target?.focus({ preventScroll: true });
   }
 }
 
@@ -630,6 +724,7 @@ function syncPanels(moveFocus = false) {
 function showSheet(open, fromHistory = false) {
   const p = $('#listPanel');
   if (p.classList.contains('open') === open) return;
+  if (open && state.selected && !fromHistory) return closeDetail(false, () => showSheet(true));
   if (!open && !fromHistory && history.state?.sheet) { history.back(); return; } // popstate closes it
   p.classList.toggle('open', open);
   $('#scrim').classList.toggle('show', open);
@@ -674,6 +769,45 @@ function dragToClose(panel, isHandle, onClose) {
   panel.addEventListener('touchend', end); panel.addEventListener('touchcancel', end);
 }
 
+// Leave upward swipes on a photo to the native scroller. Only a fresh pull
+// starting at the top of a card can move the sheet itself.
+function bindDetailGestures() {
+  const panel = $('#detail'), body = $('#detailBody');
+  let start, dy;
+  function reset() {
+    start = null;
+    dy = 0;
+    panel.style.transition = panel.style.transform = '';
+  }
+  panel.addEventListener('touchstart', e => {
+    reset();
+    if (!isMobile() || e.touches.length !== 1 || e.target.closest('.close')) return;
+    if (body.contains(e.target) && body.scrollTop > 0) return;
+    start = e.touches[0];
+  }, { passive: true });
+  panel.addEventListener('touchmove', e => {
+    if (!start) return;
+    const dx = e.touches[0].clientX - start.clientX, y = e.touches[0].clientY - start.clientY;
+    if (!dy && Math.max(Math.abs(dx), Math.abs(y)) < 5) return;
+    if (!dy && (Math.abs(dx) > Math.abs(y) || (y < 0 && !panel.classList.contains('peek')))) return reset();
+    if (!e.cancelable) return reset();
+    e.preventDefault();
+    dy = panel.classList.contains('peek') ? y : Math.max(0, y);
+    panel.style.transition = 'none';
+    panel.style.transform = `translateY(${dy}px)`;
+  }, { passive: false });
+  panel.addEventListener('touchcancel', reset);
+  panel.addEventListener('touchend', () => {
+    if (!start) return;
+    const pull = dy;
+    reset();
+    if (Math.abs(pull) < 56) return;
+    if (!panel.classList.contains('probe')) closeDetail();
+    else if (pull > 0 && panel.classList.contains('peek')) closeDetail(true);
+    else toggleDetail();
+  });
+}
+
 function setView(v, fromSelect = false) {
   toggleMore(false);
   $('#bodyPill').hidden = true;
@@ -700,7 +834,7 @@ function showTooltip(id, px) {
   }
   const m = id && byId.get(id);
   if (!m || !px || isMobile()) { tt.style.opacity = 0; return; }
-  tt.innerHTML = `<b>${esc(m.name_zh)}</b> <span style="color:var(--dim)">${esc(m.name_en)}</span><div class="t2">${esc(m.agency.join(' / '))} · ${esc(m.target_zh)} · ${isL2Reference(m) ? '参考点' : ''}距地球 ${earthDistance(m)}${m.launch_mass_kg != null ? ` · 发射质量 ${fmtMass(m.launch_mass_kg)}` : ''}</div><div class="t2">${esc(m.phase_zh)}</div>`;
+  tt.innerHTML = `<b>${esc(m.name_zh)}</b> <span style="color:var(--dim)">${esc(m.name_en)}</span><div class="t2">${esc(m.agency.join(' / '))} · ${esc(m.target_zh)} · ${distanceLabel(m)} ${earthDistance(m)}${m.launch_mass_kg != null ? ` · 发射质量 ${fmtMass(m.launch_mass_kg)}` : ''}</div><div class="t2">${esc(m.phase_zh)}</div>`;
   tt.style.left = Math.min(px[0] + 16, innerWidth - 280) + 'px';
   tt.style.top = Math.min(px[1] + 14, innerHeight - tt.offsetHeight - 12) + 'px';
   tt.style.opacity = 1;
@@ -708,6 +842,13 @@ function showTooltip(id, px) {
 
 function bindUI() {
   $('#search').addEventListener('input', (e) => { state.q = e.target.value.trim(); renderList(); });
+  $('#clearFilters').addEventListener('click', e => {
+    Object.assign(state, { q: '', group: null, agency: null, status: null });
+    $('#search').value = '';
+    resetFilters();
+    renderList();
+    if (!e.detail) $('#search').focus({ preventScroll: true });
+  });
   document.querySelectorAll('.list-tabs button').forEach((b) => b.addEventListener('click', () => { state.tab = b.dataset.tab; renderList(); }));
   $('.list-tabs').addEventListener('keydown', (e) => {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
@@ -725,6 +866,15 @@ function bindUI() {
   $('#probeList').addEventListener('click', (e) => { const li = e.target.closest('li[data-id]'); if (li) select(li.dataset.id); });
   $('#probeList').addEventListener('mouseover', (e) => { if (isMobile()) return; const li = e.target.closest('li[data-id]'); scene.hovered = li ? li.dataset.id : null; });
   $('#probeList').addEventListener('mouseleave', () => { scene.hovered = null; });
+  $('#detailBody').addEventListener('load', async e => {
+    if (!e.target.matches('.hero img')) return;
+    const img = e.target;
+    // 保留预览图直到浏览器真正解码大图，快速切换任务时忽略旧照片。
+    try { await img.decode?.(); } catch { if (!img.naturalWidth) return; }
+    if (!img.isConnected) return;
+    img.closest('.hero').querySelector('.photo-preview')?.remove();
+    img.classList.add('ready');
+  }, true);
   $('#detailBody').addEventListener('error', e => {
     if (!e.target.matches('.hero img')) return;
     console.warn('任务照片载入失败', e.target.src);
@@ -738,12 +888,15 @@ function bindUI() {
     e.target.replaceWith(retry);
   }, true);
   $('#closeDetail').addEventListener('click', () => select(null));
+  $('#toggleDetail').addEventListener('click', toggleDetail);
+  $('#backDetail').addEventListener('click', () => history.back());
+  $('#reopenProbe').addEventListener('click', e => select(e.currentTarget.dataset.probe));
   $('#detailBody').addEventListener('click', (e) => {
     const t = e.target.closest('[data-body],[data-probe],[data-src]');
     if (!t) return;
     e.preventDefault();
-    if (t.dataset.body) select('body:' + t.dataset.body);
-    else if (t.dataset.probe) select(t.dataset.probe);
+    if (t.dataset.body) select('body:' + t.dataset.body, false, true);
+    else if (t.dataset.probe) select(t.dataset.probe, false, true);
     else document.getElementById(t.getAttribute('href').slice(1))?.scrollIntoView({ block: 'center', behavior: 'smooth' });
   });
   $('#bodyPill').addEventListener('click', () => select('body:' + $('#bodyPill').dataset.body));
@@ -751,7 +904,7 @@ function bindUI() {
   $('#tTrails').addEventListener('change', (e) => scene.setTrails(e.target.checked));
   $('#tLabels').addEventListener('change', (e) => scene.setLabels(e.target.checked));
   $('#tRotate').addEventListener('change', (e) => scene.setAutoRotate(e.target.checked));
-  $('#resetView').addEventListener('click', () => { toggleMore(false); $('#bodyPill').hidden = true; scene.resetView(); });
+  $('#resetView').addEventListener('click', () => { toggleMore(false); $('#bodyPill').hidden = true; select(null); scene.resetView(); });
   document.querySelectorAll('[data-list]').forEach((btn) => btn.addEventListener('click', () => {
     toggleMore(false);
     if (state.tab !== btn.dataset.list || !$('#probeList').childElementCount) {
@@ -776,7 +929,7 @@ function bindUI() {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.target.click(); }
   });
   dragToClose($('#listPanel'), (t) => !!t.closest('.sheet-head'), () => showSheet(false));
-  dragToClose($('#detail'), (t) => !!t.closest('.hero') && $('#detailBody').scrollTop <= 0, () => select(null));
+  bindDetailGestures();
   addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     const popup = $('#options').classList.contains('open') ? $('#mMoreBtn') : !$('#mapNote').hidden ? $('#mapInfo') : null;
@@ -786,14 +939,23 @@ function bindUI() {
   });
   addEventListener('popstate', () => {
     toggleMore(false);
-    const sheetWasOpen = $('#listPanel').classList.contains('open');
-    showSheet(!!history.state?.sheet, true);
+    if (returningToMap) {
+      const finish = returningToMap;
+      returningToMap = null;
+      return finish();
+    }
     const h = new URLSearchParams(location.hash.slice(1)), id = h.get('probe'), bid = h.get('body');
-    if (id && byId.has(id)) { if (id !== state.selected) select(id, true); return; }
-    if (bid && bodyById.has(bid)) { if ('body:' + bid !== state.selected) select('body:' + bid, true); return; }
-    if (state.selected || (sheetWasOpen && !history.state?.sheet)) { if (state.selected) select(null, true); history.replaceState(history.state, '', `#view=${scene.view}`); return; }
+    if (id && byId.has(id)) return select(id, true);
+    if (bid && bodyById.has(bid)) return select('body:' + bid, true);
+    const sheet = !!history.state?.sheet;
+    if (state.selected) hideDetail();
+    showSheet(sheet, true);
+    if (sheet && history.state.row) {
+      $('#probeList').scrollTop = history.state.scroll;
+      document.querySelector(`#probeList [data-id="${CSS.escape(history.state.row)}"]`)?.focus({ preventScroll: true });
+    }
     const v = h.get('view');
-    if (v && v !== scene.view) setView(v, true);
+    if (v && v !== scene.view) history.replaceState(history.state, '', `#view=${scene.view}`);
   });
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(updateInsets, 100); });
 }

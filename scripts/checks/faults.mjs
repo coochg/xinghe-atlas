@@ -7,7 +7,7 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 const preview = 'http://127.0.0.1:4174/';
 const base = 'http://127.0.0.1:14174/';
 const pack = /\/spacecraft-[\da-f]+\.gz$/, details = /\/details-[\da-f]+\.gz$/, raw = /\/spacecraft\.json$/;
-const scenarios = ['原版慢载','原版星历失败','原版脚本失败','原版绘图失败','预览慢载','星历断流','星历503','错误内容','损坏压缩包','已解压','旧浏览器','星历全失败','断网恢复','脚本失败','样式失败','绘图失败','正文迟到','正文失败','贴图失败','星历超时','脚本挂起'];
+const scenarios = ['原版慢载','原版星历失败','原版脚本失败','原版绘图失败','预览慢载','星历断流','星历503','错误内容','损坏压缩包','损坏轨迹','已解压','旧浏览器','星历全失败','断网恢复','脚本失败','样式失败','绘图失败','正文迟到','正文失败','贴图失败','星历超时','脚本挂起'];
 const chosen = process.argv.slice(2);
 try {
   for (const name of scenarios.filter(name => !chosen.length || chosen.includes(name))) {
@@ -88,6 +88,11 @@ try {
         if(name==='旧浏览器')await page.addInitScript(()=>{delete window.DecompressionStream;delete window.ResizeObserver;delete window.IntersectionObserver});
         if(name==='已解压')await once(pack, async r=>r.fulfill({body:gunzipSync(await (await r.fetch()).body()),contentType:'application/json'}));
         if(name==='损坏压缩包')await once(pack,r=>r.fulfill({body:Buffer.from([31,139,8,0])}));
+        if(name==='损坏轨迹')await once(pack,async r=>{
+          const data=JSON.parse(gunzipSync(await (await r.fetch()).body()));
+          data.missions[0].position.trail={d5:[1,2]};
+          await r.fulfill({json:data});
+        });
         if(name==='错误内容')await once(pack,r=>r.fulfill({json:{missions:[{}],bodies:{earth:{}}}}));
         if(name==='星历503')await once(pack,reject);
         if(name==='星历断流')await once(pack,r=>r.abort('connectionreset'));

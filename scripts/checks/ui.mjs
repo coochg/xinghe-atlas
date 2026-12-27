@@ -59,7 +59,7 @@ try {
     };
     const count=async (n,total=51)=>{
       assert.equal(await p.locator('#count').textContent(),n===total?String(n):n+' / '+total);
-      assert.equal(await p.locator(total===29?'#mobileBodiesBtn b':'#mobileListBtn b').textContent(),String(n));
+      assert.equal(await p.locator(total===29?'#mobileBodiesBtn b':'#mobileListBtn b').textContent(),String(total));
     };
     const checkFilters=async()=>{
       const dimensions=await p.locator('.filters button').evaluateAll(items=>items.map(item=>{
@@ -143,6 +143,17 @@ try {
       pass('三菜单位置、选中、滚动、外点、Esc、焦点、浏览器返回、长机构名');
       await choose('Agency','CNSA'); await count(8);
       assert.deepEqual(await getRows(p),expected(m=>m.agency.includes('CNSA')));
+      await p.fill('#search','天问2号'); await count(1);
+      assert.deepEqual(await ids(p),['tianwen-2']);
+      await act('#clearFilters');
+      assert.equal(await p.inputValue('#search'),'');
+      assert.equal(await p.locator('#fAgency span').innerText(),'全部机构');
+      assert.deepEqual(await getRows(p),current);
+      await p.fill('#search','木卫四'); await count(2);
+      assert.equal(await p.locator('.group-h.related span').innerText(),'2');
+      assert.deepEqual((await ids(p)).sort(),['europa-clipper','juice']);
+      await act('#clearFilters');
+      await choose('Agency','CNSA');
       await choose('Target','日地L2'); await count(1);
       assert.deepEqual(await ids(p),['change-6']);
       await choose('Status','状态存疑'); await count(1);
@@ -187,6 +198,11 @@ try {
         const row='[data-id="'+id+'"]';
         assert.equal(await p.locator(row+' .dist').textContent(),'约 150 万公里');
         await act(row);
+        if(mobile){
+          await p.waitForSelector('#detail.peek #probeSummary');
+          assert.doesNotMatch(await p.locator('#probeSummary').innerText(),/光行时/);
+          await act('#toggleDetail');
+        }
         await p.waitForSelector('#detail.open [data-photo="'+id+'"]');
         assert.equal(await p.locator(row).getAttribute('aria-pressed'),'true');
         await act('.tlinks [data-body=sel2]');
@@ -205,6 +221,13 @@ try {
             s.probeObjs.get(id).earthLabel.element.classList.contains('sel');
         },id);
         await shot(p,name+'-'+id);
+        // 再次从任务跳到天体，用返回按钮恢复上一张卡。
+        await act('.tlinks [data-body=sel2]');
+        await p.waitForSelector('#detail.open .body-hero');
+        assert.ok(p.url().endsWith('#body=sel2'));
+        await act('#backDetail');
+        await p.waitForSelector('#detail.open:not(.peek) [data-photo="'+id+'"]');
+        assert.ok(p.url().endsWith('#probe='+id));
         await p.goBack();
         await p.waitForSelector('#detail.open',{state:'hidden'});
         if(mobile)await p.waitForSelector('#listPanel.open');

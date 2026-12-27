@@ -1,5 +1,6 @@
 // 由 Vite 内联，先于样式和主模块运行。网络、数据、绘图三个阶段分别报错。
 (() => {
+  /* 轨迹解码器 */
   const { pack, details, version, counts } = document.currentScript.dataset;
   const $ = id => document.getElementById(id);
   let finished = false, fatal = false, message = '正在载入星历…', retry, wasOffline = !navigator.onLine;
@@ -79,7 +80,8 @@
   async function load(url, isMap) {
     if (url && typeof DecompressionStream === 'function') {
       try {
-        return check(await read(url, true), isMap, !isMap);
+        const data = check(await read(url, true), isMap, !isMap);
+        return isMap ? restoreTrails(data) : data;
       } catch (e) {
         console.warn('压缩包不可用', url, e);
         if (!navigator.onLine) throw e;

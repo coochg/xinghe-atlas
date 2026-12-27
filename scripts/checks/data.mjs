@@ -4,6 +4,7 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
+import { packTrail, restoreTrails } from '../../vite.config.js';
 const baseline=process.argv[2];
 const sha = data => createHash('sha256').update(data).digest('hex');
 const read = file => fs.readFileSync(file);
@@ -33,7 +34,11 @@ function expand(attr) {
   console.log(attr,url,bytes.length);
   return JSON.parse(gunzipSync(bytes));
 }
-const map=expand('pack'), details=expand('details');
+const map=restoreTrails(expand('pack')), details=expand('details');
+const sample = Array.from({length:6},(_,i)=>[i,1e-8,-i]);
+assert.equal(packTrail('trail',sample),sample);
+assert.equal(packTrail('geoTrail',sample),sample);
+assert.throws(()=>restoreTrails({small:{a:{trail:{d5:[1,2]}}},missions:[]}),/轨迹格式/);
 assert.equal(map.generatedAt,details.generatedAt);
 assert.ok(map.missions.every(m=>!m.timeline && !m.sources && !m.description_zh));
 for(const [a,b] of [[map.missions,details.missions],[map.bodyInfo.bodies,details.bodyInfo.bodies]]) {

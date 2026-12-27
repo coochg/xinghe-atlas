@@ -1,8 +1,8 @@
-# 星河 · 深空图谱 | Xinghe Deep Space Atlas (v1.5)
+# 星河 · 深空图谱 | Xinghe Deep Space Atlas (v1.6)
 
-[打开星图](https://xinghespace.cn/) · [v1.5 核验与出处](docs/v1.5验收.md) · [复测说明](scripts/checks/README.md)
+[打开星图](https://xinghespace.cn/) · [v1.6 手机体验与核验](docs/v1.6验收.md) · [v1.5 核验与出处](docs/v1.5验收.md) · [复测说明](scripts/checks/README.md)
 
-A static website (Chinese UI) showing currently operating deep-space and lunar probes in an interactive 3D solar system. Positions are **quasi-real-time**: they are pulled from JPL Horizons when you run a sync, and the page shows a "数据截至 <date>" stamp. The page itself never live-updates and has no backend.
+星河用三维星图展示深空与月球探测任务。首页标注星历日期，任务清单的人工核对日期可在星图说明里查看。网站展示上次同步的静态数据，部分任务使用估算位置或参考点。示意位置不显示探测器的单程光行时。
 
 ![Overview](docs/screenshots/redesign-overview.png)
 
@@ -164,18 +164,18 @@ scripts/serve.mjs           tiny static server     src/                Three.js 
 - Deep links: `#probe=<id>` opens a probe's detail view, `#body=<id>` a body card, and `#view=earth` the Earth–Moon view.
 - Labels are decluttered: when two labels would overlap, the more important one stays (selected > planet / group chip > probe > small bodies > distance rings). Zoom in to reveal the rest. Planets with probes nearby show a group chip such as 火星 7 in place of the plain name; tap it to zoom to that group.
 - **Ambient motion:** the camera slowly orbits on its own (about one turn per 2.5 min). Any drag, zoom, tap or selection pauses it at once, and it eases back in after 8 s idle. The 自动旋转 toggle turns it off entirely. Stars twinkle, the Sun's corona breathes and probe markers pulse softly. **Planets and probes never move along their orbits**: every position stays at the data date. With the OS *reduce motion* setting, all of this is off.
-- **首次加载**　星图数据与主脚本并行加载，绘制后再读取详情。压缩数据不可用时可回退到原始 JSON。正文或贴图加载失败时，可以单独重试。
+- **首次加载**　星图数据与主脚本并行加载，绘制后再读取详情。构建时用整数差分无损压缩轨迹，保留全部采样点，并核对解码结果与原始数据逐字段一致。压缩包不可用时回退到原始 JSON。优先载入当前视野中较大的天体和银河。正文或贴图加载失败时，可以单独重试。
 - Taps use screen-space picking with a ~28 px touch radius, so a marker doesn't have to be hit exactly.
 
 ## Phone
 
 **Compact phone layout (≤ 820 px).** Browsers such as Edge on Android, with the address bar on top and a nav bar below, leave only about 412 × 760 CSS px.
 - **Header** — The logo, title, date and view switch share a row, 50 px high at the default text size. If space runs out, `fitBars()` removes the switch icons and then shortens 地月系统 to 地月. The full name remains available to screen readers.
-- **Bottom bar** — Tap 探测器 or 天体 to open that list directly. The counts reflect the current search and filters. Both lists search across missions and bodies. The probe tab also filters by destination, agency and status.
+- **列表与搜索**　底栏始终显示探测器和天体总量。匹配数出现在列表标题旁，「清空」同时重置搜索与筛选。支持中英文名称、数字、常见缩写和上下标。搜索天体时，关联任务单独出现，可能包括计划到访和已经飞掠的任务。
 - **Map tools** — The other three buttons open the legend, reset the camera and show options. Options include trails, labels, automatic rotation and zoom. The bar is 54 px high with a minimum bottom inset of 14 px, leaving 642 px between the bars at 412 × 760 with default text and no safe-area insets.
 - **Planet chips** — Tap a group to zoom in and show the card button above the bar. Tap the button or the same chip again to open the card.
 - **Names** — The phone overview shows up to two or three probe names according to available space and text size. Zooming in increases the limit. Placement checks the bars, popovers, markers and other labels. Hiding a probe name leaves its marker selectable.
 - **Body cards** — The heading and image share the top of the card. Parameters pair related measurements in two columns. Follow numbered citations to the sources or tap a moon to open its card.
 - **贴图与缩略图**　手机使用 `public/textures/sm/` 中的小尺寸贴图。顶部细条显示加载进度，全部完成后消失，失败时可补载。探测器列表打开后再加载靠近可见区域的缩略图。
-- The detail view opens full screen. Close it with ✕, by swiping the image down, or with the Android back button. Back also closes the list sheet.
+- **探测器卡片**　从地图或列表选择探测器，先在底栏上方显示摘要。上滑展开，下拉收起，再下拉可隐藏卡片并保留高亮。点选高亮标记或底部任务名可重新打开。返回键逐级回到上一张资料卡或列表。点 × 直接回星图。原有探测器链接打开全文，手机也可用 `#probe=tianwen-2&peek=1` 直接打开半屏卡。
 - Pinch zooms toward the pinch point, two-finger drag pans, and one finger rotates. Portrait screens start with an inclined view framed on the inner solar system.

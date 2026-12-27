@@ -138,7 +138,7 @@ export class SpaceScene {
     rm.addEventListener?.('change', (e) => { this.reduceMotion = e.matches; if (e.matches) this.setAutoRotate(false); this.handlers.onAutoRotate?.(this.autoRotateWanted); });
     this.controls.addEventListener('start', () => { this.dragging = true; this.noteInteraction(); });
     this.controls.addEventListener('end', () => { this.dragging = false; this.noteInteraction(); });
-    this.insets = { left: 0, right: 0 }; this.shift = 0; this.frame = 0;
+    this.setInsets(0, 0); this.shift = 0; this.shiftY = 0; this.frame = 0;
 
     this.solar = new THREE.Group();
     this.earthSys = new THREE.Group();
@@ -531,8 +531,11 @@ export class SpaceScene {
     return true;
   }
 
-  // Keep the scene centred in the area not covered by side panels (desktop).
-  setInsets(left, right) { this.insets = { left, right }; }
+  // Use the same projected centre for the markers, labels and touch picking.
+  setInsets(left, right, top = 0, bottom = 0) {
+    this.insets = { left, right, top, bottom };
+    this.labelsDue = 0;
+  }
   fitDist(R) {
     const w = Math.max(200, innerWidth - this.insets.left - this.insets.right), aspect = w / innerHeight;
     const vf = (this.camera.fov * Math.PI) / 360, hf = Math.atan(Math.tan(vf) * aspect);
@@ -678,9 +681,12 @@ export class SpaceScene {
   }
 
   updateProjection(dt) {
-    const want = innerWidth > 820 ? (this.insets.left - this.insets.right) / 2 : 0;
-    this.shift = this.frame === 0 || Math.abs(this.shift - want) < .1 ? want : this.shift + (want - this.shift) * Math.min(1, dt * 8);
-    this.camera.setViewOffset(innerWidth, innerHeight, -this.shift, 0, innerWidth, innerHeight);
+    const { left, right, top, bottom } = this.insets;
+    const ease = (v, want) => !this.frame || this.reduceMotion || Math.abs(v - want) < .1
+      ? want : v + (want - v) * Math.min(1, dt * 8);
+    this.shift = ease(this.shift, (left - right) / 2);
+    this.shiftY = ease(this.shiftY, (top - bottom) / 2);
+    this.camera.setViewOffset(innerWidth, innerHeight, -this.shift, -this.shiftY, innerWidth, innerHeight);
   }
 
   sizeMarkers(t, dt = 1 / 60) {
@@ -842,6 +848,7 @@ export class SpaceScene {
         else if (phone && el.matches('.mbar')) bottom = r.top;
         else this.chromeBlocks.push(r);
       }
+      bottom = Math.min(bottom, H - this.insets.bottom);
       this.bounds = { left:this.insets.left + 6, right:W - this.insets.right - 6, top:top + 6, bottom:bottom - 6 };
       if (phone) this.updateNameLimit(zoom, W * (bottom - top));
       for (const a of anchors) {
@@ -871,7 +878,9 @@ export class SpaceScene {
         if (phone && a.id && !a.priority && names >= this.nameLimit) continue;
         const ud = a.l.userData, w = ud.w, h = ud.h, dx = w/2+a.gap, dy = h/2+a.gap;
         const side = a.x < W/2+this.shift ? -1 : 1, up = a.y < H/2 ? -1 : 1;
-        const dirs = a.group ? [[0,up],[side,0],[0,-up],[-side,0]]
+        const selectedPhone = phone && a.id && a.id === this.selected;
+        const dirs = selectedPhone ? [[0,-1],[0,1],[side,0],[-side,0]]
+          : a.group ? [[0,up],[side,0],[0,-up],[-side,0]]
           : a.id ? [[side,0],[0,up],[0,-up],[-side,0]]
           : [[0,1],[0,-1],[side,0],[-side,0]];
         dirs.push([side,up],[-side,up],[side,-up],[-side,-up]);   // diagonals: step aside rather than hide
@@ -880,11 +889,15 @@ export class SpaceScene {
         if (a.priority) {
           for (let y = dy + h; y < H / 3; y += h) dirs.push([0, up*y/dy], [0, -up*y/dy]);
         }
-        if (ud.dir && Math.abs(ud.dir[1]) <= 1) dirs.unshift(ud.dir);
+        if (!selectedPhone && ud.dir && Math.abs(ud.dir[1]) <= 1) dirs.unshift(ud.dir);
+        // In a crowded cluster prefer a name near the ring to losing it behind a disc.
+        if (selectedPhone) dirs.push(...dirs.slice(0,4));
+        let attempt = 0;
         for (const dir of dirs) {
+          const fallback = selectedPhone && ++attempt > dirs.length - 4;
           const r = box(this.clampX(a.x+dir[0]*dx-w/2, w)+w/2, a.y+dir[1]*dy, w, h);
           const margin = ud.on && dir === ud.dir ? 1 : 5;
-          if (!this.labelFits(r) || placed.some((q) => hits(r,q,margin))) continue;
+          if (!this.labelFits(r) || (!fallback && placed.some((q) => hits(r,q,margin)))) continue;
           if (!ud.on || dir[0] !== ud.dir?.[0] || dir[1] !== ud.dir?.[1]) ud.sx = undefined;
           ud.dir = dir;
           placed.push(r);
